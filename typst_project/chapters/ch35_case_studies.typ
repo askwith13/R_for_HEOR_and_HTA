@@ -1,6 +1,6 @@
 #import "../common.typ": *
 
-= Chapter 35. End-to-End Worked Case Studies
+= Chapter 35. Capstone Case Studies Across HEOR Methods
 
 #learning-objectives((
   [Build a complete cohort Markov model cost-effectiveness analysis from first principles -- states, transition matrix, discounting, costs/utilities, ICER, and a probabilistic sensitivity analysis -- for a new chronic-disease decision problem.],
@@ -12,7 +12,9 @@
   [Across all six case studies, independently verify every stated numeric result by actually running the underlying R code, rather than trusting a plausible-sounding number.],
 ))
 
-This final chapter does not introduce new statistical or modelling theory. Every method used below -- cohort Markov models, partitioned survival modelling, microsimulation, budget impact analysis, propensity-score methods, and cascade-of-care cost-effectiveness modelling -- was taught in full earlier in this book, each in its own dedicated chapter. What this chapter adds is synthesis: six complete, start-to-finish worked examples, each built around its own new simulated dataset and new numbers, showing what it actually looks like to carry one of these methods from a decision problem through to a reportable result. Every number quoted in every case study below was computed by actually running the code shown, not estimated or guessed -- a discipline this book has tried to apply consistently throughout, and one that matters most of all in a chapter whose entire purpose is to be a template a reader might genuinely adapt.
+This chapter does not introduce new statistical or modelling theory. Every method used below -- cohort Markov models, partitioned survival modelling, microsimulation, budget impact analysis, propensity-score methods, and cascade-of-care cost-effectiveness modelling -- was taught in full earlier in this book, each in its own dedicated chapter. What this chapter adds is synthesis: six complete, start-to-finish worked examples, each built around its own new simulated dataset and new numbers, showing what it actually looks like to carry one of these methods from a decision problem through to a reportable result. Every number quoted in every case study below was computed by actually running the code shown, not estimated or guessed -- a discipline this book has tried to apply consistently throughout, and one that matters most of all in a chapter whose entire purpose is to be a template a reader might genuinely adapt.
+
+Each case study below is complete *within its own method* -- but deliberately self-contained: every one uses its own fresh dataset, and the point is breadth across six different techniques and disease areas, not a single thread connecting them. Two case studies (B and F) go further and explicitly treat an upstream analytical step -- an NMA-derived hazard ratio, a dynamic-transmission-model insight -- as a given input rather than re-executing it, which is a realistic and common division of labour in a real submission team, but means this chapter does not show every step of every pipeline literally chained to the next. For that -- one dataset, three evidence sources, genuinely threaded end to end through calibration, PSA, and a network meta-analysis that cross-checks against the same trial data feeding the model -- see Chapter 36, "Putting It All Together."
 
 == 35.1 Case study A: a Markov model CEA for a chronic disease
 
@@ -859,7 +861,45 @@ Run both matching and weighting rather than choosing one upfront, and report bot
 
 === Feeding the estimate into an economic model
 
-A relative-effect estimate of this kind -- here, an incremental HbA1c reduction attributable to the SGLT2i add-on -- rarely stands alone as the final deliverable. Its natural destination is as a relative-effect input into a downstream economic model, in the same role that a relative-risk or hazard-ratio input occupied in the cohort and state-transition model structures built in earlier case studies (Case Study A (§35.1) and Case Study B (§35.2)): it would typically be translated, via an established risk-equation or surrogate-outcome relationship (e.g. UKPDS-style risk engines linking HbA1c to long-term complication rates), into a reduction in downstream event probabilities, which then flows through exactly the same cost-effectiveness machinery as a trial-derived relative effect would. The propensity-score adjustment's job is to make that single number -- and its confidence interval, which should propagate into the model's probabilistic sensitivity analysis exactly as a trial hazard ratio's confidence interval would -- as credible a stand-in for a randomised effect as observational data allows.
+A relative-effect estimate of this kind rarely stands alone as the final deliverable. Rather than only describing how it *would* feed a downstream economic model, this closes the loop with actual code: the PS-weighted estimate above (-0.490 percentage points, chosen over the matched estimate because weighting retained the full sample with tighter covariate balance) is translated into a reduction in microvascular-complication risk via an illustrative UKPDS 35-style (Stratton et al., *BMJ*, 2000) log-linear dose-response -- each 1-percentage-point absolute HbA1c reduction associated with an approximate 37% relative risk reduction in microvascular complications -- and run through a simple 10-year decision-analytic calculation:
+
+```r
+# UKPDS 35-style association, applied illustratively (not re-derived from
+# UKPDS's own risk-equation coefficients) as a log-linear dose-response:
+# each 1-point absolute HbA1c reduction ~ 37% relative risk reduction in
+# microvascular complications.
+rr_per_full_point <- 0.63
+hba1c_effect <- w_est["Estimate"]                # -0.490, the PS-weighted estimate above
+rr_sglt2i <- rr_per_full_point ^ abs(hba1c_effect)
+
+baseline_annual_risk <- 0.035     # illustrative baseline annual microvascular-event risk
+baseline_10yr_risk   <- 1 - (1 - baseline_annual_risk)^10
+sglt2i_annual_risk    <- baseline_annual_risk * rr_sglt2i
+sglt2i_10yr_risk      <- 1 - (1 - sglt2i_annual_risk)^10
+
+cost_complication            <- 4200   # one-off cost of a microvascular event
+utility_decrement_per_event  <- 0.08   # QALY loss attributable to a complication
+drug_cost_annual             <- 620    # SGLT2i add-on, annual
+disc_rate         <- 0.03
+disc_factor_10yr  <- sum(1 / (1 + disc_rate)^(1:10))
+
+cost_soc    <- baseline_10yr_risk * cost_complication
+cost_sglt2i <- sglt2i_10yr_risk * cost_complication + drug_cost_annual * disc_factor_10yr
+qaly_loss_soc    <- baseline_10yr_risk * utility_decrement_per_event
+qaly_loss_sglt2i <- sglt2i_10yr_risk * utility_decrement_per_event
+
+inc_cost <- cost_sglt2i - cost_soc
+inc_qaly <- qaly_loss_soc - qaly_loss_sglt2i   # positive = SGLT2i averts QALY loss
+icer     <- inc_cost / inc_qaly
+```
+
+Running this gives a baseline 10-year microvascular-event risk of 29.97% falling to 24.65% on the SGLT2i add-on (RR 0.797, derived from the -0.490-point effect via the dose-response above), an incremental cost of 5,065 (dominated by the 10-year discounted drug-cost stream, ~5,290, against which the averted-complication cost saving is small), an incremental QALY gain of just 0.00426, and an ICER of approximately 1,189,577 per QALY -- far above any conventional threshold.
+
+#pitfall[
+  This result is honest, not broken, and it is a useful one to sit with. A single risk-equation translation covering only *one* complication category (microvascular events) will systematically understate a glycaemic intervention's true downstream benefit, because real HbA1c-to-outcomes models (e.g. UKPDS-OM2, the IMS CORE Diabetes Model) propagate the same biomarker change through *several* complication categories simultaneously -- macrovascular events, renal disease, retinopathy, neuropathy -- each contributing its own small QALY gain and cost offset, which only sum to something economically meaningful in aggregate. Reporting a single-category ICER this large without flagging that limitation would misrepresent the technology's likely true cost-effectiveness; the honest fix is either to model all relevant complication categories, or to explicitly label a single-category result as a lower-bound sensitivity scenario, not the base case.
+]
+
+The propensity-score adjustment's job was to make the -0.490-point estimate a credible stand-in for a randomised effect; what this worked example adds is that *credible* is not the same as *sufficient on its own* -- turning a biomarker effect into a submission-ready ICER requires an explicit, scrutinisable risk-equation step, and that step's own simplifications (here, one complication category instead of several) can dominate the final number as much as the treatment-effect estimate itself does.
 
 #pitfall[
 A propensity-score-adjusted effect estimate is only as credible as the *measured* confounders feeding the propensity model. If a plausible but unmeasured confounder exists in the real registry data (for example, a prescriber-level "aggressiveness of treatment" tendency not captured by any recorded covariate), no amount of matching or weighting on the covariates above will remove its influence. Before this estimate is accepted as an economic-model input, the data source and analysis plan should be checked against a reporting standard that explicitly addresses this (e.g. STROBE, or a comparative-effectiveness-specific checklist), with any plausible unmeasured confounders flagged as a named limitation -- not silently assumed away.
