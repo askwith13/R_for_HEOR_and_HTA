@@ -198,3 +198,18 @@
     -- #blurb
   ]
 ]
+
+// Same lighter-weight pointer style as shiny-app-box, but for Chapter
+// 36's runnable companion workflows (Quarto notebooks / R scripts),
+// not a Shiny app. `path`: folder under companion_end_to_end_workflows/
+// in this repo. `blurb`: what running it actually shows.
+#let companion-workflow-box(path, blurb) = block(
+  fill: rgb("#f0fdf4"), stroke: (left: 2pt + rgb("#16a34a")),
+  inset: 8pt, radius: 3pt, width: 100%, above: 8pt, below: 8pt,
+)[
+  #text(size: 9.5pt)[
+    #text(weight: "bold", fill: rgb("#15803d"))[Run it yourself:]
+    #link("https://github.com/askwith13/R_for_HEOR_and_HTA/tree/main/companion_end_to_end_workflows/" + path)[companion\_end\_to\_end\_workflows/#path]
+    -- #blurb
+  ]
+]

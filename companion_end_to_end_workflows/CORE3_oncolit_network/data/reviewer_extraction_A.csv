@@ -1,0 +1,11 @@
+"study_id","study_name","year","comparison","total_n","reported_logHR","reported_se"
+"Trial_01","CONDITION-X-001 (this book's IPD trial)",2022,"New Treatment vs Standard of Care",400,-0.441,0.1155
+"Trial_02","CONDITION-X-002",2019,"New Treatment vs Standard of Care",355,-0.3613,0.117
+"Trial_03","COMPARE-BC-1",2017,"Standard of Care vs Comparator 1",350,0.2008,0.1291
+"Trial_04","COMPARE-BC-2",2020,"Standard of Care vs Comparator 1",430,0.2384,0.1106
+"Trial_05","COMPARE-CD-1",2018,"Comparator 1 vs Comparator 2",258,-0.353,0.1393
+"Trial_06","CONDITION-X-ACx",2021,"New Treatment vs Comparator 1",318,-0.4209,0.1322
+"Trial_07","COMPARE-BD-1",2016,"Standard of Care vs Comparator 2",275,-0.2442,NA
+"Trial_08","CONDITION-X-OLD",2014,"New Treatment vs Standard of Care",185,-0.4907,0.198
+"Trial_09","COMPARE-CD-2",2022,"Comparator 1 vs Comparator 2",345,-0.1107,0.139
+"Trial_10","CONDITION-X-ADx",2023,"New Treatment vs Comparator 2",285,-0.8306,0.1364

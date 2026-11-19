@@ -1,10 +1,12 @@
 # R for HEOR and HTA — Book Project
 
-A completed 35-chapter book, written in Typst, with a companion
-GitHub repository (no separate website) containing runnable code,
-interactive Shiny apps, a 661-question quiz bank, and example data
-sets, plus the Markdown chapter summaries and progress-tracking files
-used during drafting.
+A completed 35-chapter book, written in Typst, plus a 36th companion
+chapter ("Putting It All Together") summarising a separately-runnable
+Quarto/R workflow set — with a companion GitHub repository (no
+separate website) containing runnable code, interactive Shiny apps, a
+661-question quiz bank, example data sets, the Markdown chapter
+summaries and progress-tracking files used during drafting, and the
+companion end-to-end workflows themselves.
 
 ## Folder layout
 
@@ -55,6 +57,11 @@ R_for_HEOR_and_HTA/
 ├── quiz/                       <- 661-question quiz bank spanning all 35 chapters,
 │                                  as CSV/Markdown plus a runnable Shiny quiz app
 │                                  in quiz/app/ — see quiz/README.md
+├── companion_end_to_end_workflows/  <- 3 reusable synthetic datasets (CORE-1/2/3)
+│                                  threaded through 4 runnable workflows (3 Quarto
+│                                  notebooks + 1 script-based pipeline); Chapter 36
+│                                  summarises this material in the book itself —
+│                                  see companion_end_to_end_workflows/README.md
 └── progress/
     ├── book_progress.json      <- single source of truth for what's done
     ├── chapter_quality_rubric.md <- 6-dimension scoring rubric

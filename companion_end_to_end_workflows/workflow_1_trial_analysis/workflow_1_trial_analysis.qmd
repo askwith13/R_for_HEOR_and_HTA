@@ -1,0 +1,238 @@
+---
+title: "Workflow 1 — Trial-Level Analysis"
+subtitle: "CORE-1: oncotrial_ipd — a worked, end-to-end patient-level analysis"
+author: "R for HEOR and HTA — Putting It All Together"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: show
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+## Introduction
+
+This notebook works through a complete patient-level analysis of a
+fictitious Phase III RCT in **"Condition X"**: `New Treatment` vs.
+`Standard of Care`. Every number below is computed live by the code
+next to it — nothing is hand-typed. The dataset is CORE-1 of this
+book's companion data (see `docs/minimal_dataset_plan.md`); all
+patients and numbers are synthetic.
+
+We follow the same sequence a real analyst would: import, check data
+quality, describe the sample, analyse survival, costs and utilities,
+model predictors, and finally extend to a non-randomised cohort for a
+causal-inference comparison.
+
+```{r setup}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(survival)
+library(gtsummary)
+library(mice)
+library(MatchIt)
+
+baseline <- read.csv("data/oncotrial_baseline.csv")
+followup <- read.csv("data/oncotrial_followup.csv")
+observational <- read.csv("data/oncotrial_observational.csv")
+
+baseline$baseline_severity <- factor(baseline$baseline_severity, levels = c("Mild","Moderate","Severe"))
+cat("Baseline:", nrow(baseline), "patients |  Follow-up:", nrow(followup), "visit-rows\n")
+```
+
+## Importing and checking the data
+
+A first look at structure and ranges — the kind of sanity check that
+belongs in every analysis before anything else happens.
+
+```{r import-check}
+str(baseline)
+summary(baseline[c("age","comorbidity_index","time_to_event_months")])
+```
+
+## Missingness diagnostics (Chapter 7)
+
+`utility_score` and the cost columns in the follow-up table carry
+deliberate, realistic missingness. We check *how much*, and *whether
+it depends on observed severity* — the signature of a Missing At
+Random (MAR) mechanism, which determines which handling method is
+valid.
+
+```{r missingness}
+miss_summary <- followup %>%
+  left_join(baseline %>% select(patient_id, baseline_severity), by = "patient_id") %>%
+  group_by(baseline_severity) %>%
+  summarise(
+    n_visits = n(),
+    pct_missing_utility = round(mean(is.na(utility_score)) * 100, 1),
+    pct_missing_cost_drug = round(mean(is.na(cost_drug)) * 100, 1)
+  )
+miss_summary
+```
+
+Missingness clearly rises with severity (Mild → Moderate → Severe) —
+exactly the MAR pattern the data was built with. Since missingness
+depends on an *observed* variable (severity), a complete-case analysis
+would be biased, but multiple imputation using severity (and other
+observed covariates) as predictors is valid.
+
+```{r impute}
+fu_for_impute <- followup %>%
+  left_join(baseline %>% select(patient_id, baseline_severity, arm), by = "patient_id") %>%
+  select(utility_score, cost_drug, cost_hospitalisation, baseline_severity, arm, visit_month)
+
+imp <- mice(fu_for_impute, m = 5, method = "pmm", printFlag = FALSE, seed = 2024)
+imputed_long <- complete(imp, "long")
+
+cat("Before imputation, mean utility (complete cases):", round(mean(fu_for_impute$utility_score, na.rm = TRUE), 3), "\n")
+cat("After imputation, pooled mean utility:", round(mean(imputed_long$utility_score), 3), "\n")
+```
+
+The pooled imputed mean is close to the complete-case mean here — a
+reassuring sign the missingness, while real, isn't dramatically
+distorting the simple summaries, though it still matters for anything
+that conditions on severity directly.
+
+## Baseline characteristics (Table 1)
+
+```{r table1}
+baseline %>%
+  select(arm, age, sex, baseline_severity, comorbidity_index) %>%
+  tbl_summary(by = arm) %>%
+  add_p()
+```
+
+Randomisation balance looks reasonable across arms (as expected for an
+RCT), with no `p<0.05` standing out in a way that would flag a
+genuine randomisation failure.
+
+## Survival analysis (Chapter 10)
+
+Two endpoints: progression-free survival (PFS) and overall survival
+(OS). We plot Kaplan-Meier curves for both and fit a Cox model for OS
+adjusting for severity and age.
+
+```{r km-os}
+km_os <- survfit(Surv(time_to_event_months, event_indicator) ~ arm, data = baseline)
+km_pfs <- survfit(Surv(time_to_progression_months, progression_event_indicator) ~ arm, data = baseline)
+
+km_os
+```
+
+```{r km-plot, fig.width=8, fig.height=5}
+km_df <- rbind(
+  data.frame(time = km_os$time, surv = km_os$surv,
+             arm = rep(names(km_os$strata), km_os$strata), endpoint = "OS"),
+  data.frame(time = km_pfs$time, surv = km_pfs$surv,
+             arm = rep(names(km_pfs$strata), km_pfs$strata), endpoint = "PFS")
+)
+km_df$arm <- sub("^arm=", "", km_df$arm)
+
+ggplot(km_df, aes(x = time, y = surv, color = arm)) +
+  geom_step(linewidth = 1) +
+  facet_wrap(~endpoint) +
+  labs(x = "Months", y = "Survival probability", color = "Arm",
+       title = "Kaplan-Meier curves: PFS and OS by treatment arm") +
+  theme_minimal()
+```
+
+```{r cox}
+cox_os <- coxph(Surv(time_to_event_months, event_indicator) ~ arm + baseline_severity + age, data = baseline)
+summary(cox_os)$conf.int
+```
+
+New Treatment shows a clear survival benefit over Standard of Care,
+consistent in direction and magnitude across both the unadjusted KM
+curves and the covariate-adjusted Cox model.
+
+## Costs and utilities (Chapters 8 & 9)
+
+```{r costs-utility}
+cost_summary <- followup %>%
+  left_join(baseline %>% select(patient_id, arm), by = "patient_id") %>%
+  group_by(arm) %>%
+  summarise(
+    mean_cost_drug = round(mean(cost_drug, na.rm = TRUE), 0),
+    mean_cost_hosp = round(mean(cost_hospitalisation, na.rm = TRUE), 0),
+    mean_cost_outpatient = round(mean(cost_outpatient, na.rm = TRUE), 0),
+    mean_utility = round(mean(utility_score, na.rm = TRUE), 3)
+  )
+cost_summary
+```
+
+```{r utility-plot, fig.width=7, fig.height=4}
+followup %>%
+  left_join(baseline %>% select(patient_id, arm), by = "patient_id") %>%
+  group_by(arm, visit_month) %>%
+  summarise(mean_u = mean(utility_score, na.rm = TRUE), .groups = "drop") %>%
+  ggplot(aes(x = visit_month, y = mean_u, color = arm)) +
+  geom_line(linewidth = 1) + geom_point() +
+  labs(x = "Visit month", y = "Mean utility score", title = "Utility trajectory by arm") +
+  theme_minimal()
+```
+
+New Treatment carries a higher drug cost but shows a modest utility
+advantage that persists across visits — the classic cost-utility
+trade-off this book's decision-modelling chapters quantify formally.
+
+## Regression: predictors of cost and utility (Chapter 16)
+
+```{r regression}
+reg_data <- followup %>%
+  left_join(baseline %>% select(patient_id, arm, age, baseline_severity), by = "patient_id")
+
+lm_utility <- lm(utility_score ~ arm + baseline_severity + age + visit_month, data = reg_data)
+summary(lm_utility)$coefficients
+```
+
+Severity and time since baseline are the dominant drivers of utility,
+as expected; the treatment coefficient is positive and consistent with
+the KM/Cox findings above.
+
+## Causal inference extension: the observational cohort (Chapter 15)
+
+CORE-1 also ships a **separate, non-randomised** cohort with
+confounded treatment assignment (younger/milder patients
+preferentially given New Treatment). We compare a naive estimate
+against a propensity-score-matched estimate.
+
+```{r ps-match}
+observational$baseline_severity <- factor(observational$baseline_severity, levels = c("Mild","Moderate","Severe"))
+
+naive_cox <- coxph(Surv(time_to_event_months, event_indicator) ~ arm, data = observational)
+cat("Naive (unadjusted) HR:\n")
+print(summary(naive_cox)$conf.int)
+
+m.out <- matchit(I(arm == "New Treatment") ~ age + baseline_severity + comorbidity_index,
+                  data = observational, method = "nearest", ratio = 1)
+matched_data <- match.data(m.out)
+matched_cox <- coxph(Surv(time_to_event_months, event_indicator) ~ arm, data = matched_data)
+cat("\nPropensity-score-matched HR:\n")
+print(summary(matched_cox)$conf.int)
+```
+
+The matched estimate moves away from the naive estimate and back
+toward the RCT's own effect size — demonstrating exactly why
+propensity-score adjustment matters when treatment assignment isn't
+randomised.
+
+## Summary of findings
+
+- New Treatment shows a consistent survival benefit on both PFS and OS,
+  confirmed by Cox regression after adjusting for severity and age.
+- Follow-up data has genuine, severity-dependent (MAR) missingness;
+  multiple imputation is a valid handling approach here.
+- New Treatment costs more (drug acquisition) but delivers a modest,
+  sustained utility benefit.
+- In the non-randomised extension, a naive treatment-effect estimate
+  is biased by confounding-by-indication; propensity-score matching
+  recovers an estimate closer to the RCT's true effect.
+
+This analysis feeds directly into **Workflow 2** (the decision model,
+calibrated against this notebook's own KM curves) and **Workflow 4**
+(the full case study).

@@ -1,0 +1,4 @@
+"state","utility_mean","se","psa_distribution","psa_alpha","psa_beta"
+"Stable",0.8,0.03,"beta",141.42,35.36
+"Progressed",0.55,0.04,"beta",84.53,69.16
+"Dead",0,0,"fixed",NA,NA

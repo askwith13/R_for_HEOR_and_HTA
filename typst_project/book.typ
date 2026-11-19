@@ -104,6 +104,10 @@
 #part-divider("VIII", "Case Studies")
 #include "chapters/ch35_case_studies.typ"
 
+// ---- Part IX: Companion Workflows ----
+#part-divider("IX", "Companion Workflows")
+#include "chapters/ch36_putting_it_all_together.typ"
+
 // ---- Back matter: appendices ----
 #pagebreak(weak: true)
 #include "back_matter/appendix_a_cheatsheet.typ"

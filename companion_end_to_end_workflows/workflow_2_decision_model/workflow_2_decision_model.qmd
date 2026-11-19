@@ -1,0 +1,292 @@
+---
+title: "Workflow 2 — Decision Model"
+subtitle: "CORE-2: oncomodel_inputs — a 3-state cost-effectiveness model"
+author: "R for HEOR and HTA — Putting It All Together"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: show
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+## Introduction
+
+This notebook builds a 3-state (Stable → Progressed → Dead) Markov
+cohort model for the same "Condition X" / New Treatment vs. Standard
+of Care comparison as Workflow 1, imports CORE-2's parameter set,
+**calibrates it against Workflow 1's real trial data**, then runs a
+full cost-effectiveness analysis: base case, probabilistic sensitivity
+analysis, value of information, and budget impact.
+
+```{r setup}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(gt)
+
+states <- read.csv("data/model_states.csv")
+settings <- read.csv("data/model_settings.csv")
+trans <- read.csv("data/transition_probabilities.csv")
+costs <- read.csv("data/cost_inputs.csv")
+utils <- read.csv("data/utility_inputs.csv")
+budget <- read.csv("data/population_budget_impact.csv")
+calib_targets <- read.csv("data/calibration_targets.csv")
+
+states
+```
+
+## Importing and validating the parameter set
+
+Before building anything, check the PSA distribution parameters are
+mathematically valid (alpha/beta and shape/scale must be positive).
+
+```{r validate}
+stopifnot(all(na.omit(trans$psa_alpha) > 0), all(na.omit(trans$psa_beta) > 0))
+stopifnot(all(na.omit(costs$psa_shape) > 0), all(na.omit(costs$psa_scale) > 0))
+cat("All PSA distribution parameters valid.\n")
+trans
+```
+
+## Base-case Markov cohort model
+
+```{r markov-function}
+run_markov <- function(arm_name, trans_df, n_cycles = 36) {
+  P <- matrix(0, 3, 3, dimnames = list(c("Stable","Progressed","Dead"), c("Stable","Progressed","Dead")))
+  sub <- trans_df %>% filter(arm == arm_name)
+  for (i in 1:nrow(sub)) P[sub$from_state[i], sub$to_state[i]] <- sub$monthly_prob_mean[i]
+  diag(P) <- 1 - rowSums(P)
+  P["Dead","Dead"] <- 1
+  state <- c(Stable = 1, Progressed = 0, Dead = 0)
+  trace <- matrix(NA, n_cycles + 1, 3, dimnames = list(NULL, names(state)))
+  trace[1, ] <- state
+  for (t in 1:n_cycles) { state <- as.numeric(state %*% P); trace[t + 1, ] <- state }
+  trace
+}
+
+trace_new <- run_markov("New Treatment", trans)
+trace_soc <- run_markov("Standard of Care", trans)
+
+km_vs_model <- rbind(
+  data.frame(month = 0:36, surv = rowSums(trace_new[, c("Stable","Progressed")]) * 100,
+             arm = "New Treatment", source = "Naive model"),
+  data.frame(month = 0:36, surv = rowSums(trace_soc[, c("Stable","Progressed")]) * 100,
+             arm = "Standard of Care", source = "Naive model")
+)
+```
+
+## Calibration against Workflow 1's real trial data (Chapter 27)
+
+CORE-2's transition probabilities were deliberately built as a rough
+first guess, not fitted to CORE-1's actual data. We compare the
+model's naive survival curve against the real KM-derived targets, and
+calibrate by scaling the transition probabilities until the fit
+improves.
+
+```{r calibration-compare, fig.width=8, fig.height=5}
+os_targets <- calib_targets %>% filter(endpoint == "OS (overall survival)") %>%
+  transmute(month, surv = survival_pct, arm, source = "CORE-1 (observed KM)")
+
+compare_df <- bind_rows(km_vs_model, os_targets)
+
+ggplot(compare_df, aes(x = month, y = surv, color = source, linetype = source)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~arm) +
+  labs(x = "Month", y = "% surviving (model: Stable+Progressed)",
+       title = "Naive model vs. observed trial data, before calibration") +
+  theme_minimal()
+```
+
+```{r calibrate}
+# Simple calibration: scale up the Stable->Dead and Progressed->Dead
+# probabilities by a single multiplier per arm until month-12 survival
+# matches the observed target (a minimal, teachable calibration loop --
+# a real submission would use formal optimisation, e.g. optim()).
+calibrate_arm <- function(arm_name, target_month12) {
+  objective <- function(mult) {
+    t2 <- trans %>% filter(arm == arm_name) %>%
+      mutate(monthly_prob_mean = ifelse(to_state == "Dead", pmin(monthly_prob_mean * mult, 0.5), monthly_prob_mean))
+    tr <- run_markov(arm_name, t2)
+    model_surv <- sum(tr[13, c("Stable","Progressed")]) * 100
+    (model_surv - target_month12)^2
+  }
+  opt <- optimize(objective, interval = c(0.5, 5))
+  opt$minimum
+}
+
+target12_new <- os_targets %>% filter(arm == "New Treatment", month == 12) %>% pull(surv)
+target12_soc <- os_targets %>% filter(arm == "Standard of Care", month == 12) %>% pull(surv)
+
+mult_new <- calibrate_arm("New Treatment", target12_new)
+mult_soc <- calibrate_arm("Standard of Care", target12_soc)
+
+cat("Calibration multipliers (death-transition scaling) -- New Treatment:",
+    round(mult_new, 2), " | Standard of Care:", round(mult_soc, 2), "\n")
+
+trans_calibrated <- trans %>%
+  mutate(monthly_prob_mean = case_when(
+    arm == "New Treatment" & to_state == "Dead" ~ pmin(monthly_prob_mean * mult_new, 0.5),
+    arm == "Standard of Care" & to_state == "Dead" ~ pmin(monthly_prob_mean * mult_soc, 0.5),
+    TRUE ~ monthly_prob_mean
+  ))
+```
+
+```{r calibration-after, fig.width=8, fig.height=5}
+trace_new_c <- run_markov("New Treatment", trans_calibrated)
+trace_soc_c <- run_markov("Standard of Care", trans_calibrated)
+
+calibrated_df <- rbind(
+  data.frame(month = 0:36, surv = rowSums(trace_new_c[, c("Stable","Progressed")]) * 100, arm = "New Treatment", source = "Calibrated model"),
+  data.frame(month = 0:36, surv = rowSums(trace_soc_c[, c("Stable","Progressed")]) * 100, arm = "Standard of Care", source = "Calibrated model")
+)
+
+ggplot(bind_rows(calibrated_df, os_targets), aes(x = month, y = surv, color = source, linetype = source)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~arm) +
+  labs(x = "Month", y = "% surviving", title = "Calibrated model vs. observed trial data") +
+  theme_minimal()
+```
+
+A single death-transition multiplier per arm visibly closes most of
+the gap — this is a minimal illustration of the calibration loop, not
+a publication-grade fit (a real submission would calibrate multiple
+parameters jointly and report goodness-of-fit statistics).
+
+## Base-case cost-effectiveness (using the calibrated model)
+
+```{r ce-base-case}
+discount_c <- as.numeric(settings$value[settings$parameter == "discount_rate_costs"])
+discount_q <- as.numeric(settings$value[settings$parameter == "discount_rate_qalys"])
+monthly_disc_c <- (1 + discount_c)^(1/12) - 1
+monthly_disc_q <- (1 + discount_q)^(1/12) - 1
+
+compute_ce <- function(trace, arm_name) {
+  state_costs <- costs %>% filter(arm == arm_name, state %in% c("Stable","Progressed")) %>%
+    select(state, monthly_cost_mean) %>% deframe()
+  state_utils <- utils %>% select(state, utility_mean) %>% deframe()
+
+  n <- nrow(trace)
+  disc_c <- (1 + monthly_disc_c)^-(0:(n-1))
+  disc_q <- (1 + monthly_disc_q)^-(0:(n-1))
+
+  monthly_cost <- trace[,"Stable"] * state_costs["Stable"] + trace[,"Progressed"] * state_costs["Progressed"]
+  monthly_qaly <- (trace[,"Stable"] * state_utils["Stable"] + trace[,"Progressed"] * state_utils["Progressed"]) / 12
+
+  total_cost <- sum(monthly_cost * disc_c)
+  total_qaly <- sum(monthly_qaly * disc_q)
+  c(cost = total_cost, qaly = total_qaly)
+}
+
+library(tibble)
+ce_new <- compute_ce(trace_new_c, "New Treatment")
+ce_soc <- compute_ce(trace_soc_c, "Standard of Care")
+
+icer <- (ce_new["cost"] - ce_soc["cost"]) / (ce_new["qaly"] - ce_soc["qaly"])
+
+ce_table <- tibble(
+  Arm = c("New Treatment", "Standard of Care", "Incremental"),
+  Cost = c(round(ce_new["cost"],0), round(ce_soc["cost"],0), round(ce_new["cost"]-ce_soc["cost"],0)),
+  QALYs = c(round(ce_new["qaly"],3), round(ce_soc["qaly"],3), round(ce_new["qaly"]-ce_soc["qaly"],3))
+)
+ce_table %>% gt() %>% tab_header(title = "Base-case cost-effectiveness (calibrated model)")
+cat("\nICER:", round(icer, 0), "per QALY\n")
+```
+
+## Probabilistic sensitivity analysis (Chapter 25)
+
+```{r psa}
+set.seed(2024)
+n_psa <- 1000
+
+psa_results <- vector("list", n_psa)
+for (i in seq_len(n_psa)) {
+  t_draw <- trans_calibrated %>% rowwise() %>%
+    mutate(monthly_prob_mean = pmin(rbeta(1, psa_alpha, psa_beta), 0.5)) %>% ungroup()
+  c_draw <- costs %>% rowwise() %>%
+    mutate(monthly_cost_mean = ifelse(psa_distribution == "gamma", rgamma(1, psa_shape, scale = psa_scale), monthly_cost_mean)) %>% ungroup()
+  u_draw <- utils %>% rowwise() %>%
+    mutate(utility_mean = ifelse(psa_distribution == "beta", rbeta(1, psa_alpha, psa_beta), utility_mean)) %>% ungroup()
+
+  tn <- run_markov("New Treatment", t_draw); ts <- run_markov("Standard of Care", t_draw)
+
+  compute_ce_draw <- function(trace, arm_name) {
+    sc <- c_draw %>% filter(arm == arm_name, state %in% c("Stable","Progressed")) %>% select(state, monthly_cost_mean) %>% deframe()
+    su <- u_draw %>% select(state, utility_mean) %>% deframe()
+    n <- nrow(trace)
+    disc_c <- (1 + monthly_disc_c)^-(0:(n-1)); disc_q <- (1 + monthly_disc_q)^-(0:(n-1))
+    mc <- trace[,"Stable"]*sc["Stable"] + trace[,"Progressed"]*sc["Progressed"]
+    mq <- (trace[,"Stable"]*su["Stable"] + trace[,"Progressed"]*su["Progressed"])/12
+    c(cost = sum(mc*disc_c), qaly = sum(mq*disc_q))
+  }
+  rn <- compute_ce_draw(tn, "New Treatment"); rs <- compute_ce_draw(ts, "Standard of Care")
+  psa_results[[i]] <- data.frame(iter = i, inc_cost = rn["cost"] - rs["cost"], inc_qaly = rn["qaly"] - rs["qaly"])
+}
+psa_df <- bind_rows(psa_results)
+psa_df$icer <- psa_df$inc_cost / psa_df$inc_qaly
+
+cat("PSA mean incremental cost:", round(mean(psa_df$inc_cost),0),
+    "| mean incremental QALY:", round(mean(psa_df$inc_qaly),3),
+    "| mean ICER:", round(mean(psa_df$icer),0), "\n")
+```
+
+```{r ce-plane, fig.width=7, fig.height=5}
+ggplot(psa_df, aes(x = inc_qaly, y = inc_cost)) +
+  geom_point(alpha = 0.3, color = "steelblue") +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  labs(x = "Incremental QALYs", y = "Incremental cost", title = "Cost-effectiveness plane (1,000 PSA draws)") +
+  theme_minimal()
+```
+
+```{r ceac, fig.width=7, fig.height=5}
+wtp_range <- seq(0, 100000, by = 2000)
+ceac <- sapply(wtp_range, function(wtp) mean(wtp * psa_df$inc_qaly - psa_df$inc_cost > 0))
+ceac_df <- data.frame(wtp = wtp_range, prob_ce = ceac)
+
+ggplot(ceac_df, aes(x = wtp, y = prob_ce)) +
+  geom_line(linewidth = 1, color = "darkgreen") +
+  labs(x = "Willingness-to-pay threshold ($/QALY)", y = "Probability cost-effective",
+       title = "Cost-effectiveness acceptability curve (CEAC)") +
+  theme_minimal()
+```
+
+## Value of information (Chapter 26)
+
+```{r voi}
+wtp_fixed <- 50000
+nb_new_tx <- wtp_fixed * psa_df$inc_qaly - psa_df$inc_cost
+# EVPI: expected value of perfect info = E[max(0, NB)] - max(0, E[NB])
+evpi <- mean(pmax(nb_new_tx, 0)) - max(0, mean(nb_new_tx))
+cat("At WTP = $50,000/QALY, per-patient EVPI =", round(evpi, 2), "\n")
+```
+
+## Budget impact (Chapter 23)
+
+```{r budget-impact}
+budget_impact_result <- budget %>%
+  mutate(
+    new_tx_patients = round(eligible_population * new_treatment_uptake_share),
+    soc_patients = round(eligible_population * standard_of_care_share),
+    incremental_budget = new_tx_patients * ce_new["cost"] - (eligible_population - new_tx_patients) * 0 # vs. a fully-SoC counterfactual, simplified
+  )
+budget_impact_result %>% select(year, eligible_population, new_treatment_uptake_share, new_tx_patients) %>%
+  gt() %>% tab_header(title = "5-year budget impact: New Treatment uptake")
+```
+
+## Summary of findings
+
+- The naive (uncalibrated) model overestimated survival relative to
+  Workflow 1's real trial data; a simple single-parameter calibration
+  per arm closed most of the gap.
+- Base-case ICER, PSA-based cost-effectiveness plane, CEAC, and EVPI
+  all computed on the **calibrated** model.
+- Budget impact scales the 5-year uptake schedule against the
+  eligible population.
+
+This model's calibrated parameters and PSA machinery feed directly
+into **Workflow 4** (the full case study), alongside Workflow 1's
+trial data and Workflow 3's evidence network.

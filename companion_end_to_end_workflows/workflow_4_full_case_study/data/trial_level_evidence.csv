@@ -1,0 +1,11 @@
+"study_id","study_name","year","treatment1","treatment2","n1","n2","events1","events2","logHR","se_logHR","is_ipd_available"
+"Trial_01","CONDITION-X-001 (this book's IPD trial)",2022,"New Treatment","Standard of Care",211,189,149,155,-0.441,0.1155,TRUE
+"Trial_02","CONDITION-X-002",2019,"New Treatment","Standard of Care",180,175,133,159,-0.3613,0.117,FALSE
+"Trial_03","COMPARE-BC-1",2017,"Standard of Care","Comparator 1",150,150,127,113,0.2008,0.1291,FALSE
+"Trial_04","COMPARE-BC-2",2020,"Standard of Care","Comparator 1",220,210,180,147,0.2384,0.1106,FALSE
+"Trial_05","COMPARE-CD-1",2018,"Comparator 1","Comparator 2",130,128,93,113,-0.353,0.1393,FALSE
+"Trial_06","CONDITION-X-ACx",2021,"New Treatment","Comparator 1",160,158,102,127,-0.4209,0.1322,FALSE
+"Trial_07","COMPARE-BD-1",2016,"Standard of Care","Comparator 2",140,135,97,107,-0.2442,0.14,FALSE
+"Trial_08","CONDITION-X-OLD",2014,"New Treatment","Standard of Care",95,90,45,57,-0.4907,0.198,FALSE
+"Trial_09","COMPARE-CD-2",2022,"Comparator 1","Comparator 2",175,170,102,105,-0.1107,0.139,FALSE
+"Trial_10","CONDITION-X-ADx",2023,"New Treatment","Comparator 2",145,140,85,130,-0.8306,0.1364,FALSE

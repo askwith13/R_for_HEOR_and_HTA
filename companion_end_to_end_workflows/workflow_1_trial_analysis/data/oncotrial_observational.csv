@@ -1,0 +1,301 @@
+"patient_id","arm","age","sex","baseline_severity","comorbidity_index","site","time_to_progression_months","progression_event_indicator","time_to_event_months","event_indicator"
+"OBS0001","New Treatment",75,"Female","Severe",0,"Site_1",24.4,1,29.2,1
+"OBS0002","Standard of Care",73,"Female","Severe",3,"Site_2",0.3,0,0.3,0
+"OBS0003","New Treatment",80,"Female","Moderate",2,"Site_6",8.4,1,18.7,1
+"OBS0004","New Treatment",62,"Male","Moderate",2,"Site_2",16.7,0,16.7,0
+"OBS0005","New Treatment",49,"Male","Mild",1,"Site_1",3.7,1,8.8,1
+"OBS0006","New Treatment",62,"Female","Mild",1,"Site_5",0.7,0,0.7,0
+"OBS0007","Standard of Care",68,"Male","Mild",2,"Site_4",5.8,1,7.6,1
+"OBS0008","Standard of Care",59,"Female","Moderate",3,"Site_3",3.6,1,6.2,1
+"OBS0009","Standard of Care",56,"Male","Moderate",3,"Site_2",2.6,1,6,1
+"OBS0010","New Treatment",57,"Male","Mild",3,"Site_4",1.9,1,2.9,1
+"OBS0011","New Treatment",74,"Female","Moderate",1,"Site_3",0.6,1,1.3,1
+"OBS0012","New Treatment",60,"Female","Severe",4,"Site_4",3.5,1,4.4,1
+"OBS0013","Standard of Care",68,"Female","Moderate",0,"Site_5",3.5,1,5.5,1
+"OBS0014","New Treatment",63,"Male","Moderate",2,"Site_6",22.4,1,25.1,1
+"OBS0015","New Treatment",68,"Female","Moderate",1,"Site_5",5.5,0,5.5,0
+"OBS0016","Standard of Care",79,"Male","Moderate",2,"Site_4",3.8,1,7.8,1
+"OBS0017","New Treatment",51,"Male","Mild",2,"Site_1",2.6,1,6.2,1
+"OBS0018","New Treatment",60,"Male","Mild",1,"Site_3",5.9,0,5.9,0
+"OBS0019","New Treatment",71,"Female","Mild",0,"Site_2",9.4,0,9.4,0
+"OBS0020","Standard of Care",63,"Male","Mild",0,"Site_3",15,1,29.6,0
+"OBS0021","Standard of Care",74,"Male","Moderate",1,"Site_1",1.6,1,1.8,1
+"OBS0022","Standard of Care",66,"Female","Severe",3,"Site_1",2.8,1,7,1
+"OBS0023","New Treatment",29,"Male","Moderate",1,"Site_6",26.4,1,32.2,1
+"OBS0024","New Treatment",71,"Female","Severe",0,"Site_5",15,1,18,1
+"OBS0025","New Treatment",67,"Female","Moderate",2,"Site_5",22.1,1,24.9,1
+"OBS0026","Standard of Care",58,"Male","Severe",6,"Site_1",1.3,0,1.3,0
+"OBS0027","New Treatment",67,"Female","Mild",1,"Site_2",4.5,1,9.8,1
+"OBS0028","New Treatment",63,"Male","Severe",2,"Site_1",9.8,1,12.6,1
+"OBS0029","Standard of Care",55,"Male","Moderate",4,"Site_4",3.2,1,7,1
+"OBS0030","Standard of Care",51,"Male","Mild",3,"Site_3",10,0,10,0
+"OBS0031","Standard of Care",69,"Female","Severe",1,"Site_2",6.4,1,12.3,1
+"OBS0032","Standard of Care",62,"Female","Mild",2,"Site_6",0.9,1,2.6,1
+"OBS0033","New Treatment",75,"Female","Moderate",3,"Site_3",15,1,16.9,1
+"OBS0034","Standard of Care",60,"Female","Mild",2,"Site_1",9.5,1,14.7,1
+"OBS0035","New Treatment",45,"Male","Moderate",0,"Site_5",6.6,0,6.6,0
+"OBS0036","New Treatment",52,"Female","Mild",1,"Site_1",3.6,1,5.1,1
+"OBS0037","Standard of Care",68,"Male","Severe",2,"Site_5",3.2,1,6.1,1
+"OBS0038","Standard of Care",72,"Male","Moderate",2,"Site_6",3.5,1,5.8,1
+"OBS0039","Standard of Care",45,"Female","Severe",4,"Site_1",2.4,1,3.5,1
+"OBS0040","New Treatment",64,"Female","Mild",0,"Site_3",12.2,1,15.2,1
+"OBS0041","New Treatment",72,"Female","Moderate",1,"Site_1",3.2,1,8.1,1
+"OBS0042","Standard of Care",59,"Male","Severe",1,"Site_5",1,1,1.4,1
+"OBS0043","New Treatment",70,"Male","Severe",2,"Site_2",1.9,1,3.1,1
+"OBS0044","New Treatment",46,"Male","Moderate",2,"Site_1",10,1,11.5,1
+"OBS0045","Standard of Care",66,"Female","Mild",1,"Site_2",2.7,1,3.2,0
+"OBS0046","New Treatment",76,"Female","Moderate",1,"Site_5",2.5,1,3.8,1
+"OBS0047","New Treatment",76,"Female","Mild",1,"Site_3",27,1,36,0
+"OBS0048","New Treatment",71,"Female","Mild",1,"Site_1",6.8,1,9.1,0
+"OBS0049","New Treatment",64,"Female","Mild",1,"Site_2",4.2,1,4.9,1
+"OBS0050","New Treatment",44,"Male","Moderate",0,"Site_1",28.2,0,28.2,0
+"OBS0051","New Treatment",40,"Male","Severe",4,"Site_3",4.7,1,7.3,1
+"OBS0052","New Treatment",45,"Male","Severe",2,"Site_5",3.3,0,3.3,0
+"OBS0053","Standard of Care",63,"Male","Mild",1,"Site_5",12,1,14.3,1
+"OBS0054","New Treatment",45,"Male","Moderate",1,"Site_4",10.2,1,23.8,1
+"OBS0055","Standard of Care",51,"Female","Mild",3,"Site_3",4.3,0,4.3,0
+"OBS0056","Standard of Care",50,"Female","Moderate",1,"Site_6",5.5,1,9.2,1
+"OBS0057","New Treatment",61,"Male","Mild",0,"Site_3",4,1,4.9,1
+"OBS0058","New Treatment",62,"Male","Mild",2,"Site_2",7.7,1,12.3,1
+"OBS0059","New Treatment",73,"Female","Mild",0,"Site_5",7.9,1,22.2,1
+"OBS0060","New Treatment",58,"Male","Mild",1,"Site_1",31,1,36,0
+"OBS0061","Standard of Care",74,"Female","Moderate",1,"Site_1",7.2,1,9.9,1
+"OBS0062","Standard of Care",76,"Male","Severe",1,"Site_1",5,1,7.5,1
+"OBS0063","Standard of Care",83,"Female","Severe",1,"Site_5",0.1,1,0.3,1
+"OBS0064","New Treatment",59,"Male","Severe",2,"Site_1",12.9,0,12.9,0
+"OBS0065","New Treatment",70,"Male","Mild",2,"Site_1",6,1,9,1
+"OBS0066","New Treatment",69,"Male","Severe",3,"Site_5",2.9,1,4.2,1
+"OBS0067","Standard of Care",64,"Female","Severe",1,"Site_1",1.2,1,1.5,1
+"OBS0068","New Treatment",53,"Female","Mild",2,"Site_4",26.4,1,26.6,0
+"OBS0069","New Treatment",77,"Male","Moderate",2,"Site_6",4.1,1,10.8,1
+"OBS0070","New Treatment",71,"Female","Moderate",3,"Site_1",4.7,0,4.7,0
+"OBS0071","New Treatment",79,"Male","Mild",2,"Site_6",2.8,1,4.4,1
+"OBS0072","Standard of Care",72,"Female","Mild",3,"Site_1",5.1,1,7.2,1
+"OBS0073","New Treatment",58,"Male","Moderate",2,"Site_4",5.5,1,14.2,1
+"OBS0074","Standard of Care",81,"Male","Moderate",1,"Site_2",6.2,1,9.1,1
+"OBS0075","Standard of Care",78,"Female","Moderate",3,"Site_2",1.5,1,2.7,1
+"OBS0076","New Treatment",63,"Female","Severe",3,"Site_1",9.1,1,22.7,1
+"OBS0077","New Treatment",62,"Male","Mild",0,"Site_5",31.4,1,36,0
+"OBS0078","New Treatment",74,"Female","Mild",0,"Site_2",3.6,1,6.8,1
+"OBS0079","New Treatment",65,"Male","Moderate",1,"Site_3",9.4,1,16.5,0
+"OBS0080","Standard of Care",40,"Female","Moderate",0,"Site_5",3.2,0,3.2,0
+"OBS0081","Standard of Care",79,"Male","Moderate",3,"Site_5",2.6,1,5.4,1
+"OBS0082","New Treatment",63,"Male","Mild",0,"Site_3",7.6,1,14.2,1
+"OBS0083","Standard of Care",68,"Female","Severe",1,"Site_6",1.4,1,1.6,1
+"OBS0084","New Treatment",68,"Male","Mild",2,"Site_5",6.3,1,7.1,1
+"OBS0085","New Treatment",67,"Male","Moderate",1,"Site_6",9.2,1,11.9,1
+"OBS0086","New Treatment",70,"Female","Mild",2,"Site_4",8.5,1,20.9,1
+"OBS0087","Standard of Care",42,"Female","Severe",2,"Site_6",7.3,1,16.6,1
+"OBS0088","New Treatment",69,"Female","Moderate",0,"Site_6",0.1,0,0.1,0
+"OBS0089","New Treatment",51,"Male","Severe",2,"Site_2",3.2,1,3.7,1
+"OBS0090","New Treatment",65,"Male","Mild",1,"Site_1",9.1,1,18.7,1
+"OBS0091","New Treatment",63,"Female","Moderate",1,"Site_1",1.8,1,2,1
+"OBS0092","New Treatment",81,"Male","Moderate",1,"Site_6",11.7,1,13.7,1
+"OBS0093","Standard of Care",52,"Male","Moderate",3,"Site_6",8.7,1,12,1
+"OBS0094","New Treatment",77,"Male","Moderate",2,"Site_5",0.5,1,0.7,1
+"OBS0095","New Treatment",56,"Female","Mild",0,"Site_5",1.7,1,3.8,1
+"OBS0096","Standard of Care",73,"Male","Severe",2,"Site_6",4.4,1,6.1,1
+"OBS0097","New Treatment",75,"Male","Moderate",3,"Site_1",1.5,1,3.3,1
+"OBS0098","New Treatment",67,"Male","Severe",4,"Site_3",2.1,1,2.7,1
+"OBS0099","Standard of Care",50,"Male","Severe",1,"Site_5",12,1,17.3,1
+"OBS0100","Standard of Care",73,"Male","Moderate",6,"Site_5",3.9,1,5.2,1
+"OBS0101","New Treatment",70,"Male","Severe",0,"Site_3",6.1,1,8,1
+"OBS0102","New Treatment",53,"Female","Mild",1,"Site_4",14.4,1,20,1
+"OBS0103","Standard of Care",55,"Male","Moderate",1,"Site_6",24.4,1,34.8,1
+"OBS0104","New Treatment",61,"Male","Severe",1,"Site_2",3.4,0,3.4,0
+"OBS0105","New Treatment",62,"Female","Moderate",1,"Site_6",4.9,0,4.9,0
+"OBS0106","New Treatment",49,"Female","Severe",2,"Site_5",8,1,21.2,1
+"OBS0107","New Treatment",63,"Female","Moderate",2,"Site_5",7.8,1,8.7,1
+"OBS0108","Standard of Care",78,"Female","Moderate",1,"Site_1",1.3,1,2.9,1
+"OBS0109","Standard of Care",66,"Female","Moderate",2,"Site_3",3.7,0,3.7,0
+"OBS0110","New Treatment",56,"Female","Moderate",4,"Site_3",2.4,1,4.2,1
+"OBS0111","New Treatment",58,"Male","Moderate",1,"Site_1",19.7,1,23,0
+"OBS0112","Standard of Care",58,"Male","Moderate",2,"Site_3",0.6,1,1,1
+"OBS0113","New Treatment",72,"Male","Severe",0,"Site_2",1.7,1,2.5,1
+"OBS0114","New Treatment",67,"Male","Mild",7,"Site_2",3.5,0,3.5,0
+"OBS0115","Standard of Care",63,"Male","Mild",2,"Site_4",4.6,1,8.9,1
+"OBS0116","New Treatment",80,"Male","Moderate",1,"Site_3",3.6,0,3.6,0
+"OBS0117","Standard of Care",64,"Female","Moderate",1,"Site_6",0.5,1,0.9,1
+"OBS0118","Standard of Care",68,"Female","Moderate",2,"Site_5",3.5,1,4.2,1
+"OBS0119","New Treatment",46,"Female","Moderate",0,"Site_1",9.6,0,9.6,0
+"OBS0120","New Treatment",56,"Female","Moderate",1,"Site_1",4.5,1,9.9,1
+"OBS0121","Standard of Care",56,"Female","Moderate",3,"Site_4",7.3,0,7.3,0
+"OBS0122","Standard of Care",71,"Male","Mild",2,"Site_6",21.1,1,30,1
+"OBS0123","New Treatment",54,"Male","Mild",2,"Site_1",1.9,0,1.9,0
+"OBS0124","New Treatment",61,"Female","Mild",3,"Site_6",9.5,1,22,0
+"OBS0125","Standard of Care",51,"Male","Severe",2,"Site_6",8.7,1,17.6,1
+"OBS0126","New Treatment",72,"Female","Mild",0,"Site_5",13.2,0,13.2,0
+"OBS0127","New Treatment",61,"Female","Mild",1,"Site_2",3.4,1,8.2,1
+"OBS0128","Standard of Care",68,"Male","Severe",3,"Site_6",0.9,1,2.6,1
+"OBS0129","New Treatment",69,"Male","Moderate",2,"Site_2",5.8,1,7.2,1
+"OBS0130","New Treatment",39,"Female","Severe",2,"Site_5",8.8,1,10.7,0
+"OBS0131","Standard of Care",73,"Female","Moderate",2,"Site_5",2,0,2,0
+"OBS0132","Standard of Care",74,"Male","Moderate",2,"Site_1",0.2,1,0.3,1
+"OBS0133","Standard of Care",60,"Female","Severe",2,"Site_3",7.7,1,9.1,1
+"OBS0134","Standard of Care",45,"Female","Moderate",1,"Site_6",2.7,0,2.7,0
+"OBS0135","New Treatment",64,"Male","Severe",0,"Site_5",6.5,1,9.7,1
+"OBS0136","New Treatment",58,"Female","Moderate",1,"Site_4",5,1,6.4,1
+"OBS0137","Standard of Care",65,"Male","Mild",2,"Site_1",2,1,4.9,1
+"OBS0138","New Treatment",79,"Male","Severe",0,"Site_1",1.5,1,1.8,1
+"OBS0139","New Treatment",65,"Female","Moderate",4,"Site_2",0.8,1,0.9,1
+"OBS0140","Standard of Care",51,"Male","Severe",1,"Site_6",1.1,1,1.8,1
+"OBS0141","New Treatment",76,"Female","Severe",4,"Site_3",2.3,1,4.4,1
+"OBS0142","New Treatment",78,"Female","Severe",4,"Site_4",2.4,1,5.8,0
+"OBS0143","Standard of Care",70,"Female","Severe",3,"Site_1",3,1,4.9,1
+"OBS0144","Standard of Care",64,"Female","Moderate",3,"Site_4",6,1,8.9,1
+"OBS0145","Standard of Care",50,"Male","Mild",2,"Site_2",3.3,1,4.5,1
+"OBS0146","New Treatment",64,"Male","Severe",2,"Site_5",2.4,0,2.4,0
+"OBS0147","New Treatment",59,"Female","Mild",1,"Site_3",22.1,1,26.4,0
+"OBS0148","New Treatment",64,"Female","Mild",3,"Site_2",8.7,1,10,1
+"OBS0149","Standard of Care",59,"Female","Mild",0,"Site_2",0.7,0,0.7,0
+"OBS0150","Standard of Care",58,"Male","Moderate",2,"Site_5",2.9,1,3.4,1
+"OBS0151","New Treatment",65,"Male","Mild",2,"Site_6",9.9,1,12.5,1
+"OBS0152","Standard of Care",58,"Male","Mild",0,"Site_5",0.6,1,0.7,1
+"OBS0153","New Treatment",77,"Female","Severe",1,"Site_1",3.1,1,7.6,1
+"OBS0154","Standard of Care",81,"Male","Severe",3,"Site_2",3.3,1,5.7,1
+"OBS0155","Standard of Care",65,"Female","Severe",2,"Site_5",6.3,1,16.3,1
+"OBS0156","Standard of Care",87,"Female","Mild",2,"Site_4",4,1,6.7,1
+"OBS0157","Standard of Care",63,"Female","Mild",2,"Site_5",7.8,1,11.2,1
+"OBS0158","New Treatment",61,"Male","Mild",1,"Site_1",3.1,1,5.2,1
+"OBS0159","New Treatment",72,"Male","Moderate",0,"Site_6",4,0,4,0
+"OBS0160","New Treatment",60,"Male","Mild",1,"Site_6",1,1,1.5,1
+"OBS0161","Standard of Care",54,"Male","Moderate",2,"Site_2",12.3,0,12.3,0
+"OBS0162","Standard of Care",63,"Female","Moderate",2,"Site_2",1.9,1,2.8,1
+"OBS0163","New Treatment",84,"Male","Mild",3,"Site_3",12.9,1,14.5,0
+"OBS0164","New Treatment",67,"Male","Severe",1,"Site_6",1.6,0,1.6,0
+"OBS0165","New Treatment",54,"Male","Mild",1,"Site_5",25.4,1,36,0
+"OBS0166","New Treatment",69,"Female","Severe",2,"Site_4",2.5,1,3.9,1
+"OBS0167","Standard of Care",70,"Female","Mild",2,"Site_4",4.1,1,7.4,1
+"OBS0168","New Treatment",63,"Male","Severe",1,"Site_1",7.4,1,18.3,1
+"OBS0169","New Treatment",45,"Female","Mild",1,"Site_6",7,1,10.1,1
+"OBS0170","Standard of Care",65,"Female","Severe",2,"Site_1",4,1,6.5,1
+"OBS0171","Standard of Care",51,"Male","Severe",1,"Site_2",5.6,1,7.8,1
+"OBS0172","Standard of Care",68,"Male","Mild",1,"Site_2",3.6,1,7.3,1
+"OBS0173","New Treatment",62,"Male","Mild",4,"Site_4",36,0,36,0
+"OBS0174","New Treatment",61,"Female","Severe",1,"Site_4",19.8,1,36,0
+"OBS0175","New Treatment",56,"Male","Moderate",0,"Site_3",4.6,1,7.7,1
+"OBS0176","New Treatment",69,"Male","Severe",1,"Site_5",0.4,1,0.8,1
+"OBS0177","New Treatment",64,"Female","Moderate",3,"Site_2",12.9,1,16.9,1
+"OBS0178","Standard of Care",57,"Female","Severe",1,"Site_5",10.7,0,10.7,0
+"OBS0179","Standard of Care",78,"Male","Severe",2,"Site_4",0.6,1,0.8,1
+"OBS0180","New Treatment",53,"Male","Moderate",2,"Site_5",8.7,1,14.2,0
+"OBS0181","Standard of Care",62,"Female","Moderate",3,"Site_5",19.8,1,22.3,0
+"OBS0182","Standard of Care",87,"Female","Severe",1,"Site_4",0.8,1,0.9,1
+"OBS0183","New Treatment",55,"Female","Moderate",0,"Site_2",2.4,1,5.3,1
+"OBS0184","New Treatment",67,"Male","Mild",0,"Site_1",14.3,1,19.1,1
+"OBS0185","Standard of Care",76,"Male","Mild",4,"Site_5",1.4,1,3,1
+"OBS0186","New Treatment",58,"Male","Mild",0,"Site_2",16.4,1,18.3,0
+"OBS0187","New Treatment",51,"Female","Moderate",0,"Site_1",13.4,1,19.7,1
+"OBS0188","New Treatment",56,"Female","Mild",3,"Site_5",3.1,1,7,1
+"OBS0189","New Treatment",60,"Female","Moderate",2,"Site_3",10.9,1,11.3,0
+"OBS0190","New Treatment",66,"Male","Moderate",1,"Site_6",7.7,1,13.6,1
+"OBS0191","Standard of Care",70,"Female","Moderate",2,"Site_6",8.1,1,12.5,1
+"OBS0192","New Treatment",58,"Female","Mild",2,"Site_6",16.1,1,35.6,1
+"OBS0193","New Treatment",73,"Female","Mild",1,"Site_2",11.3,1,14.7,1
+"OBS0194","New Treatment",59,"Male","Mild",0,"Site_4",6.3,1,16.8,1
+"OBS0195","Standard of Care",54,"Male","Mild",1,"Site_5",4.2,1,12,1
+"OBS0196","New Treatment",64,"Female","Severe",2,"Site_2",2.9,1,7,1
+"OBS0197","New Treatment",67,"Female","Mild",0,"Site_1",0.6,0,0.6,0
+"OBS0198","New Treatment",64,"Male","Mild",2,"Site_1",6.2,1,11,1
+"OBS0199","New Treatment",71,"Male","Moderate",0,"Site_1",15,0,15,0
+"OBS0200","Standard of Care",58,"Female","Severe",1,"Site_6",3.7,1,5.9,1
+"OBS0201","Standard of Care",59,"Male","Moderate",0,"Site_1",3.3,0,3.3,0
+"OBS0202","New Treatment",57,"Male","Mild",2,"Site_4",0.7,1,1.5,1
+"OBS0203","New Treatment",62,"Male","Moderate",0,"Site_4",16.1,0,16.1,0
+"OBS0204","New Treatment",46,"Male","Moderate",1,"Site_3",15.7,0,15.7,0
+"OBS0205","New Treatment",56,"Female","Moderate",4,"Site_2",6.9,1,11.7,1
+"OBS0206","New Treatment",32,"Male","Mild",1,"Site_6",3.8,1,6.5,0
+"OBS0207","New Treatment",72,"Female","Mild",2,"Site_3",4.5,0,4.5,0
+"OBS0208","New Treatment",53,"Female","Moderate",1,"Site_1",15.5,1,22.6,1
+"OBS0209","New Treatment",54,"Female","Severe",1,"Site_6",4.2,1,7.4,1
+"OBS0210","New Treatment",68,"Female","Mild",3,"Site_6",23.3,1,33,1
+"OBS0211","New Treatment",38,"Male","Mild",2,"Site_2",7.7,1,8.8,1
+"OBS0212","Standard of Care",67,"Male","Severe",0,"Site_1",11.2,1,12.5,1
+"OBS0213","New Treatment",59,"Female","Mild",2,"Site_1",12.1,1,24.5,1
+"OBS0214","New Treatment",92,"Male","Severe",1,"Site_4",12.7,1,32.3,1
+"OBS0215","New Treatment",69,"Female","Moderate",1,"Site_3",13.1,1,19.2,1
+"OBS0216","Standard of Care",50,"Female","Moderate",1,"Site_4",9.3,0,9.3,0
+"OBS0217","New Treatment",63,"Female","Moderate",0,"Site_3",13.4,1,16.7,1
+"OBS0218","New Treatment",50,"Male","Moderate",3,"Site_4",6.8,1,8.6,1
+"OBS0219","Standard of Care",62,"Female","Moderate",3,"Site_4",5,0,5,0
+"OBS0220","Standard of Care",69,"Male","Mild",0,"Site_1",11.9,1,26.2,1
+"OBS0221","Standard of Care",62,"Male","Severe",1,"Site_5",5.1,1,10.5,1
+"OBS0222","New Treatment",53,"Female","Severe",2,"Site_6",4.7,1,10.1,1
+"OBS0223","Standard of Care",71,"Female","Severe",2,"Site_4",4.9,0,4.9,0
+"OBS0224","Standard of Care",63,"Male","Moderate",2,"Site_3",0.4,1,0.5,1
+"OBS0225","New Treatment",53,"Male","Moderate",1,"Site_6",12.4,0,12.4,0
+"OBS0226","Standard of Care",78,"Male","Moderate",1,"Site_4",0.9,1,2.2,1
+"OBS0227","New Treatment",74,"Female","Moderate",1,"Site_6",2.1,1,3.2,1
+"OBS0228","New Treatment",74,"Female","Moderate",1,"Site_3",7.6,1,10,1
+"OBS0229","Standard of Care",46,"Female","Severe",3,"Site_1",2.4,1,3.9,1
+"OBS0230","New Treatment",56,"Male","Moderate",3,"Site_3",7.8,1,15.8,1
+"OBS0231","Standard of Care",52,"Female","Moderate",4,"Site_3",5.4,1,13.8,1
+"OBS0232","New Treatment",62,"Male","Moderate",3,"Site_4",8.5,0,8.5,0
+"OBS0233","Standard of Care",60,"Female","Severe",2,"Site_2",8.2,1,9.2,1
+"OBS0234","Standard of Care",72,"Female","Mild",2,"Site_1",9.5,1,14,1
+"OBS0235","Standard of Care",92,"Female","Severe",2,"Site_3",1,1,2.3,1
+"OBS0236","New Treatment",80,"Female","Severe",3,"Site_2",3.9,1,4.7,1
+"OBS0237","Standard of Care",82,"Female","Severe",1,"Site_3",0.1,0,0.1,0
+"OBS0238","Standard of Care",69,"Female","Moderate",1,"Site_5",10.6,1,12.2,1
+"OBS0239","New Treatment",50,"Female","Moderate",0,"Site_1",24.6,1,25.2,0
+"OBS0240","New Treatment",68,"Male","Moderate",1,"Site_4",2,1,5.5,1
+"OBS0241","New Treatment",66,"Female","Moderate",0,"Site_4",5.3,1,6.4,1
+"OBS0242","New Treatment",66,"Male","Mild",0,"Site_2",4.3,1,12.2,1
+"OBS0243","Standard of Care",75,"Male","Moderate",2,"Site_5",3.3,1,8.1,1
+"OBS0244","New Treatment",87,"Male","Moderate",1,"Site_1",4.6,1,6.7,1
+"OBS0245","Standard of Care",83,"Female","Mild",0,"Site_2",8,1,16.8,1
+"OBS0246","New Treatment",67,"Male","Moderate",2,"Site_2",0.7,1,1.2,1
+"OBS0247","Standard of Care",61,"Male","Moderate",1,"Site_5",8.1,1,9.6,1
+"OBS0248","New Treatment",47,"Female","Moderate",0,"Site_5",11.2,0,11.2,0
+"OBS0249","Standard of Care",48,"Male","Moderate",1,"Site_1",4.5,1,8.2,1
+"OBS0250","Standard of Care",62,"Female","Moderate",3,"Site_5",5.1,1,11.2,1
+"OBS0251","Standard of Care",89,"Female","Mild",1,"Site_2",5.2,1,8.5,1
+"OBS0252","Standard of Care",67,"Female","Severe",0,"Site_2",8.9,1,15.9,1
+"OBS0253","New Treatment",51,"Male","Mild",1,"Site_2",24.3,1,36,0
+"OBS0254","New Treatment",44,"Male","Severe",3,"Site_4",0.3,1,0.5,1
+"OBS0255","New Treatment",91,"Female","Mild",3,"Site_6",4.4,1,9.7,1
+"OBS0256","New Treatment",56,"Female","Mild",0,"Site_6",7.4,1,16.8,1
+"OBS0257","New Treatment",43,"Male","Severe",0,"Site_2",1,1,1.8,1
+"OBS0258","New Treatment",58,"Male","Mild",1,"Site_4",3.5,0,3.5,0
+"OBS0259","New Treatment",66,"Male","Mild",1,"Site_1",5,1,7.1,1
+"OBS0260","New Treatment",69,"Male","Moderate",4,"Site_1",3.6,0,3.6,0
+"OBS0261","New Treatment",64,"Female","Severe",0,"Site_1",6.8,1,11.7,1
+"OBS0262","New Treatment",59,"Female","Mild",0,"Site_5",13.2,1,31.6,1
+"OBS0263","New Treatment",48,"Female","Mild",1,"Site_2",18.3,1,27,1
+"OBS0264","New Treatment",70,"Male","Severe",0,"Site_2",6.5,1,17.2,1
+"OBS0265","New Treatment",47,"Female","Moderate",2,"Site_5",11.6,1,14.9,0
+"OBS0266","New Treatment",56,"Male","Moderate",0,"Site_1",3.9,1,9.8,1
+"OBS0267","New Treatment",53,"Male","Severe",3,"Site_2",7.9,1,13.8,1
+"OBS0268","New Treatment",64,"Female","Severe",0,"Site_1",3.2,1,6,1
+"OBS0269","Standard of Care",89,"Male","Severe",2,"Site_1",2.1,1,5.7,1
+"OBS0270","New Treatment",65,"Male","Moderate",1,"Site_2",30.5,1,36,0
+"OBS0271","New Treatment",55,"Male","Severe",1,"Site_3",2.5,1,6.9,1
+"OBS0272","Standard of Care",76,"Female","Moderate",1,"Site_1",13.9,1,17.2,1
+"OBS0273","New Treatment",54,"Female","Moderate",5,"Site_4",4.1,0,4.1,0
+"OBS0274","New Treatment",68,"Male","Severe",1,"Site_5",17.9,1,21.1,1
+"OBS0275","Standard of Care",72,"Female","Severe",3,"Site_3",0.2,1,0.3,1
+"OBS0276","Standard of Care",66,"Male","Mild",3,"Site_5",1.8,1,3.2,1
+"OBS0277","Standard of Care",66,"Female","Moderate",2,"Site_3",8.1,1,14,0
+"OBS0278","Standard of Care",67,"Female","Moderate",1,"Site_1",3.1,0,3.1,0
+"OBS0279","Standard of Care",82,"Male","Severe",0,"Site_1",3.3,1,4.3,1
+"OBS0280","New Treatment",61,"Female","Mild",0,"Site_1",9.3,0,9.3,0
+"OBS0281","New Treatment",66,"Female","Severe",2,"Site_4",9.9,1,13.5,1
+"OBS0282","New Treatment",53,"Female","Mild",1,"Site_2",10.3,1,21.5,1
+"OBS0283","Standard of Care",77,"Male","Moderate",2,"Site_6",5.6,1,6.2,1
+"OBS0284","New Treatment",68,"Female","Severe",2,"Site_3",1.2,1,1.9,1
+"OBS0285","New Treatment",78,"Male","Severe",2,"Site_5",0.6,1,0.9,1
+"OBS0286","Standard of Care",64,"Male","Severe",4,"Site_2",5,1,6.1,0
+"OBS0287","Standard of Care",78,"Male","Moderate",1,"Site_6",2.2,1,3.8,1
+"OBS0288","New Treatment",46,"Female","Mild",3,"Site_6",10.4,1,14.2,1
+"OBS0289","New Treatment",56,"Female","Moderate",1,"Site_5",6.4,1,10.8,1
+"OBS0290","New Treatment",61,"Male","Severe",1,"Site_4",9.9,1,14.1,1
+"OBS0291","Standard of Care",61,"Female","Moderate",1,"Site_6",0.9,1,2.4,1
+"OBS0292","New Treatment",67,"Female","Severe",2,"Site_2",2.6,1,4.2,1
+"OBS0293","New Treatment",64,"Female","Severe",2,"Site_5",4.6,1,5.6,1
+"OBS0294","New Treatment",59,"Female","Moderate",1,"Site_2",3,1,4.4,1
+"OBS0295","New Treatment",56,"Male","Moderate",2,"Site_6",35.5,1,36,0
+"OBS0296","New Treatment",63,"Female","Severe",3,"Site_6",4.3,1,4.8,1
+"OBS0297","Standard of Care",77,"Female","Severe",2,"Site_2",2.3,1,2.7,1
+"OBS0298","New Treatment",63,"Female","Mild",0,"Site_3",33.8,1,36,0
+"OBS0299","New Treatment",59,"Female","Mild",2,"Site_2",13,1,27.4,1
+"OBS0300","Standard of Care",58,"Female","Moderate",3,"Site_6",12,1,13.1,0

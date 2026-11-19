@@ -1,0 +1,7 @@
+"arm","state","monthly_cost_mean","se","psa_distribution","psa_shape","psa_scale"
+"New Treatment","Stable",1450,220,"gamma",43.44,33.38
+"New Treatment","Progressed",2600,400,"gamma",42.25,61.54
+"Standard of Care","Stable",400,90,"gamma",19.753,20.25
+"Standard of Care","Progressed",1950,350,"gamma",31.041,62.82
+"New Treatment","Dead (terminal care, one-off)",3200,500,"gamma",40.96,78.12
+"Standard of Care","Dead (terminal care, one-off)",3200,500,"gamma",40.96,78.12

@@ -1,0 +1,4 @@
+"state_id","state_name","description","absorbing"
+1,"Stable","Pre-progression; maps to CORE-1's time_to_progression_months (PFS).",FALSE
+2,"Progressed","Post-progression, alive; between CORE-1's progression and death times.",FALSE
+3,"Dead","Absorbing state; maps to CORE-1's time_to_event_months (OS).",TRUE

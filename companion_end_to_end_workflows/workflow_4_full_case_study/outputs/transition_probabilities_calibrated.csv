@@ -1,0 +1,7 @@
+"arm","from_state","to_state","monthly_prob_mean","se","psa_distribution","psa_alpha","psa_beta"
+"New Treatment","Stable","Progressed",0.055,0.006,"beta",79.35,1363.4
+"New Treatment","Stable","Dead",0.01827526970847,0.002,"beta",8.94,1481.06
+"New Treatment","Progressed","Dead",0.258899654203326,0.009,"beta",81.53,877.65
+"Standard of Care","Stable","Progressed",0.08,0.008,"beta",91.92,1057.08
+"Standard of Care","Stable","Dead",0.0312091002412962,0.003,"beta",8.91,981.09
+"Standard of Care","Progressed","Dead",0.381444558504732,0.011,"beta",88.89,719.2

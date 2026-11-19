@@ -1,0 +1,401 @@
+"patient_id","arm","age","sex","baseline_severity","comorbidity_index","site","enrollment_date","time_to_progression_months","progression_event_indicator","time_to_event_months","event_indicator"
+"PT0001","New Treatment",67,"Male","Moderate",3,"Site_2",2021-12-19,6.9,0,6.9,0
+"PT0002","New Treatment",64,"Female","Moderate",2,"Site_2",2021-09-13,13.1,0,13.1,0
+"PT0003","New Treatment",81,"Female","Moderate",0,"Site_2",2021-09-17,5.6,1,7.4,1
+"PT0004","Standard of Care",73,"Male","Severe",0,"Site_1",2021-06-22,0.3,1,0.5,1
+"PT0005","New Treatment",56,"Female","Moderate",1,"Site_3",2021-11-12,8.5,1,12.9,1
+"PT0006","Standard of Care",61,"Female","Severe",2,"Site_3",2021-05-11,0.4,1,0.8,1
+"PT0007","Standard of Care",49,"Male","Moderate",0,"Site_3",2021-10-08,7,1,10.3,1
+"PT0008","New Treatment",66,"Female","Severe",2,"Site_4",2021-10-09,3.9,1,4.7,1
+"PT0009","Standard of Care",71,"Male","Moderate",0,"Site_4",2021-08-16,2.1,1,3.5,1
+"PT0010","Standard of Care",69,"Female","Severe",1,"Site_6",2021-02-03,2,1,4.1,1
+"PT0011","New Treatment",55,"Male","Mild",2,"Site_6",2021-02-13,5.4,1,12.2,1
+"PT0012","New Treatment",46,"Female","Severe",0,"Site_2",2021-11-19,1.4,0,1.4,0
+"PT0013","Standard of Care",75,"Female","Moderate",3,"Site_3",2021-07-02,8.9,1,12,1
+"PT0014","Standard of Care",71,"Female","Moderate",2,"Site_3",2021-09-02,3.4,1,6.2,1
+"PT0015","New Treatment",38,"Male","Mild",2,"Site_4",2021-04-23,17.4,0,17.4,0
+"PT0016","Standard of Care",64,"Female","Mild",2,"Site_1",2021-10-21,8,1,12.7,1
+"PT0017","New Treatment",65,"Female","Moderate",1,"Site_2",2021-05-16,7.9,1,14.3,1
+"PT0018","New Treatment",55,"Female","Severe",1,"Site_3",2021-08-11,14.4,1,17.7,1
+"PT0019","New Treatment",54,"Female","Moderate",2,"Site_5",2021-06-12,4.4,1,6.6,1
+"PT0020","Standard of Care",71,"Female","Moderate",0,"Site_1",2021-09-14,4.9,1,6.3,1
+"PT0021","New Treatment",66,"Female","Severe",2,"Site_5",2021-02-28,11.4,1,14.4,1
+"PT0022","Standard of Care",84,"Female","Moderate",1,"Site_6",2021-01-08,4,1,4.2,0
+"PT0023","Standard of Care",65,"Male","Moderate",2,"Site_3",2021-05-30,3.9,1,7.4,1
+"PT0024","New Treatment",78,"Female","Severe",1,"Site_3",2021-12-03,1.7,1,2.7,1
+"PT0025","New Treatment",77,"Male","Moderate",2,"Site_3",2021-06-29,4.1,1,6,1
+"PT0026","Standard of Care",69,"Female","Severe",2,"Site_4",2021-06-19,7.3,1,12.1,1
+"PT0027","Standard of Care",66,"Male","Moderate",0,"Site_4",2021-08-01,3.8,1,10.8,1
+"PT0028","New Treatment",62,"Male","Moderate",2,"Site_2",2021-02-12,4.2,1,4.4,0
+"PT0029","New Treatment",61,"Male","Severe",0,"Site_6",2021-12-27,5.5,1,6.5,1
+"PT0030","New Treatment",86,"Male","Moderate",2,"Site_5",2021-04-12,1.4,1,1.8,1
+"PT0031","Standard of Care",64,"Female","Mild",3,"Site_3",2021-06-09,7.2,1,17.9,1
+"PT0032","Standard of Care",76,"Male","Severe",4,"Site_1",2021-02-23,3.5,1,4,1
+"PT0033","New Treatment",39,"Male","Moderate",1,"Site_2",2021-06-20,1,1,1.8,1
+"PT0034","New Treatment",73,"Female","Moderate",5,"Site_6",2021-01-22,11,1,11.8,0
+"PT0035","Standard of Care",47,"Male","Moderate",1,"Site_1",2021-08-08,4,1,7.5,1
+"PT0036","New Treatment",73,"Female","Mild",1,"Site_4",2021-08-21,36,0,36,0
+"PT0037","New Treatment",84,"Male","Moderate",1,"Site_4",2021-07-31,1.9,1,4,1
+"PT0038","Standard of Care",45,"Female","Moderate",4,"Site_5",2021-03-11,2.9,1,3.9,1
+"PT0039","Standard of Care",74,"Male","Moderate",1,"Site_4",2021-09-15,1.5,1,2.7,1
+"PT0040","Standard of Care",69,"Male","Mild",1,"Site_6",2021-03-23,0.2,1,0.6,1
+"PT0041","New Treatment",71,"Male","Mild",6,"Site_1",2021-03-27,10.6,1,12.1,1
+"PT0042","New Treatment",80,"Female","Severe",1,"Site_5",2021-12-23,0.2,1,0.2,1
+"PT0043","Standard of Care",69,"Male","Moderate",4,"Site_5",2021-09-30,0.3,1,0.8,1
+"PT0044","New Treatment",62,"Male","Moderate",3,"Site_1",2021-03-23,2.9,1,3.7,1
+"PT0045","Standard of Care",51,"Male","Moderate",1,"Site_3",2021-08-02,2.6,1,6.2,1
+"PT0046","Standard of Care",63,"Female","Severe",3,"Site_2",2021-11-20,1.8,1,2.5,1
+"PT0047","New Treatment",66,"Male","Mild",1,"Site_1",2021-06-27,15.1,1,15.9,0
+"PT0048","Standard of Care",53,"Female","Moderate",1,"Site_2",2021-06-04,1.4,0,1.4,0
+"PT0049","New Treatment",40,"Male","Moderate",4,"Site_2",2021-11-13,9.3,1,11.6,1
+"PT0050","New Treatment",61,"Male","Moderate",1,"Site_2",2021-03-01,7.4,0,7.4,0
+"PT0051","Standard of Care",63,"Male","Moderate",1,"Site_2",2021-05-07,15.6,1,27.5,0
+"PT0052","New Treatment",82,"Male","Moderate",2,"Site_3",2021-05-14,3.8,1,8.1,1
+"PT0053","Standard of Care",62,"Female","Mild",2,"Site_3",2021-09-29,0.1,0,0.1,0
+"PT0054","New Treatment",56,"Female","Moderate",0,"Site_3",2021-01-23,3.9,1,4.5,1
+"PT0055","Standard of Care",54,"Female","Moderate",1,"Site_5",2021-09-01,1.5,1,2.9,1
+"PT0056","New Treatment",52,"Female","Severe",2,"Site_6",2021-09-30,11.5,1,32.2,1
+"PT0057","New Treatment",61,"Male","Moderate",1,"Site_4",2021-10-23,17.7,1,22.1,1
+"PT0058","New Treatment",61,"Female","Mild",2,"Site_4",2021-06-29,8.1,1,11.3,1
+"PT0059","Standard of Care",76,"Male","Moderate",2,"Site_5",2021-05-06,4.1,1,4.7,1
+"PT0060","New Treatment",58,"Female","Moderate",0,"Site_5",2021-01-02,2.5,1,3.8,0
+"PT0061","Standard of Care",63,"Male","Moderate",2,"Site_5",2021-10-05,5.8,1,8.1,1
+"PT0062","Standard of Care",55,"Female","Mild",3,"Site_6",2021-10-28,3.8,1,4.6,1
+"PT0063","Standard of Care",58,"Female","Moderate",0,"Site_4",2021-02-05,4.2,1,5.6,1
+"PT0064","New Treatment",43,"Female","Mild",1,"Site_4",2021-06-28,7.5,1,12.1,1
+"PT0065","New Treatment",62,"Female","Mild",1,"Site_6",2021-05-29,5.2,1,6.3,1
+"PT0066","New Treatment",68,"Male","Severe",0,"Site_3",2021-08-26,1.5,1,2,1
+"PT0067","New Treatment",47,"Female","Severe",1,"Site_6",2021-03-30,7.1,1,18.4,1
+"PT0068","Standard of Care",48,"Male","Moderate",3,"Site_1",2021-09-28,5.1,1,5.5,0
+"PT0069","Standard of Care",65,"Male","Moderate",2,"Site_1",2021-05-19,8.1,1,12.6,0
+"PT0070","New Treatment",59,"Female","Moderate",0,"Site_4",2021-11-14,5.4,1,15.4,1
+"PT0071","Standard of Care",59,"Male","Moderate",1,"Site_1",2021-03-18,3,1,7.3,1
+"PT0072","Standard of Care",57,"Female","Moderate",3,"Site_2",2021-06-05,1.8,1,4.2,1
+"PT0073","Standard of Care",73,"Female","Mild",1,"Site_3",2021-05-02,1.4,0,1.4,0
+"PT0074","Standard of Care",66,"Male","Mild",0,"Site_2",2021-07-22,2.6,1,5.7,1
+"PT0075","Standard of Care",62,"Male","Moderate",1,"Site_6",2021-07-24,3.2,1,4.2,0
+"PT0076","Standard of Care",71,"Male","Mild",1,"Site_5",2021-02-13,4.9,0,4.9,0
+"PT0077","Standard of Care",80,"Male","Mild",4,"Site_1",2021-11-12,5.2,1,9,1
+"PT0078","New Treatment",59,"Female","Moderate",0,"Site_1",2021-09-30,6,1,12.7,1
+"PT0079","Standard of Care",62,"Male","Moderate",2,"Site_1",2021-08-13,6.5,1,8.4,1
+"PT0080","New Treatment",74,"Female","Moderate",3,"Site_1",2021-02-23,0.8,1,1.1,1
+"PT0081","New Treatment",63,"Female","Moderate",0,"Site_4",2021-03-17,2.9,1,3.5,1
+"PT0082","New Treatment",75,"Female","Severe",0,"Site_1",2021-05-15,1.1,0,1.1,0
+"PT0083","Standard of Care",77,"Male","Moderate",2,"Site_6",2021-05-20,1.7,1,4.9,1
+"PT0084","Standard of Care",65,"Male","Moderate",1,"Site_4",2021-09-25,4.3,1,5.1,1
+"PT0085","Standard of Care",69,"Female","Mild",2,"Site_6",2021-08-11,2.8,1,3.7,1
+"PT0086","Standard of Care",67,"Male","Moderate",2,"Site_6",2021-11-26,11.2,1,14.3,1
+"PT0087","New Treatment",79,"Male","Severe",0,"Site_5",2021-08-14,11.8,1,13.9,1
+"PT0088","New Treatment",67,"Female","Moderate",0,"Site_2",2021-01-27,6,1,11.6,1
+"PT0089","New Treatment",59,"Female","Severe",1,"Site_3",2021-07-27,5.2,1,6.6,1
+"PT0090","New Treatment",48,"Male","Mild",0,"Site_5",2021-03-15,16.9,1,25,1
+"PT0091","New Treatment",89,"Female","Moderate",1,"Site_1",2021-01-06,2.5,1,6.9,1
+"PT0092","New Treatment",52,"Male","Severe",3,"Site_4",2021-11-28,1.1,1,2.9,1
+"PT0093","Standard of Care",62,"Female","Mild",0,"Site_5",2021-07-31,4.3,1,8.8,1
+"PT0094","Standard of Care",68,"Male","Moderate",1,"Site_6",2021-12-18,14.6,1,17.1,1
+"PT0095","New Treatment",70,"Male","Mild",0,"Site_1",2021-01-13,3.4,1,7,1
+"PT0096","New Treatment",82,"Female","Moderate",0,"Site_1",2021-07-28,18.3,1,25.9,1
+"PT0097","Standard of Care",48,"Male","Severe",2,"Site_3",2021-01-04,1.8,1,2.2,1
+"PT0098","Standard of Care",61,"Female","Mild",2,"Site_2",2021-12-12,3.4,1,4,1
+"PT0099","New Treatment",62,"Male","Moderate",3,"Site_6",2021-06-11,2.5,1,6.8,1
+"PT0100","New Treatment",80,"Female","Mild",0,"Site_2",2021-09-09,20,1,26,0
+"PT0101","Standard of Care",48,"Male","Moderate",1,"Site_4",2021-04-11,1.1,1,1.2,1
+"PT0102","New Treatment",53,"Male","Severe",0,"Site_3",2021-07-14,4,1,5.2,1
+"PT0103","New Treatment",49,"Male","Moderate",3,"Site_6",2021-05-13,0.9,1,1.9,1
+"PT0104","Standard of Care",62,"Female","Mild",1,"Site_1",2021-09-13,0.3,0,0.3,0
+"PT0105","New Treatment",60,"Male","Moderate",0,"Site_2",2021-01-16,12.9,1,27.4,1
+"PT0106","Standard of Care",67,"Female","Mild",2,"Site_4",2021-09-22,9.6,1,10.9,1
+"PT0107","New Treatment",57,"Female","Severe",2,"Site_1",2021-07-16,12.7,1,16.1,1
+"PT0108","Standard of Care",69,"Female","Severe",4,"Site_3",2021-05-06,2.6,1,4.3,1
+"PT0109","Standard of Care",43,"Female","Moderate",0,"Site_1",2021-06-07,10.6,1,24.7,0
+"PT0110","Standard of Care",54,"Male","Mild",1,"Site_6",2021-04-05,36,0,36,0
+"PT0111","Standard of Care",57,"Female","Severe",1,"Site_3",2021-08-02,1.1,1,2.7,1
+"PT0112","New Treatment",57,"Male","Moderate",1,"Site_1",2021-01-12,6.7,1,7.7,1
+"PT0113","Standard of Care",77,"Male","Moderate",5,"Site_3",2021-06-25,6.6,1,7.5,1
+"PT0114","New Treatment",41,"Male","Moderate",1,"Site_3",2021-06-09,19.3,1,33.1,1
+"PT0115","New Treatment",51,"Male","Moderate",0,"Site_2",2021-08-29,3.6,1,8,1
+"PT0116","Standard of Care",63,"Male","Mild",3,"Site_1",2021-02-10,2.3,0,2.3,0
+"PT0117","New Treatment",69,"Female","Mild",2,"Site_5",2021-03-15,6.8,1,9.8,1
+"PT0118","New Treatment",69,"Female","Moderate",0,"Site_6",2021-02-23,1.5,1,4.1,1
+"PT0119","Standard of Care",39,"Female","Mild",0,"Site_6",2021-09-03,1.3,1,3.5,1
+"PT0120","Standard of Care",61,"Female","Severe",0,"Site_2",2021-12-15,9.3,1,16.3,1
+"PT0121","Standard of Care",83,"Female","Moderate",1,"Site_3",2021-04-26,0.3,1,0.6,1
+"PT0122","Standard of Care",49,"Male","Moderate",2,"Site_5",2021-10-01,1.3,1,2.1,1
+"PT0123","New Treatment",62,"Female","Severe",0,"Site_4",2021-01-05,11.6,1,14.4,1
+"PT0124","New Treatment",64,"Female","Mild",1,"Site_6",2021-05-26,0.6,0,0.6,0
+"PT0125","Standard of Care",51,"Female","Mild",1,"Site_4",2021-08-02,4.2,1,5,1
+"PT0126","Standard of Care",61,"Female","Mild",1,"Site_1",2021-12-14,12.4,1,14.2,1
+"PT0127","New Treatment",54,"Male","Moderate",2,"Site_3",2021-11-22,12,0,12,0
+"PT0128","Standard of Care",58,"Male","Moderate",0,"Site_4",2021-09-11,10.8,1,13.3,1
+"PT0129","Standard of Care",59,"Female","Mild",1,"Site_1",2021-05-03,8.9,1,13.4,1
+"PT0130","Standard of Care",62,"Female","Moderate",1,"Site_1",2021-08-18,6.2,1,7.7,0
+"PT0131","Standard of Care",60,"Female","Moderate",3,"Site_5",2021-04-03,2,1,3.4,1
+"PT0132","New Treatment",72,"Female","Moderate",0,"Site_2",2021-06-08,9.6,1,14,1
+"PT0133","New Treatment",58,"Male","Moderate",0,"Site_4",2021-12-21,10.8,1,18.1,1
+"PT0134","Standard of Care",50,"Female","Moderate",1,"Site_2",2021-09-15,8.4,1,17.4,1
+"PT0135","New Treatment",64,"Male","Moderate",1,"Site_3",2021-02-16,3.1,1,5.8,0
+"PT0136","Standard of Care",68,"Male","Mild",0,"Site_6",2021-11-17,3,1,8.4,1
+"PT0137","New Treatment",52,"Male","Severe",1,"Site_3",2021-10-03,1.8,0,1.8,0
+"PT0138","New Treatment",56,"Male","Mild",1,"Site_4",2021-01-03,10.7,1,12.8,1
+"PT0139","New Treatment",62,"Female","Moderate",2,"Site_3",2021-02-16,8,1,11.6,1
+"PT0140","New Treatment",70,"Male","Mild",3,"Site_5",2021-09-07,4,0,4,0
+"PT0141","Standard of Care",59,"Male","Moderate",0,"Site_3",2021-04-23,21.1,1,30,1
+"PT0142","Standard of Care",58,"Female","Moderate",1,"Site_2",2021-12-27,1.8,1,2.8,1
+"PT0143","New Treatment",57,"Male","Moderate",0,"Site_4",2021-04-20,8.1,1,8.1,0
+"PT0144","New Treatment",53,"Male","Mild",2,"Site_1",2021-08-18,5.1,0,5.1,0
+"PT0145","New Treatment",88,"Female","Moderate",0,"Site_5",2021-08-14,1.2,1,2.1,1
+"PT0146","Standard of Care",61,"Female","Mild",0,"Site_1",2021-06-11,3.6,1,7.8,1
+"PT0147","Standard of Care",70,"Female","Severe",3,"Site_6",2021-11-02,1,1,2.4,1
+"PT0148","Standard of Care",61,"Female","Moderate",2,"Site_5",2021-03-19,11.8,1,18,1
+"PT0149","New Treatment",59,"Male","Moderate",1,"Site_2",2021-03-26,11.6,1,24.1,1
+"PT0150","Standard of Care",53,"Male","Mild",1,"Site_5",2021-08-29,4.4,1,7.2,1
+"PT0151","Standard of Care",45,"Female","Severe",5,"Site_2",2021-11-20,0.7,1,1.7,1
+"PT0152","New Treatment",52,"Male","Severe",2,"Site_2",2021-06-14,1,1,1.7,1
+"PT0153","Standard of Care",58,"Male","Mild",3,"Site_5",2021-02-20,25.2,1,32.2,1
+"PT0154","New Treatment",74,"Female","Moderate",2,"Site_4",2021-06-01,3.1,1,6.1,1
+"PT0155","Standard of Care",78,"Male","Moderate",2,"Site_2",2021-05-04,2.2,1,2.5,1
+"PT0156","Standard of Care",54,"Female","Moderate",3,"Site_2",2021-09-19,5.3,0,5.3,0
+"PT0157","Standard of Care",63,"Female","Severe",3,"Site_4",2021-04-26,0.4,1,1.2,1
+"PT0158","New Treatment",66,"Female","Mild",2,"Site_5",2021-01-21,6.9,1,9.4,1
+"PT0159","New Treatment",67,"Male","Mild",2,"Site_2",2021-08-23,1.2,0,1.2,0
+"PT0160","New Treatment",63,"Male","Severe",1,"Site_1",2021-04-06,15.7,1,18.4,1
+"PT0161","Standard of Care",58,"Male","Moderate",2,"Site_2",2021-09-04,13.3,1,27.4,1
+"PT0162","Standard of Care",66,"Female","Mild",1,"Site_1",2021-07-01,0.5,0,0.5,0
+"PT0163","Standard of Care",54,"Male","Moderate",0,"Site_4",2021-08-11,13.2,1,22.1,1
+"PT0164","New Treatment",87,"Male","Moderate",1,"Site_6",2021-08-02,13.5,1,27.9,0
+"PT0165","Standard of Care",70,"Female","Moderate",0,"Site_5",2021-08-14,8,1,13.1,1
+"PT0166","Standard of Care",62,"Male","Mild",1,"Site_5",2021-02-28,4.4,1,6.6,1
+"PT0167","New Treatment",57,"Male","Mild",2,"Site_4",2021-07-20,7.7,1,8.9,0
+"PT0168","New Treatment",64,"Female","Mild",1,"Site_1",2021-09-21,9.4,1,11.8,1
+"PT0169","New Treatment",62,"Female","Moderate",1,"Site_4",2021-10-13,0.5,1,1.3,1
+"PT0170","New Treatment",54,"Female","Mild",0,"Site_5",2021-07-15,7.5,1,9.2,1
+"PT0171","New Treatment",61,"Female","Mild",0,"Site_1",2021-07-29,18.9,1,26.6,1
+"PT0172","New Treatment",67,"Male","Moderate",2,"Site_3",2021-12-18,5.1,1,7.2,1
+"PT0173","Standard of Care",65,"Female","Mild",1,"Site_6",2021-01-19,15.6,1,17.6,1
+"PT0174","Standard of Care",52,"Female","Moderate",1,"Site_2",2021-04-15,33.9,1,36,0
+"PT0175","Standard of Care",55,"Male","Moderate",0,"Site_4",2021-10-12,18.3,1,25.6,1
+"PT0176","New Treatment",62,"Male","Moderate",1,"Site_3",2021-07-24,2.2,1,6.3,1
+"PT0177","New Treatment",69,"Female","Severe",3,"Site_2",2021-02-11,3.2,1,6.7,1
+"PT0178","New Treatment",71,"Female","Moderate",1,"Site_6",2021-01-01,5.7,0,5.7,0
+"PT0179","Standard of Care",38,"Female","Severe",1,"Site_1",2021-06-26,1.4,1,2,1
+"PT0180","Standard of Care",49,"Male","Moderate",0,"Site_2",2021-12-07,6.8,1,10,1
+"PT0181","New Treatment",51,"Male","Mild",3,"Site_3",2021-02-01,5.2,0,5.2,0
+"PT0182","New Treatment",63,"Female","Mild",1,"Site_5",2021-01-09,12,0,12,0
+"PT0183","New Treatment",58,"Female","Moderate",2,"Site_5",2021-03-09,13.2,1,15.7,1
+"PT0184","New Treatment",73,"Male","Moderate",2,"Site_5",2021-12-28,0.1,0,0.1,0
+"PT0185","New Treatment",55,"Male","Mild",1,"Site_2",2021-07-16,8.5,1,8.7,0
+"PT0186","New Treatment",59,"Female","Moderate",1,"Site_1",2021-07-23,10.7,0,10.7,0
+"PT0187","New Treatment",63,"Male","Mild",0,"Site_3",2021-11-25,36,0,36,0
+"PT0188","Standard of Care",74,"Male","Moderate",1,"Site_4",2021-01-18,0.2,1,0.5,1
+"PT0189","New Treatment",64,"Female","Mild",1,"Site_1",2021-12-10,4.4,1,11.3,0
+"PT0190","Standard of Care",61,"Male","Severe",2,"Site_2",2021-09-09,1,1,1.3,1
+"PT0191","New Treatment",44,"Male","Moderate",1,"Site_4",2021-02-08,2.2,1,3.1,1
+"PT0192","New Treatment",60,"Male","Severe",1,"Site_5",2021-09-21,6.4,1,7.2,1
+"PT0193","New Treatment",70,"Male","Mild",0,"Site_1",2021-10-01,9.2,1,14,1
+"PT0194","New Treatment",71,"Male","Moderate",0,"Site_1",2021-05-23,3.1,1,4.6,1
+"PT0195","New Treatment",74,"Female","Moderate",2,"Site_3",2021-12-05,12.1,1,15.4,1
+"PT0196","New Treatment",63,"Female","Moderate",2,"Site_6",2021-07-03,10.4,1,12.2,1
+"PT0197","New Treatment",60,"Male","Moderate",4,"Site_6",2021-04-05,23.9,1,27.1,1
+"PT0198","New Treatment",63,"Male","Moderate",0,"Site_5",2021-03-02,1.7,1,2.5,1
+"PT0199","New Treatment",57,"Female","Moderate",3,"Site_1",2021-01-24,4.1,1,4.8,1
+"PT0200","New Treatment",58,"Female","Moderate",2,"Site_3",2021-10-05,6.8,1,13.2,1
+"PT0201","Standard of Care",45,"Male","Moderate",3,"Site_3",2021-02-07,1.9,0,1.9,0
+"PT0202","Standard of Care",65,"Female","Severe",1,"Site_2",2021-11-22,1.1,0,1.1,0
+"PT0203","New Treatment",63,"Female","Severe",2,"Site_5",2021-03-15,0.9,1,1.1,1
+"PT0204","Standard of Care",59,"Male","Moderate",2,"Site_2",2021-04-23,7.9,1,15.3,1
+"PT0205","New Treatment",75,"Female","Severe",0,"Site_6",2021-04-17,8.2,0,8.2,0
+"PT0206","Standard of Care",44,"Male","Moderate",1,"Site_3",2021-10-29,1.5,1,3.5,1
+"PT0207","Standard of Care",67,"Male","Mild",0,"Site_2",2021-03-21,11.6,1,13.2,1
+"PT0208","New Treatment",50,"Male","Mild",0,"Site_2",2021-09-29,29.5,1,36,0
+"PT0209","New Treatment",76,"Male","Mild",0,"Site_2",2021-11-18,4.8,1,5.8,1
+"PT0210","Standard of Care",63,"Female","Severe",1,"Site_5",2021-03-29,4.9,1,6.7,1
+"PT0211","New Treatment",39,"Female","Moderate",0,"Site_6",2021-01-11,19.8,1,22.1,1
+"PT0212","New Treatment",67,"Male","Moderate",1,"Site_3",2021-10-22,1.1,1,2.4,1
+"PT0213","Standard of Care",63,"Male","Mild",2,"Site_3",2021-02-14,5.5,0,5.5,0
+"PT0214","New Treatment",65,"Male","Mild",1,"Site_3",2021-09-28,11.6,1,21.9,1
+"PT0215","Standard of Care",72,"Male","Moderate",1,"Site_1",2021-07-17,8.7,1,13,1
+"PT0216","New Treatment",75,"Female","Moderate",1,"Site_6",2021-01-25,11.7,1,15.2,1
+"PT0217","Standard of Care",53,"Male","Severe",3,"Site_2",2021-03-15,0.7,1,1.4,1
+"PT0218","Standard of Care",57,"Female","Moderate",4,"Site_2",2021-04-10,7,1,10.8,1
+"PT0219","Standard of Care",66,"Female","Severe",0,"Site_5",2021-08-29,6.6,1,8,1
+"PT0220","New Treatment",58,"Male","Moderate",2,"Site_1",2021-12-28,0.7,0,0.7,0
+"PT0221","Standard of Care",80,"Female","Severe",1,"Site_3",2021-02-05,0.9,1,1.7,1
+"PT0222","New Treatment",59,"Male","Mild",0,"Site_4",2021-07-14,3.4,0,3.4,0
+"PT0223","Standard of Care",68,"Female","Moderate",5,"Site_6",2021-07-22,2.1,1,3.6,1
+"PT0224","Standard of Care",49,"Male","Severe",0,"Site_1",2021-03-21,2.4,1,5.2,1
+"PT0225","New Treatment",54,"Female","Severe",2,"Site_1",2021-08-24,6.3,1,11.4,1
+"PT0226","Standard of Care",50,"Female","Moderate",1,"Site_3",2021-12-20,2.4,1,3.7,1
+"PT0227","New Treatment",67,"Female","Moderate",1,"Site_2",2021-01-07,26,1,30.6,1
+"PT0228","Standard of Care",50,"Male","Mild",2,"Site_6",2021-10-30,4.3,1,4.8,1
+"PT0229","Standard of Care",45,"Female","Mild",1,"Site_4",2021-07-29,2.2,1,2.5,1
+"PT0230","Standard of Care",63,"Male","Severe",3,"Site_2",2021-07-06,3.9,1,4.5,1
+"PT0231","Standard of Care",64,"Male","Moderate",0,"Site_4",2021-09-28,9.2,1,12.6,1
+"PT0232","Standard of Care",54,"Male","Moderate",1,"Site_5",2021-10-17,3.4,1,6.2,1
+"PT0233","Standard of Care",63,"Male","Mild",0,"Site_4",2021-04-27,1.4,1,3.2,1
+"PT0234","Standard of Care",64,"Female","Severe",5,"Site_5",2021-09-16,7.3,1,8.6,1
+"PT0235","Standard of Care",60,"Female","Moderate",3,"Site_1",2021-09-05,2.4,0,2.4,0
+"PT0236","Standard of Care",58,"Male","Moderate",2,"Site_4",2021-07-02,2.7,1,4.7,1
+"PT0237","New Treatment",86,"Female","Moderate",2,"Site_3",2021-07-24,0.9,1,2.2,1
+"PT0238","Standard of Care",43,"Male","Mild",3,"Site_2",2021-04-06,16.8,1,19.6,0
+"PT0239","New Treatment",53,"Male","Mild",1,"Site_4",2021-09-04,9.2,1,17.6,0
+"PT0240","Standard of Care",48,"Male","Severe",0,"Site_3",2021-03-15,1.2,1,3.1,1
+"PT0241","New Treatment",58,"Male","Moderate",1,"Site_5",2021-09-09,3.3,1,3.8,1
+"PT0242","Standard of Care",57,"Female","Mild",0,"Site_5",2021-11-21,6.9,1,13.9,1
+"PT0243","Standard of Care",66,"Female","Moderate",3,"Site_4",2021-09-15,6.2,1,8,1
+"PT0244","Standard of Care",57,"Male","Mild",2,"Site_6",2021-08-20,1.7,1,3.5,1
+"PT0245","Standard of Care",62,"Female","Severe",0,"Site_5",2021-06-13,1.8,1,2.1,1
+"PT0246","Standard of Care",58,"Female","Severe",3,"Site_5",2021-01-22,6.3,1,9.5,1
+"PT0247","Standard of Care",64,"Female","Severe",1,"Site_3",2021-10-17,15.1,0,15.1,0
+"PT0248","Standard of Care",69,"Female","Severe",2,"Site_5",2021-09-01,2.1,0,2.1,0
+"PT0249","Standard of Care",51,"Female","Mild",0,"Site_3",2021-08-26,0.5,1,1.3,1
+"PT0250","New Treatment",77,"Male","Mild",1,"Site_3",2021-01-11,1.7,1,2.8,0
+"PT0251","New Treatment",57,"Female","Severe",1,"Site_4",2021-09-17,4.2,1,6,1
+"PT0252","Standard of Care",72,"Male","Mild",1,"Site_1",2021-05-23,6.3,1,6.9,0
+"PT0253","Standard of Care",71,"Female","Moderate",1,"Site_2",2021-01-09,3.1,1,6.4,1
+"PT0254","Standard of Care",68,"Male","Severe",1,"Site_5",2021-02-14,9.3,1,13,1
+"PT0255","Standard of Care",65,"Female","Mild",3,"Site_3",2021-05-11,4.5,1,9.1,1
+"PT0256","New Treatment",73,"Male","Moderate",5,"Site_2",2021-11-03,2.4,1,2.8,1
+"PT0257","Standard of Care",61,"Male","Mild",2,"Site_4",2021-05-11,3.6,1,5.3,1
+"PT0258","Standard of Care",72,"Female","Moderate",2,"Site_1",2021-08-20,2.8,1,3.4,1
+"PT0259","New Treatment",76,"Female","Moderate",0,"Site_1",2021-12-21,8.6,1,17.7,1
+"PT0260","New Treatment",52,"Female","Moderate",4,"Site_4",2021-12-21,22.5,1,30.9,1
+"PT0261","Standard of Care",67,"Female","Moderate",4,"Site_1",2021-03-18,7.4,1,8.9,0
+"PT0262","Standard of Care",67,"Male","Moderate",1,"Site_2",2021-03-06,8.4,1,12.2,0
+"PT0263","Standard of Care",56,"Female","Moderate",2,"Site_3",2021-10-10,8.6,1,13.3,1
+"PT0264","New Treatment",85,"Female","Severe",3,"Site_6",2021-02-05,8.6,1,13.1,1
+"PT0265","New Treatment",60,"Male","Moderate",1,"Site_3",2021-07-18,1.4,1,1.9,1
+"PT0266","New Treatment",62,"Female","Moderate",0,"Site_6",2021-07-02,7.8,1,17.2,0
+"PT0267","Standard of Care",53,"Male","Severe",2,"Site_5",2021-11-15,0.7,1,1.1,1
+"PT0268","New Treatment",62,"Male","Severe",1,"Site_1",2021-04-16,1.3,1,3.2,1
+"PT0269","Standard of Care",73,"Female","Moderate",1,"Site_2",2021-12-29,3.4,1,7.2,1
+"PT0270","New Treatment",46,"Female","Moderate",1,"Site_4",2021-07-07,1.4,0,1.4,0
+"PT0271","Standard of Care",66,"Female","Severe",1,"Site_3",2021-12-16,5.9,1,11.2,1
+"PT0272","New Treatment",63,"Female","Mild",3,"Site_5",2021-12-02,1.9,1,2.6,1
+"PT0273","New Treatment",62,"Male","Mild",1,"Site_2",2021-07-14,0.8,1,1.1,1
+"PT0274","Standard of Care",67,"Female","Moderate",0,"Site_1",2021-02-13,3.8,1,4.9,1
+"PT0275","New Treatment",63,"Female","Mild",0,"Site_1",2021-02-04,1.9,0,1.9,0
+"PT0276","New Treatment",54,"Male","Mild",1,"Site_1",2021-11-17,26.1,1,36,0
+"PT0277","New Treatment",68,"Female","Moderate",1,"Site_4",2021-07-26,10.8,1,21,0
+"PT0278","Standard of Care",71,"Female","Moderate",4,"Site_2",2021-03-21,4.5,1,6.9,1
+"PT0279","New Treatment",52,"Male","Severe",1,"Site_5",2021-05-03,1.9,0,1.9,0
+"PT0280","New Treatment",64,"Female","Moderate",3,"Site_4",2021-06-05,17.1,0,17.1,0
+"PT0281","New Treatment",77,"Male","Severe",4,"Site_5",2021-01-18,5.9,1,7.7,1
+"PT0282","Standard of Care",54,"Female","Severe",4,"Site_4",2021-09-01,12.7,1,15.1,1
+"PT0283","Standard of Care",51,"Male","Moderate",3,"Site_2",2021-12-11,2.5,1,4,1
+"PT0284","Standard of Care",46,"Female","Moderate",3,"Site_4",2021-04-28,1.1,1,1.3,1
+"PT0285","New Treatment",51,"Male","Mild",1,"Site_6",2021-01-09,10.9,1,16.2,0
+"PT0286","New Treatment",43,"Male","Mild",3,"Site_2",2021-12-18,11.9,1,17.9,1
+"PT0287","New Treatment",74,"Female","Mild",0,"Site_6",2021-07-17,6.1,0,6.1,0
+"PT0288","New Treatment",60,"Male","Severe",1,"Site_2",2021-07-27,0.3,1,0.6,1
+"PT0289","New Treatment",65,"Female","Mild",2,"Site_4",2021-03-01,5.7,1,6.9,0
+"PT0290","Standard of Care",58,"Male","Severe",0,"Site_5",2021-04-04,7.1,1,8.8,1
+"PT0291","Standard of Care",67,"Female","Severe",1,"Site_2",2021-01-02,6.6,1,8.7,1
+"PT0292","New Treatment",69,"Female","Moderate",1,"Site_4",2021-11-03,2.6,0,2.6,0
+"PT0293","Standard of Care",65,"Female","Mild",3,"Site_4",2021-08-24,2.1,1,3.2,1
+"PT0294","New Treatment",40,"Female","Severe",3,"Site_1",2021-06-05,1.2,1,2.5,1
+"PT0295","New Treatment",61,"Male","Mild",3,"Site_4",2021-10-21,1.2,1,3.4,1
+"PT0296","New Treatment",78,"Male","Mild",1,"Site_2",2021-11-24,10.9,1,16,1
+"PT0297","Standard of Care",68,"Male","Moderate",1,"Site_3",2021-11-27,3.3,1,3.5,0
+"PT0298","New Treatment",63,"Female","Moderate",2,"Site_2",2021-01-21,19.4,1,21.7,1
+"PT0299","New Treatment",63,"Female","Severe",1,"Site_3",2021-05-13,8.9,1,10.3,1
+"PT0300","New Treatment",64,"Female","Severe",1,"Site_1",2021-02-24,4.8,1,5.5,1
+"PT0301","New Treatment",52,"Male","Moderate",2,"Site_4",2021-01-14,7.4,1,14.8,1
+"PT0302","Standard of Care",58,"Female","Moderate",1,"Site_4",2021-05-09,11.4,1,15,1
+"PT0303","Standard of Care",76,"Male","Moderate",2,"Site_5",2021-07-30,2.9,1,6.5,1
+"PT0304","New Treatment",66,"Male","Moderate",1,"Site_1",2021-06-29,6.1,1,8,1
+"PT0305","Standard of Care",62,"Female","Severe",0,"Site_4",2021-12-05,6.9,1,8.5,1
+"PT0306","New Treatment",55,"Female","Severe",2,"Site_6",2021-11-03,11.5,1,14.9,0
+"PT0307","New Treatment",60,"Male","Moderate",2,"Site_5",2021-10-29,9.1,1,12.3,1
+"PT0308","New Treatment",62,"Female","Moderate",2,"Site_6",2021-06-21,5.8,1,11.6,1
+"PT0309","New Treatment",59,"Female","Moderate",2,"Site_3",2021-03-07,4.8,1,7.5,1
+"PT0310","New Treatment",68,"Female","Severe",0,"Site_6",2021-03-04,9.7,0,9.7,0
+"PT0311","Standard of Care",66,"Female","Mild",1,"Site_5",2021-06-09,13,1,14.9,1
+"PT0312","New Treatment",61,"Female","Severe",1,"Site_3",2021-07-03,2.5,1,2.8,1
+"PT0313","Standard of Care",72,"Female","Moderate",1,"Site_4",2021-05-13,8.2,1,10.1,1
+"PT0314","New Treatment",69,"Female","Mild",2,"Site_6",2021-05-07,0.9,0,0.9,0
+"PT0315","New Treatment",67,"Male","Moderate",1,"Site_4",2021-11-08,36,0,36,0
+"PT0316","New Treatment",62,"Male","Severe",2,"Site_4",2021-02-18,12,1,13.6,1
+"PT0317","New Treatment",68,"Male","Moderate",2,"Site_3",2021-09-17,11.4,0,11.4,0
+"PT0318","New Treatment",59,"Male","Mild",1,"Site_3",2021-01-30,9.4,1,17.7,1
+"PT0319","Standard of Care",78,"Female","Moderate",1,"Site_2",2021-01-16,8.7,1,9.7,1
+"PT0320","New Treatment",65,"Female","Severe",2,"Site_6",2021-02-15,6.9,1,18.6,1
+"PT0321","Standard of Care",42,"Male","Severe",1,"Site_1",2021-03-26,5.2,1,7.6,0
+"PT0322","Standard of Care",84,"Male","Mild",1,"Site_5",2021-08-10,4.8,1,10.1,1
+"PT0323","New Treatment",60,"Male","Moderate",1,"Site_1",2021-09-14,34,1,36,0
+"PT0324","New Treatment",61,"Female","Moderate",2,"Site_1",2021-10-23,8.5,0,8.5,0
+"PT0325","New Treatment",70,"Male","Mild",2,"Site_5",2021-05-04,8.9,1,13.2,1
+"PT0326","New Treatment",58,"Male","Moderate",0,"Site_2",2021-04-20,16.8,1,20.1,1
+"PT0327","New Treatment",90,"Male","Moderate",2,"Site_1",2021-11-25,3.6,1,9.8,1
+"PT0328","New Treatment",47,"Female","Mild",1,"Site_3",2021-01-14,7.2,1,16.4,1
+"PT0329","Standard of Care",64,"Female","Moderate",3,"Site_4",2021-11-11,1.5,1,3.5,1
+"PT0330","Standard of Care",56,"Male","Severe",1,"Site_6",2021-11-03,1.3,0,1.3,0
+"PT0331","New Treatment",77,"Male","Moderate",1,"Site_3",2021-06-28,2.3,1,4.6,1
+"PT0332","New Treatment",55,"Female","Moderate",1,"Site_5",2021-02-15,3.9,1,7,1
+"PT0333","New Treatment",74,"Male","Moderate",1,"Site_4",2021-04-24,8.3,1,11.9,1
+"PT0334","Standard of Care",59,"Female","Mild",5,"Site_6",2021-04-22,7.6,1,17.7,1
+"PT0335","Standard of Care",46,"Female","Mild",0,"Site_1",2021-10-24,7.2,1,9.1,1
+"PT0336","New Treatment",86,"Female","Severe",1,"Site_2",2021-07-19,6.8,1,16.8,1
+"PT0337","New Treatment",83,"Female","Severe",0,"Site_2",2021-11-09,0.3,1,0.5,1
+"PT0338","Standard of Care",77,"Female","Mild",2,"Site_6",2021-12-27,13.6,1,18.5,1
+"PT0339","New Treatment",64,"Male","Mild",2,"Site_6",2021-01-06,12.4,1,15.5,1
+"PT0340","New Treatment",70,"Male","Severe",1,"Site_6",2021-07-25,5,0,5,0
+"PT0341","New Treatment",71,"Male","Moderate",0,"Site_6",2021-03-19,7,1,19.6,1
+"PT0342","New Treatment",48,"Female","Mild",0,"Site_2",2021-11-17,1.9,1,2.2,1
+"PT0343","Standard of Care",54,"Female","Moderate",1,"Site_4",2021-01-15,1,1,2.1,1
+"PT0344","New Treatment",75,"Male","Moderate",1,"Site_4",2021-03-08,0.4,0,0.4,0
+"PT0345","Standard of Care",79,"Female","Mild",1,"Site_6",2021-10-20,11.3,1,12.7,1
+"PT0346","New Treatment",50,"Female","Mild",3,"Site_6",2021-11-18,0.8,1,1.4,1
+"PT0347","New Treatment",81,"Female","Moderate",1,"Site_6",2021-03-07,6.6,1,11.4,1
+"PT0348","Standard of Care",67,"Female","Moderate",1,"Site_5",2021-02-06,1.5,1,2.1,1
+"PT0349","New Treatment",68,"Male","Severe",3,"Site_5",2021-03-04,8.4,1,9.5,1
+"PT0350","New Treatment",68,"Female","Moderate",0,"Site_1",2021-11-05,17.6,1,36,0
+"PT0351","New Treatment",68,"Female","Severe",3,"Site_6",2021-09-10,0.1,1,0.1,1
+"PT0352","Standard of Care",67,"Male","Mild",3,"Site_1",2021-12-17,2.2,1,4.2,1
+"PT0353","New Treatment",66,"Female","Mild",1,"Site_1",2021-05-05,11.5,1,13.3,1
+"PT0354","New Treatment",53,"Male","Mild",3,"Site_4",2021-04-07,5.7,1,8,1
+"PT0355","Standard of Care",61,"Female","Mild",1,"Site_4",2021-01-31,18,1,36,0
+"PT0356","New Treatment",42,"Female","Severe",2,"Site_6",2021-01-05,1.2,1,2,1
+"PT0357","Standard of Care",74,"Female","Moderate",2,"Site_3",2021-05-26,0.6,1,1.2,1
+"PT0358","Standard of Care",44,"Female","Mild",1,"Site_3",2021-10-28,8,1,10.7,1
+"PT0359","Standard of Care",64,"Male","Moderate",0,"Site_3",2021-10-25,4.1,1,5.5,1
+"PT0360","New Treatment",44,"Female","Moderate",1,"Site_2",2021-04-05,9.7,1,12.1,1
+"PT0361","New Treatment",55,"Male","Severe",1,"Site_3",2021-04-18,14,1,28.1,1
+"PT0362","New Treatment",61,"Female","Severe",2,"Site_6",2021-06-14,4.9,1,11,1
+"PT0363","Standard of Care",60,"Male","Moderate",2,"Site_3",2021-09-08,5.6,1,6.8,1
+"PT0364","Standard of Care",66,"Female","Mild",0,"Site_4",2021-12-29,15,1,18.5,1
+"PT0365","Standard of Care",70,"Female","Moderate",3,"Site_4",2021-01-21,8.5,1,13.2,1
+"PT0366","Standard of Care",57,"Male","Mild",0,"Site_3",2021-02-27,29.3,1,35.3,1
+"PT0367","Standard of Care",76,"Female","Mild",4,"Site_5",2021-12-20,3.3,1,4.8,1
+"PT0368","Standard of Care",75,"Male","Moderate",1,"Site_6",2021-10-14,3.8,1,9.9,1
+"PT0369","New Treatment",56,"Male","Moderate",0,"Site_4",2021-12-16,15,1,29.3,0
+"PT0370","Standard of Care",60,"Male","Moderate",3,"Site_4",2021-10-12,7.6,1,9.4,1
+"PT0371","Standard of Care",52,"Female","Severe",1,"Site_6",2021-07-10,5.9,1,10.4,1
+"PT0372","New Treatment",77,"Male","Severe",0,"Site_5",2021-05-07,5.3,0,5.3,0
+"PT0373","New Treatment",58,"Female","Moderate",2,"Site_3",2021-12-27,4.9,1,5.6,1
+"PT0374","New Treatment",48,"Female","Moderate",3,"Site_5",2021-01-14,1.5,1,1.9,1
+"PT0375","New Treatment",74,"Male","Moderate",1,"Site_1",2021-06-01,5.3,1,7.1,1
+"PT0376","New Treatment",46,"Female","Moderate",1,"Site_1",2021-06-26,14.6,1,18.3,1
+"PT0377","New Treatment",57,"Female","Severe",0,"Site_3",2021-12-14,4.1,1,7.5,1
+"PT0378","Standard of Care",51,"Female","Mild",2,"Site_3",2021-01-09,7.3,0,7.3,0
+"PT0379","New Treatment",66,"Male","Severe",0,"Site_1",2021-08-18,3.1,1,5.7,0
+"PT0380","Standard of Care",34,"Male","Severe",2,"Site_5",2021-10-27,6.8,1,9,1
+"PT0381","New Treatment",55,"Male","Severe",2,"Site_4",2021-11-16,2,1,3.8,1
+"PT0382","Standard of Care",63,"Female","Mild",0,"Site_1",2021-02-24,6.8,1,7.9,1
+"PT0383","Standard of Care",78,"Male","Moderate",3,"Site_5",2021-01-14,9.6,1,14.1,1
+"PT0384","Standard of Care",53,"Female","Moderate",1,"Site_5",2021-06-22,5.2,1,7,1
+"PT0385","Standard of Care",65,"Male","Mild",1,"Site_5",2021-04-23,14.4,1,32.8,0
+"PT0386","Standard of Care",66,"Female","Mild",5,"Site_2",2021-01-04,0.1,0,0.1,0
+"PT0387","Standard of Care",72,"Male","Moderate",3,"Site_4",2021-12-01,2.5,1,3.8,1
+"PT0388","New Treatment",77,"Female","Severe",0,"Site_2",2021-02-02,4.5,0,4.5,0
+"PT0389","Standard of Care",61,"Male","Moderate",2,"Site_3",2021-04-25,13.5,1,16.8,1
+"PT0390","Standard of Care",77,"Male","Mild",2,"Site_2",2021-10-26,2.8,1,6.4,1
+"PT0391","New Treatment",69,"Female","Mild",1,"Site_2",2021-01-15,22.5,1,31.2,1
+"PT0392","New Treatment",50,"Male","Mild",4,"Site_3",2021-02-11,3.1,1,7.8,1
+"PT0393","Standard of Care",67,"Female","Moderate",1,"Site_3",2021-03-06,12.5,1,15.8,1
+"PT0394","New Treatment",58,"Male","Moderate",1,"Site_5",2021-02-06,7.3,1,9.8,1
+"PT0395","New Treatment",57,"Female","Moderate",0,"Site_6",2021-05-31,23.9,1,34,1
+"PT0396","New Treatment",52,"Female","Moderate",1,"Site_5",2021-03-16,10.3,1,22.9,1
+"PT0397","Standard of Care",55,"Male","Mild",3,"Site_2",2021-04-25,17.1,1,23.6,1
+"PT0398","New Treatment",61,"Male","Severe",0,"Site_2",2021-09-14,0.1,1,0.3,1
+"PT0399","Standard of Care",58,"Female","Moderate",1,"Site_2",2021-04-05,7.1,1,13,1
+"PT0400","New Treatment",61,"Male","Moderate",2,"Site_1",2021-09-25,22.7,1,36,0

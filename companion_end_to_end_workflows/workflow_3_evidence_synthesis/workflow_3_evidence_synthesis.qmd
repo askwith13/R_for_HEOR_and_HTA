@@ -1,0 +1,138 @@
+---
+title: "Workflow 3 — Evidence Synthesis"
+subtitle: "CORE-3: oncolit_network — meta-analysis and network meta-analysis"
+author: "R for HEOR and HTA — Putting It All Together"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: show
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+## Introduction
+
+This notebook synthesises evidence across a network of 10 fictitious
+trials spanning 4 treatments in "Condition X". Trial_01 **is**
+Workflow 1's own RCT (its effect estimate was pulled directly from
+that trial's Cox model, not independently simulated). We work through
+dual-extraction QA, a direct pairwise meta-analysis, a full network
+meta-analysis, and note the structural link to population-adjusted
+indirect comparison methods.
+
+```{r setup}
+library(dplyr)
+library(meta)
+library(netmeta)
+library(waldo)
+
+trials <- read.csv("data/trial_level_evidence.csv")
+reviewer_a <- read.csv("data/reviewer_extraction_A.csv")
+reviewer_b <- read.csv("data/reviewer_extraction_B.csv")
+
+trials
+```
+
+## Dual-extraction QA (Chapter 6)
+
+Two reviewers independently extracted the same literature summary.
+Before any synthesis, we compare their extractions.
+
+```{r qa-diff}
+compare(reviewer_a, reviewer_b)
+```
+
+```{r qa-resolve}
+discrepancies <- which(
+  reviewer_a$total_n != reviewer_b$total_n |
+  round(reviewer_a$reported_logHR, 2) != round(reviewer_b$reported_logHR, 2) |
+  is.na(reviewer_a$reported_se) != is.na(reviewer_b$reported_se) |
+  reviewer_a$year != reviewer_b$year |
+  reviewer_a$comparison != reviewer_b$comparison
+)
+cat("Rows needing reconciliation:", paste(discrepancies, collapse = ", "), "\n")
+reviewer_a[discrepancies, c("study_id","total_n","reported_logHR","reported_se","year","comparison")]
+reviewer_b[discrepancies, c("study_id","total_n","reported_logHR","reported_se","year","comparison")]
+```
+
+`waldo::compare()` catches the numeric/text differences precisely —
+including the sample-size typo, the missed SE, the mislabelled year,
+and the reworded (but logically identical) comparison direction on
+Trial_09. This is exactly the kind of discrepancy a dual-extraction QA
+step exists to catch before either reviewer's numbers are trusted.
+
+## Pairwise meta-analysis (Chapter 11)
+
+Three trials directly compare New Treatment vs. Standard of Care
+(Trial_01, 02, 08). A standard pairwise meta-analysis on just these:
+
+```{r pairwise-ma, fig.width=8, fig.height=5}
+direct_ab <- trials %>% filter(treatment1 == "New Treatment", treatment2 == "Standard of Care")
+
+ma <- metagen(TE = logHR, seTE = se_logHR, studlab = study_id, data = direct_ab,
+              sm = "HR", common = TRUE, random = TRUE)
+summary(ma)
+forest(ma)
+```
+
+## Network meta-analysis (Chapter 12)
+
+Extending to the full 10-trial, 4-treatment network.
+
+```{r nma}
+nm <- netmeta(TE = logHR, seTE = se_logHR, treat1 = treatment1, treat2 = treatment2,
+              studlab = study_id, data = trials, sm = "HR",
+              reference.group = "Standard of Care", small.values = "desirable")
+
+netconnection(treat1 = treatment1, treat2 = treatment2, studlab = study_id, data = trials)
+summary(nm)
+```
+
+```{r nma-plot, fig.width=7, fig.height=6}
+netgraph(nm, plastic = FALSE, thickness = "number.of.studies",
+         points = TRUE, col.points = "steelblue", cex.points = 3)
+```
+
+```{r league-table}
+netleague(nm, common = FALSE)$random
+```
+
+New Treatment ranks best against Standard of Care across both the
+direct pairwise estimate and the full network, and the
+consistency/heterogeneity checks (reported in the `summary()` output
+above) show no concerning inconsistency between direct and indirect
+evidence in this network.
+
+## Population-adjusted indirect comparison — structural note (Chapter 13)
+
+```{r ipd-flag}
+trials %>% select(study_id, study_name, is_ipd_available)
+```
+
+Only Trial_01 has patient-level data available (it's Workflow 1's own
+IPD). Every other trial is aggregate-only. This is precisely the
+structure MAIC (matching-adjusted indirect comparison) and STC
+(simulated treatment comparison) methods are built for: reweighting
+Trial_01's individual patients to match the aggregate baseline
+characteristics reported by a comparator trial, then re-estimating the
+treatment effect on the reweighted population. Workflow 1's baseline
+covariates (age, severity, comorbidity index) are exactly what such a
+reweighting would condition on.
+
+## Summary of findings
+
+- Dual-extraction QA caught four distinct, realistic discrepancies
+  between two independent reviewers before any synthesis began.
+- Direct pairwise meta-analysis (3 trials) and the full 10-trial NMA
+  agree: New Treatment is the best-performing option against Standard
+  of Care, with Comparator 2 the worst.
+- The network is fully connected with no detected inconsistency.
+- Trial_01 being the network's one IPD-available trial sets up the
+  exact data structure Chapter 13's population-adjustment methods need.
+
+This evidence network, together with Workflow 1's trial data and
+Workflow 2's calibrated decision model, feeds into **Workflow 4**.
