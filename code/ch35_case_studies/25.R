@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 834-838
+# Extracted from ch35_case_studies.typ, lines 840-844
 # Section: === Checking covariate balance
 # Chapter: 35
 

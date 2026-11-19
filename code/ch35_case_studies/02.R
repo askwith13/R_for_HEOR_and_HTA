@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 52-63
+# Extracted from ch35_case_studies.typ, lines 56-67
 # Section: === Step (a): health states and the transition matrix
 # Chapter: 35
 

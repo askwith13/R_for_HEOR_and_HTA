@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 266-295
+# Extracted from ch35_case_studies.typ, lines 270-299
 # Section: === Step (c): partitioning into health states and attaching costs/utilities
 # Chapter: 35
 

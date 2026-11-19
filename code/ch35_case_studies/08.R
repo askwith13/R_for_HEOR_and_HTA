@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 215-230
+# Extracted from ch35_case_studies.typ, lines 219-234
 # Section: === Step (a): fitting parametric curves to comparator patient-level data
 # Chapter: 35
 

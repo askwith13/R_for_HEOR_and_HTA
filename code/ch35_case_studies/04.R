@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 90-109
+# Extracted from ch35_case_studies.typ, lines 94-113
 # Section: === Step (c): attaching costs and utilities
 # Chapter: 35
 

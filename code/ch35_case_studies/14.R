@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 427-437
+# Extracted from ch35_case_studies.typ, lines 431-441
 # Section: === 35.3.2 Patient heterogeneity via a frailty multiplier
 # Chapter: 35
 

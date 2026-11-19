@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 658-678
+# Extracted from ch35_case_studies.typ, lines 664-684
 # Section: === Computing year-by-year budget impact
 # Chapter: 35
 

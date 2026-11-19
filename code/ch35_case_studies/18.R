@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 636-650
+# Extracted from ch35_case_studies.typ, lines 642-656
 # Section: === Defining the eligible population and uptake trajectory
 # Chapter: 35
 

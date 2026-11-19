@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 115-119
+# Extracted from ch35_case_studies.typ, lines 119-123
 # Section: === Step (d): the ICER
 # Chapter: 35
 

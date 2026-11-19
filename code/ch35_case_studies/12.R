@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 335-339
+# Extracted from ch35_case_studies.typ, lines 339-343
 # Section: === Step (e): structural-uncertainty scenarios
 # Chapter: 35
 

@@ -1,22 +1,31 @@
-# Extracted from ch35_case_studies.typ, lines 872-891
-# Section: === Cascade-of-care structure: standard of care vs. active case-finding
+# Extracted from ch35_case_studies.typ, lines 866-894
+# Section: === Feeding the estimate into an economic model
 # Chapter: 35
 
-set.seed(5803)
+# UKPDS 35-style association, applied illustratively (not re-derived from
+# UKPDS's own risk-equation coefficients) as a log-linear dose-response:
+# each 1-point absolute HbA1c reduction ~ 37% relative risk reduction in
+# microvascular complications.
+rr_per_full_point <- 0.63
+hba1c_effect <- w_est["Estimate"]                # -0.490, the PS-weighted estimate above
+rr_sglt2i <- rr_per_full_point ^ abs(hba1c_effect)
 
-cohort_n <- 100000  # district population covered by the analysis
+baseline_annual_risk <- 0.035     # illustrative baseline annual microvascular-event risk
+baseline_10yr_risk   <- 1 - (1 - baseline_annual_risk)^10
+sglt2i_annual_risk    <- baseline_annual_risk * rr_sglt2i
+sglt2i_10yr_risk      <- 1 - (1 - sglt2i_annual_risk)^10
 
-# Standard of care (SOC): passive case detection cascade
-prev_active_tb_soc        <- 0.006  # active TB prevalence in the population
-frac_self_present         <- 0.55   # symptomatic cases who self-present
-frac_tested_given_present <- 0.92
-frac_diag_given_tested    <- 0.85
-frac_initiate_given_diag  <- 0.90
-frac_complete_given_init  <- 0.80
+cost_complication            <- 4200   # one-off cost of a microvascular event
+utility_decrement_per_event  <- 0.08   # QALY loss attributable to a complication
+drug_cost_annual             <- 620    # SGLT2i add-on, annual
+disc_rate         <- 0.03
+disc_factor_10yr  <- sum(1 / (1 + disc_rate)^(1:10))
 
-soc_active_cases <- cohort_n * prev_active_tb_soc
-soc_presenting   <- soc_active_cases * frac_self_present
-soc_tested       <- soc_presenting * frac_tested_given_present
-soc_diagnosed    <- soc_tested * frac_diag_given_tested
-soc_initiated    <- soc_diagnosed * frac_initiate_given_diag
-soc_completed    <- soc_initiated * frac_complete_given_init
+cost_soc    <- baseline_10yr_risk * cost_complication
+cost_sglt2i <- sglt2i_10yr_risk * cost_complication + drug_cost_annual * disc_factor_10yr
+qaly_loss_soc    <- baseline_10yr_risk * utility_decrement_per_event
+qaly_loss_sglt2i <- sglt2i_10yr_risk * utility_decrement_per_event
+
+inc_cost <- cost_sglt2i - cost_soc
+inc_qaly <- qaly_loss_soc - qaly_loss_sglt2i   # positive = SGLT2i averts QALY loss
+icer     <- inc_cost / inc_qaly

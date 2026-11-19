@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 142-166
+# Extracted from ch35_case_studies.typ, lines 146-170
 # Section: === Step (e): probabilistic sensitivity analysis
 # Chapter: 35
 

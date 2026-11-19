@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 238-256
+# Extracted from ch35_case_studies.typ, lines 242-260
 # Section: === Step (b): projecting the new treatment's curves using the NMA hazard ratio
 # Chapter: 35
 

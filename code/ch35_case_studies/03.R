@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 69-84
+# Extracted from ch35_case_studies.typ, lines 73-88
 # Section: === Step (b): cohort simulation with discounting
 # Chapter: 35
 

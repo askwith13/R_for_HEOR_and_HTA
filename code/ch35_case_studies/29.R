@@ -1,21 +1,21 @@
-# Extracted from ch35_case_studies.typ, lines 923-941
-# Section: === Costs and outcomes
+# Extracted from ch35_case_studies.typ, lines 941-959
+# Section: === Cascade-of-care structure: standard of care vs. active case-finding
 # Chapter: 35
 
-cost_acf_screen_per_person <- 3.2    # per person screened door-to-door
-cost_test_xpert            <- 14.0   # per Xpert test performed
-cost_tx_per_initiation     <- 95.0   # full first-line course, per patient initiating
-cost_tx_completion_support <- 18.0   # ACF-linked adherence support, per ACF completer
-cost_untreated_case        <- 150.0  # excess downstream cost per uncompleted case
+# Active case-finding (ACF), added on top of SOC, targeting non-presenters
+frac_acf_screened              <- 0.70
+frac_acf_tested_given_screened <- 0.95
+frac_diag_given_acf_tested     <- 0.85
+frac_initiate_given_acf_diag   <- 0.90
+frac_complete_given_acf_init   <- 0.82  # ACF-linked adherence support
 
-soc_cost <- soc_tested*cost_test_xpert + soc_initiated*cost_tx_per_initiation
-acf_cost <- acf_screened*cost_acf_screen_per_person +
-              acf_tested*cost_test_xpert +
-              acf_initiated*cost_tx_per_initiation +
-              acf_completed*cost_tx_completion_support
+soc_non_presenting <- soc_active_cases - soc_presenting
+acf_screened  <- soc_non_presenting * frac_acf_screened
+acf_tested    <- acf_screened * frac_acf_tested_given_screened
+acf_diagnosed <- acf_tested * frac_diag_given_acf_tested
+acf_initiated <- acf_diagnosed * frac_initiate_given_acf_diag
+acf_completed <- acf_initiated * frac_complete_given_acf_init
 
-soc_uncompleted <- soc_active_cases - soc_completed
-int_uncompleted <- soc_active_cases - int_completed
-
-soc_total_cost <- soc_cost + soc_uncompleted*cost_untreated_case
-int_total_cost <- soc_cost + acf_cost + int_uncompleted*cost_untreated_case
+int_diagnosed <- soc_diagnosed + acf_diagnosed
+int_initiated <- soc_initiated + acf_initiated
+int_completed <- soc_completed + acf_completed

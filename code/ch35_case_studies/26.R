@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 842-848
+# Extracted from ch35_case_studies.typ, lines 848-854
 # Section: === Estimating the treatment effect
 # Chapter: 35
 

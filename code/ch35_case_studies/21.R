@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 748-772
+# Extracted from ch35_case_studies.typ, lines 754-778
 # Section: === Simulating an observational dataset with confounding
 # Chapter: 35
 
