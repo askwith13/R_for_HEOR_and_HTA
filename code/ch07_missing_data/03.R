@@ -1,4 +1,4 @@
-# Extracted from ch07_missing_data.typ, lines 145-177
+# Extracted from ch07_missing_data.typ, lines 150-182
 # Section: == 7.4 Multiple imputation (mice, Amelia, missForest)
 # Chapter: 7
 

@@ -40,7 +40,7 @@ This matters enormously for HEOR because the three mechanisms license completely
 
 #list(
   [Under *MCAR*, a complete-case analysis is unbiased — you lose precision (wider confidence intervals around your ICER) but not accuracy. This is the only mechanism under which "just drop the missing rows" is statistically defensible, and it is rarely plausible for anything beyond trivial administrative dropout.],
-  [Under *MAR*, complete-case analysis is generally biased, but multiple imputation (MI) — drawing plausible values conditional on the observed covariates, as implemented in `mice` or `missForest` — recovers unbiased estimates, because MAR is precisely the assumption that licenses those methods. Most routine MI practice in trial-based cost-effectiveness analysis implicitly assumes MAR.],
+  [Under *MAR*, complete-case analysis is generally biased, but multiple imputation (MI) — drawing plausible values conditional on the observed covariates, as implemented in `mice` (Section 7.4 explains why `missForest` does not qualify) — recovers unbiased estimates, because MAR is precisely the assumption that licenses those methods. Most routine MI practice in trial-based cost-effectiveness analysis implicitly assumes MAR.],
   [Under *MNAR*, no standard imputation model will save you, because the imputation itself needs to encode a mechanism you cannot verify. The accepted response is either explicit mechanism modelling — selection models (a joint model for the outcome and the missingness indicator) or pattern-mixture models (fitting separate outcome models within each missingness pattern and specifying how they differ) — or, more commonly in practice, a structured sensitivity analysis that varies the assumed severity of MNAR departure and reports how the ICER moves.],
 )
 
@@ -99,7 +99,7 @@ That caveat matters because the cost is rarely "only" power. Two failure modes d
 
 A step up from deletion is single imputation: filling in each missing value with one plausible number and then analysing the completed dataset as though it had been fully observed all along. Common variants include mean or median imputation (replace missing cost or utility values with the column mean/median) and last-observation-carried-forward (LOCF), common in longitudinal cost-effectiveness follow-up, which carries a patient's last recorded value forward to fill subsequent missing visits. Both are easy to implement and both are dangerous for the same underlying reason: they treat a *guess* as if it were *data*. Once the gaps are filled with a single fabricated number, every downstream standard error, confidence interval, and p-value is computed under the pretence that all values were actually measured. The uncertainty introduced by the act of guessing never enters the calculation, so standard errors come out systematically too small and confidence intervals too narrow — the analysis reports more confidence in the result than the data actually support.
 
-The following toy example makes this concrete using the cost/QALY tibble convention from Chapter 4. Twenty patients' utility values are simulated, 30% are set missing, and we compare the standard error of the mean utility under naive mean-imputation against the standard error obtained via proper multiple imputation (introduced in SS7.4).
+The following toy example makes this concrete using the cost/QALY tibble convention from Chapter 4. Twenty patients' utility values (with an age covariate, which `mice` needs as a predictor) are simulated, utility-dependent missingness removes about 30% of them (6 of 20 with this seed), and we compare the standard error of the mean utility under naive mean-imputation against the standard error obtained via proper multiple imputation (introduced in SS7.4).
 
 ```r
 library(tidyverse)
@@ -109,13 +109,14 @@ set.seed(2024)
 n <- 20
 truth <- tibble(
   patient_id = 1:n,
-  utility = rnorm(n, mean = 0.75, sd = 0.10)
+  age = round(rnorm(n, mean = 55, sd = 8)),
+  utility = pmin(rnorm(n, mean = 0.75, sd = 0.10), 1)
 )
 
 # Introduce MAR-ish missingness: lower utility more likely to be missing
 obs <- truth |>
   mutate(
-    miss_prob = plogis(-3 + 4 * (0.80 - utility)),
+    miss_prob = plogis(-1.0 + 4 * (0.80 - utility)),
     utility_obs = if_else(runif(n) < miss_prob, NA_real_, utility)
   )
 
@@ -127,14 +128,14 @@ se_naive <- sd(naive$utility_imp) / sqrt(n)
 cat("Naive mean-imputation SE:", round(se_naive, 4), "\n")
 
 # --- Proper multiple imputation (mice), previewed from SS7.4 ---
-imp <- mice(obs |> select(utility_obs), m = 20, method = "pmm", maxit = 5,
+imp <- mice(obs |> select(age, utility_obs), m = 20, method = "pmm", maxit = 5,
             printFlag = FALSE, seed = 2024)
-fits <- with(imp, t.test(utility_obs))
+fits <- with(imp, lm(utility_obs ~ 1))
 pooled <- pool(fits)
 cat("Multiply-imputed pooled SE:", round(summary(pooled)$std.error, 4), "\n")
 ```
 
-Running this comparison typically shows the naive mean-imputation standard error noticeably smaller than the mice-pooled standard error, because filling every gap with the identical constant `mean_fill` mechanically shrinks the completed dataset's variance and hides the fact that the true value of each missing observation was never actually known. LOCF carries an analogous problem in longitudinal cost data: carrying forward a value assumes no change occurred, which both biases trends (toward flat trajectories) and understates variability.
+Running this comparison with the stated seed gives a naive mean-imputation standard error of 0.0137 against a mice-pooled standard error of 0.0181 (the complete-case SE is 0.0198). The naive figure is about a quarter too small, because filling every gap with the identical constant `mean_fill` mechanically shrinks the completed dataset's variance and hides the fact that the true value of each missing observation was never actually known. LOCF carries an analogous problem in longitudinal cost data: carrying forward a value assumes no change occurred, which both biases trends (toward flat trajectories) and understates variability.
 
 #pitfall[A standard error computed on a singly-imputed dataset answers the question "how uncertain would I be if these fabricated values were real?" — not "how uncertain am I, given that I had to fabricate them?" The two numbers are not the same, and the gap is exactly the imputation uncertainty that single-imputation methods discard.]
 
@@ -195,11 +196,11 @@ The conventional way to report `mice::pool()` output is a coefficient table carr
     align: (left, right, right, right, right),
     header: ([*Term*], [*Estimate*], [*SE*], [*95% CI*], [*FMI*]),
     body: (
-      [Intercept], [0.612], [0.041], [0.531, 0.693], [0.18],
-      [treatment (B vs. A)], [0.034], [0.019], [-0.004, 0.071], [0.22],
-      [cost], [-0.00004], [0.00002], [-0.00008, 0.00000], [0.31],
+      [Intercept], [0.679], [0.051], [0.573, 0.785], [0.33],
+      [treatment (B vs. A)], [0.001], [0.030], [-0.061, 0.063], [0.38],
+      [cost], [0.000022], [0.000039], [-0.000059, 0.000103], [0.32],
     ),
-    footer: (table.cell(colspan: 5)[Estimates, SEs and 95% CIs are pooled across m = 10 imputed datasets via Rubin's rules; FMI (fraction of missing information) is highest for the `cost` coefficient, consistent with cost carrying the larger share of injected missingness in this toy example.],),
+    footer: (table.cell(colspan: 5)[Output of the code above (`set.seed(42)`, `mice(..., m = 10, seed = 42)`); estimates, SEs and 95% CIs are pooled across m = 10 imputed datasets via Rubin's rules. The toy data were simulated with no treatment or cost effect on `qaly`, so both coefficients are close to zero with intervals spanning zero. FMI (fraction of missing information) is 0.32 to 0.38 across terms, highest for the treatment coefficient; with only 40 patients and 8 to 12 values missing per variable, it is substantial throughout.],),
   ),
 ) <tab-ch07-mi-pooled-coefficients>
 
@@ -215,7 +216,7 @@ Multiple imputation under the missing-at-random assumption, as covered in SS7.4,
 
 #shiny-app-box("tipping_point_delta_explorer", [Drag a delta-adjustment slider on imputed values and watch the risk difference/ICER vs. WTP conclusion flip at its tipping point.])
 
-Tipping-point analysis is the most direct way to operationalise this concern, and it is intuitive enough to explain to a clinical reviewer without a statistics background. The idea: take your primary imputation model's results, then systematically shift the imputed values for one or more groups by a fixed offset (often called delta), re-run the analysis, and see how extreme that offset has to become before your conclusion reverses. If a trivially small, clinically implausible delta is enough to flip the conclusion, your result is fragile. If only an extreme, clinically implausible delta would flip it, your result is robust to departures from MAR.
+Tipping-point analysis is the most direct way to operationalise this concern, and it is intuitive enough to explain to a clinical reviewer without a statistics background. The idea: take your primary imputation model's results, then systematically shift the imputed values for one or more groups by a fixed offset (often called delta), re-run the analysis, and see how extreme that offset has to become before your conclusion reverses. If a small, clinically plausible delta is enough to flip the conclusion, your result is fragile. If only an extreme, clinically implausible delta would flip it, your result is robust to departures from MAR.
 
 Concretely, suppose a trial comparing a new TB regimen against standard of care has missing six-month treatment-success outcomes, imputed under MAR, and the base-case result favours the new regimen. A tipping-point loop varies a delta applied only to the imputed (not observed) values in the intervention arm, recomputing the between-arm difference at each delta:
 
@@ -252,12 +253,12 @@ The same logic extends to cost-effectiveness: apply a delta to imputed QALYs (or
       [0.05], [+13.0 pp], [Intervention],
       [0.10], [+8.0 pp], [Intervention],
       [0.15], [+3.0 pp], [Intervention],
-      [~0.17 (tipping point)], [0.0 pp], [Neutral],
+      [0.18 (tipping point)], [0.0 pp], [Neutral],
       [0.20], [-2.0 pp], [Control],
       [0.25], [-7.0 pp], [Control],
       [0.30], [-12.0 pp], [Control],
     ),
-    footer: (table.cell(colspan: 3)[*Interpretation:* the conclusion favouring the intervention is robust unless imputed successes in the intervention arm are overstated by roughly 0.17 or more — a departure from MAR that clinical reviewers judged implausible given the dropout reasons recorded.],),
+    footer: (table.cell(colspan: 3)[*Interpretation:* the conclusion favouring the intervention is robust unless imputed successes in the intervention arm are overstated by roughly 0.18 or more — a departure from MAR that clinical reviewers judged implausible given the dropout reasons recorded.],),
   ),
 ) <tab-ch07-tipping-point>
 

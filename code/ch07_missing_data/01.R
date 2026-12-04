@@ -1,4 +1,4 @@
-# Extracted from ch07_missing_data.typ, lines 57-80
+# Extracted from ch07_missing_data.typ, lines 61-84
 # Section: == 7.2 Exploring missingness (naniar, visdat, Shiny-based explorers)
 # Chapter: 7
 
