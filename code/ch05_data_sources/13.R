@@ -13,8 +13,8 @@ txn_outcome <- labelled(
 var_label(txn_outcome) <- "TB treatment outcome at 12 months"
 
 # Generate a human-readable summary straight from the labelled vector
-look_for(txn_outcome)        # one-line variable summary with label and value range
-val_labels(txn_outcome)      # the full code -> label mapping
+look_for(data.frame(txn_outcome))  # variable summary with label and value labels (needs a data frame)
+val_labels(txn_outcome)            # the full code -> label mapping
 
 # Convert to factor for modelling, keeping only the chosen labels as levels
 txn_outcome_factor <- to_factor(txn_outcome)

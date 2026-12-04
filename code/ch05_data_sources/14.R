@@ -1,4 +1,4 @@
-# Extracted from ch05_data_sources.typ, lines 486-511
+# Extracted from ch05_data_sources.typ, lines 488-513
 # Section: == 5.6 Data quality checks (`pointblank`, `assertr`, `validate`)
 # Chapter: 5
 
@@ -10,7 +10,7 @@ library(dplyr)
 cost_qaly_tbl <- tibble::tibble(
   strategy = c("Standard care", "New regimen", "Combination"),
   cost     = c(1200, 1850, -340),     # note the impossible negative cost
-  qaly     = c(0.72, 0.81, 1.04),     # note the impossible utility > 1
+  qaly     = c(0.72, 0.81, 1.04),     # QALYs over a 1-year horizon, so <= 1; 1.04 is impossible
   n_missing_followup = c(0, 3, NA)
 )
 

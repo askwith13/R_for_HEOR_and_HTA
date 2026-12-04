@@ -166,9 +166,9 @@ visibly lopsided — small studies appear only on the "favourable" side,
 leaving a gap on the other, like a funnel with one side sheared off.
 *Egger's test* is the formal statistical counterpart: rather than
 eyeballing the plot for asymmetry, it runs a regression of each
-study's effect size against its precision and tests whether the
-resulting line is significantly tilted away from zero — a significant
-tilt is read as statistical evidence of the same asymmetry the funnel
+study's standardised effect (effect divided by its standard error)
+against its precision and tests whether the regression intercept
+differs significantly from zero — a significant intercept is read as statistical evidence of the same asymmetry the funnel
 plot shows visually. Neither test proves publication bias exists (a
 real, genuine difference between small and large studies can also
 cause asymmetry), but both are the field's standard first-line checks
@@ -211,7 +211,7 @@ A TB programme analyst moving into HEOR work quickly discovers that the hardest 
 
 === Delimited and flat files with `readr`
 
-For CSV, TSV, and other delimited files, `readr::read_csv()` is the workhorse. Compared to base R's `read.csv()`, it is faster on large files, guesses column types from a larger sample by default, never silently converts strings to factors, and — critically for reproducibility — prints a column specification you can freeze into the script.
+For CSV, TSV, and other delimited files, `readr::read_csv()` is the workhorse. Compared to base R's `read.csv()`, it is faster on large files, guesses column types from a sample of rows (1,000 by default) and says so, never silently converts strings to factors, and — critically for reproducibility — prints a column specification you can freeze into the script.
 
 ```r
 library(readr)
@@ -460,14 +460,14 @@ txn_outcome <- labelled(
 var_label(txn_outcome) <- "TB treatment outcome at 12 months"
 
 # Generate a human-readable summary straight from the labelled vector
-look_for(txn_outcome)        # one-line variable summary with label and value range
-val_labels(txn_outcome)      # the full code -> label mapping
+look_for(data.frame(txn_outcome))  # variable summary with label and value labels (needs a data frame)
+val_labels(txn_outcome)            # the full code -> label mapping
 
 # Convert to factor for modelling, keeping only the chosen labels as levels
 txn_outcome_factor <- to_factor(txn_outcome)
 ```
 
-`labelled` is especially useful when a dataset is re-exported for sharing with a collaborator who expects SPSS- or Stata-style coding; `labelled::write_sav()` and companion functions round-trip the labels back out into those formats, so the codebook travels with the data rather than living only in a separate document that can drift out of sync.
+`labelled` is especially useful when a dataset is re-exported for sharing with a collaborator who expects SPSS- or Stata-style coding; `haven::write_sav()` (which `labelled` vectors work with directly) and its companion writers round-trip the labels back out into those formats, so the codebook travels with the data rather than living only in a separate document that can drift out of sync.
 
 #heor-practice[
 Whichever pattern you choose, generate the codebook programmatically from the dataset wherever possible (column names, types, and observed value ranges pulled directly via code) rather than typed by hand, and re-run that generation step every time the dataset is rebuilt. A hand-maintained codebook reliably drifts out of sync with the data within a few pipeline iterations; a codebook partially generated from the data itself cannot drift on the parts it covers.
@@ -494,7 +494,7 @@ library(dplyr)
 cost_qaly_tbl <- tibble::tibble(
   strategy = c("Standard care", "New regimen", "Combination"),
   cost     = c(1200, 1850, -340),     # note the impossible negative cost
-  qaly     = c(0.72, 0.81, 1.04),     # note the impossible utility > 1
+  qaly     = c(0.72, 0.81, 1.04),     # QALYs over a 1-year horizon, so <= 1; 1.04 is impossible
   n_missing_followup = c(0, 3, NA)
 )
 
@@ -569,11 +569,11 @@ summary(out)
 `confront()` returns a result object that can be summarised, plotted, or written to a log file, giving a persistent audit trail of exactly which rule failed on which row of which dataset version — valuable when a TB programme analyst needs to justify, months later, why a particular district's quarter was excluded from a cost analysis.
 
 #heor-practice[
-Treat validation as a pipeline *stage*, not a one-off script you run when something looks wrong. In a reproducible analysis (Chapter 3's `targets` or a plain `source()` chain), the validation step should sit between "load raw extract" and "compute dominance/ICERs," and the pipeline should fail loudly — not produce a frontier plot — when a rule is violated. For HTA submissions, exporting the `pointblank` or `validate` report alongside the analysis code gives reviewers direct evidence that implausible values (negative costs, utilities > 1, impossible QALY decrements) were checked for and excluded or corrected, not missed.
+Treat validation as a pipeline *stage*, not a one-off script you run when something looks wrong. In a reproducible analysis (Chapter 30's `targets` pipelines or a plain `source()` chain), the validation step should sit between "load raw extract" and "compute dominance/ICERs," and the pipeline should fail loudly — not produce a frontier plot — when a rule is violated. For HTA submissions, exporting the `pointblank` or `validate` report alongside the analysis code gives reviewers direct evidence that implausible values (negative costs, utilities > 1, impossible QALY decrements) were checked for and excluded or corrected, not missed.
 ]
 
 #pitfall[
-A validation rule that is too loose is worse than no rule at all, because it creates false confidence. `qaly <= 1` catches an impossible health state but does not catch a QALY of exactly 1.000000 held constant across 40 patient-years of follow-up, which is numerically valid but clinically absurd. Pair range checks with distributional sanity checks (e.g. `col_vals_between()` tightened to a clinically plausible range, or a quick `summary()`/histogram pass) rather than relying on hard mathematical bounds alone.
+A validation rule that is too loose is worse than no rule at all, because it creates false confidence. `qaly <= 1` (valid here because the table holds one-year QALYs; for a longer horizon the bound is the horizon length in years, and a per-period utility is bounded at 1) catches an impossible health state but does not catch a utility of exactly 1.000000 held constant across 40 patient-years of follow-up, which is numerically valid but clinically absurd. Pair range checks with distributional sanity checks (e.g. `col_vals_between()` tightened to a clinically plausible range, or a quick `summary()`/histogram pass) rather than relying on hard mathematical bounds alone.
 ]
 
 == 5.7 Data governance, privacy and de-identification

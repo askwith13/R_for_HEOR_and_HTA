@@ -15,6 +15,6 @@
 | 11 | `11.R` | === Public and institutional APIs | 400-404 |
 | 12 | `12.R` | === Practical R approaches | 434-445 |
 | 13 | `13.R` | === Practical R approaches | 451-468 |
-| 14 | `14.R` | == 5.6 Data quality checks (`pointblank`, `assertr`, `validate`) | 486-511 |
-| 15 | `15.R` | == 5.6 Data quality checks (`pointblank`, `assertr`, `validate`) | 535-546 |
-| 16 | `16.R` | == 5.6 Data quality checks (`pointblank`, `assertr`, `validate`) | 552-565 |
+| 14 | `14.R` | == 5.6 Data quality checks (`pointblank`, `assertr`, `validate`) | 488-513 |
+| 15 | `15.R` | == 5.6 Data quality checks (`pointblank`, `assertr`, `validate`) | 537-548 |
+| 16 | `16.R` | == 5.6 Data quality checks (`pointblank`, `assertr`, `validate`) | 554-567 |
