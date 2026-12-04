@@ -1,4 +1,4 @@
-# Extracted from ch04_core_concepts.typ, lines 483-507
+# Extracted from ch04_core_concepts.typ, lines 491-516
 # Section: == 4.8 Coding a first simple CEA in R
 # Chapter: 4
 
@@ -17,8 +17,9 @@ check_extended_dominance <- function(df) {
     icers <- df$icer_vs_prev
     violation <- which(icers < lag(icers))[1]  # ICER drops vs previous step
     if (is.na(violation) || length(violation) == 0) break
+    # the option BEFORE the drop is the extendedly dominated one
     df <- df |>
-      filter(treatment != df$treatment[violation]) |>
+      filter(treatment != df$treatment[violation - 1]) |>
       mutate(icer_vs_prev = (cost - lag(cost)) / (qaly - lag(qaly)))
   }
   df

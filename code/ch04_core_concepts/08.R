@@ -1,4 +1,4 @@
-# Extracted from ch04_core_concepts.typ, lines 457-479
+# Extracted from ch04_core_concepts.typ, lines 465-487
 # Section: == 4.8 Coding a first simple CEA in R
 # Chapter: 4
 

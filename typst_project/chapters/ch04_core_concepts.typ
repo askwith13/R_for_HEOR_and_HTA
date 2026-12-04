@@ -168,7 +168,7 @@ qalys <- time_in_full_health * utility_full_health +
 qalys
 ```
 
-Two years at full health (utility 1.0) contribute 2.0 QALYs; three further years at a utility of 0.6 (reflecting, say, moderate chronic pain and reduced mobility) contribute 1.8 QALYs; the patient's total is 3.8 QALYs over five calendar years of survival — a single number that simultaneously encodes both how long and how well the patient lived. An incremental analysis compares the QALYs accumulated under a new technology against the QALYs accumulated under the comparator, and that QALY difference becomes the denominator of the ICER introduced in Chapter 1. The QALY is explicitly a *good*: more QALYs is always better, and interventions are evaluated by how many QALYs they gain.
+Two years at full health (utility 1.0) contribute 2.0 QALYs; three further years at a utility of 0.6 (reflecting, say, moderate chronic pain and reduced mobility) contribute 1.8 QALYs; the patient's total is 3.8 QALYs over five calendar years of survival — a single number that simultaneously encodes both how long and how well the patient lived. An incremental analysis compares the QALYs accumulated under a new technology against the QALYs accumulated under the comparator, and that QALY difference becomes the denominator of the ICER introduced in §4.4. The QALY is explicitly a *good*: more QALYs is always better, and interventions are evaluated by how many QALYs they gain.
 
 The *disability-adjusted life year (DALY)*, by contrast, comes from a different tradition entirely — the WHO/World Bank Global Burden of Disease programme, designed to quantify population-level disease burden rather than to evaluate individual health technologies. A DALY is constructed as:
 
@@ -186,7 +186,7 @@ where YLL (years of life lost) captures premature mortality relative to a refere
 
 == 4.4 ICERs, net monetary benefit (NMB) and net health benefit (NHB)
 
-Chapter 1 introduced the incremental cost-effectiveness ratio in its canonical form, $"ICER" = (Delta C) / (Delta E)$, where $Delta C = C_2 - C_1$ is the incremental cost of a new treatment (treatment 2) relative to a comparator (treatment 1), and $Delta E$ is the incremental effect, almost always measured in quality-adjusted life years (QALYs) in HTA work. The ICER answers a narrow but useful question: how much extra does it cost, per unit of extra health gained, to adopt the new treatment instead of the old one?
+This section introduces the incremental cost-effectiveness ratio in its canonical form, $"ICER" = (Delta C) / (Delta E)$, where $Delta C = C_2 - C_1$ is the incremental cost of a new treatment (treatment 2) relative to a comparator (treatment 1), and $Delta E$ is the incremental effect, almost always measured in quality-adjusted life years (QALYs) in HTA work. The ICER answers a narrow but useful question: how much extra does it cost, per unit of extra health gained, to adopt the new treatment instead of the old one?
 
 #shiny-app-box("icer_quadrant_net_benefit_explorer", [Drag the cost/effect difference and WTP threshold and watch the ICER quadrant, NMB and NHB recompute live -- shows why a negative ICER alone is ambiguous while NMB/NHB are not.])
 
@@ -214,7 +214,7 @@ The ratio format, however, conceals as much as it reveals. Two well-known proble
 )
 
 #pitfall[
-  A reviewer reports: "Drug X is dominated by Drug Y because the ICER is negative (-£2,500/QALY)." This is only sometimes true. Plot the four quadrants: in the *north-west* quadrant (more effective, less costly — Drug X dominant), $Delta C < 0$ and $Delta E > 0$, giving a negative ratio that means "adopt." In the *south-east* quadrant (less effective, more costly — Drug X dominated), $Delta C > 0$ and $Delta E < 0$, also giving a negative ratio, but meaning "reject." Never report a negative ICER without stating which quadrant it comes from; always accompany it with the disaggregated $Delta C$ and $Delta E$ signs, or better, switch to net benefit.
+  A reviewer reports: "Drug X is dominated by Drug Y because the ICER is negative (-£2,500/QALY)." This is only sometimes true. Plot the four quadrants: in the *south-east* quadrant (more effective, less costly — Drug X dominant), $Delta C < 0$ and $Delta E > 0$, giving a negative ratio that means "adopt." In the *north-west* quadrant (less effective, more costly — Drug X dominated), $Delta C > 0$ and $Delta E < 0$, also giving a negative ratio, but meaning "reject." Never report a negative ICER without stating which quadrant it comes from; always accompany it with the disaggregated $Delta C$ and $Delta E$ signs, or better, switch to net benefit.
 ]
 
 #figure(
@@ -271,7 +271,7 @@ The most widely cited threshold range in the HTA literature is NICE's (England a
 For low- and middle-income countries (LMICs), the historically dominant heuristic came from the WHO's Choosing Interventions that are Cost-Effective (WHO-CHOICE) programme, which proposed classifying interventions as "very cost-effective" below one times GDP per capita per QALY/DALY averted, and "cost-effective" between one and three times GDP per capita, with anything above three times GDP per capita judged not cost-effective. This 1–3x GDP-per-capita rule was administratively convenient and widely adopted in early LMIC HTA guidance, but it has been substantially abandoned by the WHO itself: a widely cited 2016 WHO Bulletin piece (Bertram et al., "Cost-effectiveness thresholds: pros and cons") explicitly recommended retiring the GDP-multiple heuristic, arguing it has no sound empirical basis, is unrelated to a country's actual health budget or opportunity cost, and tends to label far too many interventions as "cost-effective" relative to what health systems can actually afford.
 
 #agency-note[
-  WHO's updated position, reflected in WHO-CHOICE guidance and the 2016 Bulletin of the World Health Organization commentary by Bertram, Lauer, Joncheere, Edejer, Baltussen and colleagues, favours deriving thresholds from the *opportunity cost of displaced health spending within the country's own budget* — analogous to Claxton's NHS-marginal-productivity approach — rather than an arbitrary GDP multiple or a stated willingness-to-pay survey figure.
+  WHO's updated position, reflected in WHO-CHOICE guidance and the 2016 Bulletin of the World Health Organization commentary by Bertram, Lauer, De Joncheere, Edejer, Hutubessy, Kieny and Hill, favours deriving thresholds from the *opportunity cost of displaced health spending within the country's own budget* — analogous to Claxton's NHS-marginal-productivity approach — rather than an arbitrary GDP multiple or a stated willingness-to-pay survey figure.
 ]
 
 This opportunity-cost framing sits opposite a second methodological tradition: stated- or revealed-preference willingness-to-pay surveys, which ask members of the public how much they would personally pay (or how much compensation they would require) for a given health gain, typically yielding higher thresholds than supply-side opportunity-cost estimates because they reflect individual valuation of health rather than a health system's binding budget constraint. The debate between these two schools — opportunity cost (what health is displaced if we fund this) versus willingness-to-pay (what society says health is worth) — remains unresolved and is one of the most active areas in health economics methods research; neither is "correct" in an absolute sense, and the choice has first-order consequences for which technologies get funded.
@@ -360,7 +360,7 @@ discount_pv(value = 1, rate = 0.035, year = 10)
   NICE's *Health Technology Evaluations: The Manual* (PMG36, 2022) specifies a discount rate of 3.5% per annum for both costs and health effects as the reference-case base case, consistent with UK Treasury Green Book conventions for public-sector appraisal, with sensitivity analysis at 1.5% for health effects permitted only in narrowly defined circumstances (very long-term, substantial health gains). This "equal discounting" of costs and QALYs at the same rate is itself a resolved policy choice following an extended methodological debate.
 ]
 
-That debate concerns *differential discounting*: some health economists (echoing earlier work by Claxton and colleagues, and reflected in US Panel on Cost-Effectiveness in Health and Medicine recommendations at various points) have argued health effects should be discounted at a *lower* rate than costs, because health does not have the same investment/opportunity-cost properties as money and because discounting health heavily can appear to penalise prevention relative to treatment. Most national HTA bodies, however, have settled on equal discounting of costs and effects at a single rate (3.5% at NICE; comparable single-rate conventions are used by CADTH and others) for consistency and to avoid distortions where differential rates can make almost any sufficiently long-term prevention programme appear cost-saving regardless of its actual value.
+That debate concerns *differential discounting*: some health economists (echoing earlier work by Claxton and colleagues, and reflected in the national guidelines of the Netherlands and Belgium, which prescribe a lower rate for effects than for costs) have argued health effects should be discounted at a *lower* rate than costs, because health does not have the same investment/opportunity-cost properties as money and because discounting health heavily can appear to penalise prevention relative to treatment. Most national HTA bodies, however, have settled on equal discounting of costs and effects at a single rate (3.5% at NICE; comparable single-rate conventions are used by CADTH and others) for consistency and to avoid distortions where differential rates can make almost any sufficiently long-term prevention programme appear cost-saving regardless of its actual value.
 
 #ref-table(
   [Perspective, time horizon and discount rate reference-case conventions across selected HTA bodies — the modelling-choices summary a methods section typically tabulates before presenting results.],
@@ -504,8 +504,9 @@ check_extended_dominance <- function(df) {
     icers <- df$icer_vs_prev
     violation <- which(icers < lag(icers))[1]  # ICER drops vs previous step
     if (is.na(violation) || length(violation) == 0) break
+    # the option BEFORE the drop is the extendedly dominated one
     df <- df |>
-      filter(treatment != df$treatment[violation]) |>
+      filter(treatment != df$treatment[violation - 1]) |>
       mutate(icer_vs_prev = (cost - lag(cost)) / (qaly - lag(qaly)))
   }
   df
