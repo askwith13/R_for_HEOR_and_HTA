@@ -1,4 +1,4 @@
-# Extracted from ch06_slr_support.typ, lines 484-505
+# Extracted from ch06_slr_support.typ, lines 482-503
 # Section: == 6.6 Text mining and ML-assisted screening
 # Chapter: 6
 

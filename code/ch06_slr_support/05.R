@@ -1,4 +1,4 @@
-# Extracted from ch06_slr_support.typ, lines 199-239
+# Extracted from ch06_slr_support.typ, lines 199-237
 # Section: == 6.3 PRISMA flow diagrams in R
 # Chapter: 6
 
@@ -16,8 +16,7 @@ prisma_counts <- data.frame(
     nrow(all_refs),                     # 3,418 identified
     nrow(all_refs) - nrow(all_refs_dedup),  # duplicates removed
     nrow(all_refs_dedup),               # screened at title/abstract
-    sum(screening_log$reviewer1_ti_ab == "exclude" &
-          screening_log$reviewer2_ti_ab == "exclude"),
+    nrow(all_refs_dedup) - 42,          # excluded at title/abstract (3,198 - 42 = 3,156)
     42,                                  # sent to full-text review
     19,                                  # excluded at full-text, reasons below
     23                                   # final included studies
@@ -25,8 +24,7 @@ prisma_counts <- data.frame(
 )
 
 # PRISMA_data() expects its own template row-name structure (stage
-# names in column 1, counts in column "n") -- PRISMA2020_data(data) was
-# a typo for the real exported function PRISMA_data(data)
+# names in column 1, counts in column "n")
 data <- PRISMA_data(prisma_counts)
 plot <- PRISMA_flowdiagram(
   data,

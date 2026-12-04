@@ -11,7 +11,7 @@
   [Use text mining to prioritise abstract screening order without weakening Cochrane's dual-independent-screening requirement.],
 ))
 
-Chapter 5 closed by flagging publication bias as a threat you mostly *detect* statistically, after the evidence is already assembled — funnel plots, Egger's test, trial-registry cross-checks. This chapter is about the earlier stage: building the evidence pool itself in a way that is transparent, reproducible, and auditable from the first search string to the final included-study count. Every one of the workflows below follows the same discipline already familiar from this book's R habits — log everything to a data frame, version it, and let the numbers that end up in a report trace back to a line of code rather than a remembered tally.
+Chapter 5 (section 5.3) flagged publication bias as a threat you mostly *detect* statistically, after the evidence is already assembled — funnel plots, Egger's test, trial-registry cross-checks. This chapter is about the earlier stage: building the evidence pool itself in a way that is transparent, reproducible, and auditable from the first search string to the final included-study count. Every one of the workflows below follows the same discipline already familiar from this book's R habits — log everything to a data frame, version it, and let the numbers that end up in a report trace back to a line of code rather than a remembered tally.
 
 == 6.1 Search strategy documentation
 
@@ -133,9 +133,7 @@ dup_fuzzy <- find_duplicates(
   threshold = 7
 )
 
-all_refs_dedup <- all_refs |>
-  mutate(dup_id = dup_fuzzy) |>
-  extract_unique_references(dup_id)
+all_refs_dedup <- extract_unique_references(all_refs, matches = dup_fuzzy)
 
 nrow(all_refs) - nrow(all_refs_dedup)   # duplicates removed, for the PRISMA count
 ```
@@ -163,7 +161,7 @@ nrow(conflicts)   # records requiring reconciliation discussion
 A kappa below roughly 0.6 is usually a sign the inclusion criteria need tightening before you burn reviewer time on full-text retrieval, not a problem to paper over with a third tie-breaking reviewer alone.
 
 #difficult-terminology("Cohen's kappa")[
-Cohen's kappa measures how much two reviewers agree with each other *beyond* what you would expect them to agree on by chance alone. A naive "percent agreement" is misleading here: if 90% of records are obvious excludes, two reviewers who each decide mostly at random (or even by flipping a coin on the hard ones) will still agree with each other roughly 80-90% of the time just by both landing on "exclude" most of the time. Kappa corrects for that baseline chance-agreement rate, so a kappa of 0.71 is a genuinely informative number, not just "71% of decisions matched." The rule-of-thumb bands you will see cited are: below 0.4 poor, 0.4-0.6 moderate, 0.6-0.8 substantial, above 0.8 near-perfect agreement — so 0.71 here is solid but not pristine, which is exactly why 115 conflicts still needed a reconciliation discussion. Think of it the way you'd think of a diagnostic test's performance over the baseline prevalence rate: two clinicians who both tend to diagnose a common condition will agree often just because the condition is common, not because they're applying identical criteria — kappa is the statistic that strips that artefact out.
+Cohen's kappa measures how much two reviewers agree with each other *beyond* what you would expect them to agree on by chance alone. A naive "percent agreement" is misleading here: if 90% of records are obvious excludes, two reviewers who each decide mostly at random (or even by flipping a coin on the hard ones) will still agree with each other roughly 80-90% of the time just by both landing on "exclude" most of the time. Kappa corrects for that baseline chance-agreement rate, so a kappa of 0.91 is a genuinely informative number, not just "91% of decisions matched" (in this worked example the raw agreement is 96.4%, but about 58% agreement would be expected by chance alone). The rule-of-thumb bands you will see cited are: below 0.4 poor, 0.4-0.6 moderate, 0.6-0.8 substantial, above 0.8 near-perfect agreement — so 0.91 here is near-perfect agreement, yet the 115 remaining conflicts (about 3.6% of records) still needed a reconciliation discussion. Think of it the way you'd think of a diagnostic test's performance over the baseline prevalence rate: two clinicians who both tend to diagnose a common condition will agree often just because the condition is common, not because they're applying identical criteria — kappa is the statistic that strips that artefact out.
 ]
 
 #report-table(
@@ -178,7 +176,7 @@ Cohen's kappa measures how much two reviewers agree with each other *beyond* wha
       [Reviewer 2 — included], [955],
       [Concordant decisions], [3,083],
       [Agreement (% records)], [96.4%],
-      [Cohen's kappa], [0.71],
+      [Cohen's kappa], [0.91],
       [Conflicts requiring reconciliation], [115],
     ),
   ),
@@ -213,8 +211,7 @@ prisma_counts <- data.frame(
     nrow(all_refs),                     # 3,418 identified
     nrow(all_refs) - nrow(all_refs_dedup),  # duplicates removed
     nrow(all_refs_dedup),               # screened at title/abstract
-    sum(screening_log$reviewer1_ti_ab == "exclude" &
-          screening_log$reviewer2_ti_ab == "exclude"),
+    nrow(all_refs_dedup) - 42,          # excluded at title/abstract (3,198 - 42 = 3,156)
     42,                                  # sent to full-text review
     19,                                  # excluded at full-text, reasons below
     23                                   # final included studies
@@ -222,8 +219,7 @@ prisma_counts <- data.frame(
 )
 
 # PRISMA_data() expects its own template row-name structure (stage
-# names in column 1, counts in column "n") -- PRISMA2020_data(data) was
-# a typo for the real exported function PRISMA_data(data)
+# names in column 1, counts in column "n")
 data <- PRISMA_data(prisma_counts)
 plot <- PRISMA_flowdiagram(
   data,
@@ -240,7 +236,7 @@ svg_code <- DiagrammeRsvg::export_svg(plot)
 rsvg::rsvg_svg(charToRaw(svg_code), file = "prisma_flow.svg")
 ```
 
-Full-text exclusions need reasons, not just a count, because PRISMA 2020 Item 7 and the diagram's exclusion box both expect a breakdown (wrong population, wrong comparator, wrong outcome, conference abstract only, etc.) rather than a single undifferentiated number.
+Full-text exclusions need reasons, not just a count, because PRISMA 2020 Item 16b and the diagram's exclusion box both expect a breakdown (wrong population, wrong comparator, wrong outcome, conference abstract only, etc.) rather than a single undifferentiated number.
 
 ```r
 exclusion_reasons <- tibble::tibble(
@@ -263,7 +259,7 @@ That reconciliation check — the sum of itemized exclusion reasons equalling th
       [Records identified across databases], [3,418],
       [Duplicates removed], [220],
       [Records screened (title/abstract)], [3,198],
-      [Records excluded at title/abstract], [2,238],
+      [Records excluded at title/abstract], [3,156],
       [Full-text reports retrieved], [42],
       [Full-text reports excluded], [19],
       [Studies included in review], [23],
@@ -272,7 +268,7 @@ That reconciliation check — the sum of itemized exclusion reasons equalling th
 ) <tab-ch06-screening-funnel>
 
 #report-table(
-  [Full-text exclusion reasons, reported alongside the PRISMA 2020 flow diagram (Item 7)],
+  [Full-text exclusion reasons, reported alongside the PRISMA 2020 flow diagram (Item 16b)],
   academic-table(
     columns: (1.6fr, auto),
     align: (left, right),
@@ -418,7 +414,7 @@ rob2_data <- tibble::tibble(
   D3 = c("Some concerns", "Low", "Low"),
   D4 = c("Low", "Low", "Low"),
   D5 = c("Low", "Some concerns", "Low"),
-  Overall = c("Some concerns", "Some concerns", "Low"),
+  Overall = c("Some concerns", "Some concerns", "Some concerns"),
   Weight = c(33.3, 33.3, 33.3)
 )
 
@@ -470,7 +466,7 @@ Both functions return `ggplot2` objects, so they compose with the rest of your u
 ) <fig-ch06-robvis-summary>
 
 #agency-note[
-  Cochrane Handbook Chapter 8 (RoB 2.0) and Chapter 25 (ROBINS-I) specify the signalling questions and domain structure that `robvis`'s input vocabulary is built around — do not substitute an informal judgment scale that doesn't map onto those domains, because a reviewer or HTA assessor checking your figure against the Handbook's defined categories will immediately notice a mismatch. PRISMA 2020 item 18 explicitly requires reporting "methods used to assess risk of bias in the included studies," and a traffic-light plot generated this way is standard, recognisable evidence of having done so transparently rather than narratively.
+  Cochrane Handbook Chapter 8 (RoB 2.0) and Chapter 25 (ROBINS-I) specify the signalling questions and domain structure that `robvis`'s input vocabulary is built around — do not substitute an informal judgment scale that doesn't map onto those domains, because a reviewer or HTA assessor checking your figure against the Handbook's defined categories will immediately notice a mismatch. PRISMA 2020 Item 11 explicitly requires reporting the "methods used to assess risk of bias in the included studies," and Item 18 requires presenting the assessment for each included study; a traffic-light plot generated this way is standard, recognisable evidence of having done so transparently rather than narratively.
 ]
 
 #pitfall[

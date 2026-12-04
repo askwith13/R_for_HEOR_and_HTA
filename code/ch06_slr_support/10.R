@@ -1,4 +1,4 @@
-# Extracted from ch06_slr_support.typ, lines 406-434
+# Extracted from ch06_slr_support.typ, lines 404-432
 # Section: == 6.5 Risk of bias visualisation (`robvis`)
 # Chapter: 6
 
@@ -14,7 +14,7 @@ rob2_data <- tibble::tibble(
   D3 = c("Some concerns", "Low", "Low"),
   D4 = c("Low", "Low", "Low"),
   D5 = c("Low", "Some concerns", "Low"),
-  Overall = c("Some concerns", "Some concerns", "Low"),
+  Overall = c("Some concerns", "Some concerns", "Some concerns"),
   Weight = c(33.3, 33.3, 33.3)
 )
 

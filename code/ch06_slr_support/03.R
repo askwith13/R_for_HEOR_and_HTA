@@ -1,4 +1,4 @@
-# Extracted from ch06_slr_support.typ, lines 105-139
+# Extracted from ch06_slr_support.typ, lines 107-139
 # Section: == 6.2 Deduplication and screening workflows
 # Chapter: 6
 
@@ -30,8 +30,6 @@ dup_fuzzy <- find_duplicates(
   threshold = 7
 )
 
-all_refs_dedup <- all_refs |>
-  mutate(dup_id = dup_fuzzy) |>
-  extract_unique_references(dup_id)
+all_refs_dedup <- extract_unique_references(all_refs, matches = dup_fuzzy)
 
 nrow(all_refs) - nrow(all_refs_dedup)   # duplicates removed, for the PRISMA count

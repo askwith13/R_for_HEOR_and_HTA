@@ -1,4 +1,4 @@
-# Extracted from ch06_slr_support.typ, lines 350-365
+# Extracted from ch06_slr_support.typ, lines 348-363
 # Section: == 6.4 Data extraction templates and extraction QA
 # Chapter: 6
 
