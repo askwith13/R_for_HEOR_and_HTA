@@ -279,7 +279,14 @@ economics group, typically produces some combination of:
 - *Economic models* — cost-effectiveness or cost-utility models
   (decision trees, Markov models, partitioned survival models,
   microsimulations — Part IV of this book) that estimate incremental
-  cost per QALY, DALY averted, or other outcome of interest.
+  cost per QALY, DALY averted, or other outcome of interest. That
+  headline figure is the incremental cost-effectiveness ratio (ICER),
+  in its canonical form $"ICER" = (Delta C) / (Delta E)$: the extra
+  cost of a new treatment relative to its comparator divided by the
+  extra health effect it delivers, usually measured in QALYs
+  (Chapter 4 develops it in detail). Do not confuse this ratio with
+  the Institute for Clinical and Economic Review, which shares the
+  abbreviation (see the table of agencies above).
 - *Budget impact models* — separate from cost-effectiveness models,
   these forecast the net financial impact on a payer's budget over a
   defined horizon (Chapter 23), and are frequently the deciding
