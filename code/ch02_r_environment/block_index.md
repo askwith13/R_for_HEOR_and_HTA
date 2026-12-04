@@ -12,4 +12,4 @@
 | 8 | `08.sh` | == 2.4 Version control with Git and GitHub | 142-152 |
 | 9 | `09.sh` | == 2.5 Working with Stan, JAGS and C++ toolchains | 267-273 |
 | 10 | `10.R` | == 2.5 Working with Stan, JAGS and C++ toolchains | 277-282 |
-| 11 | `11.Dockerfile` | == 2.6 Containers (Docker) for reproducible models | 302-324 |
+| 11 | `11.Dockerfile` | == 2.6 Containers (Docker) for reproducible models | 307-329 |
