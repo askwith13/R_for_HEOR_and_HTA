@@ -83,7 +83,7 @@ patient_data |>
   summarise(mean_cost = mean(total_cost), n = n())
 ```
 
-`data.table` takes a different, more compact approach, built around a single indexing expression `DT[i, j, by]`: `i` selects/filters rows, `j` computes or selects columns, and `by` groups the computation — all inside one set of square brackets, operating on the table *in place* rather than copying it. The equivalent computation looks like this:
+`data.table` takes a different, more compact approach, built around a single indexing expression `DT[i, j, by]`: `i` selects/filters rows, `j` computes or selects columns, and `by` groups the computation — all inside one set of square brackets, with `:=` and the `set*()` functions available to modify the table *in place* rather than copying it. The equivalent computation looks like this:
 
 ```r
 library(data.table)
@@ -133,7 +133,7 @@ unremarkable on a 500-row toy dataset becomes dramatically faster than
 ]
 
 #agency-note[
-  Whichever grammar you choose for a given analysis script, say so explicitly in the script header or project README (Chapter 2's `analysis/` convention) and stay consistent within that script — silently switching between `%>%`, `|>`, and `DT[]` syntax mid-pipeline makes code far harder for a collaborator, or your future self, to audit. The CHEERS 2022 reporting checklist (covered in full in Chapter 28), item 29, explicitly requires that analytic methods be reported in enough detail for a third party to reproduce them — code-style consistency within one script is a small thing that materially supports that requirement in practice, not just a stylistic nicety.
+  Whichever grammar you choose for a given analysis script, say so explicitly in the script header or project README (Chapter 2's `analysis/` convention) and stay consistent within that script — silently switching between `%>%`, `|>`, and `DT[]` syntax mid-pipeline makes code far harder for a collaborator, or your future self, to audit. The CHEERS 2022 reporting checklist (covered in full in Chapter 28), items 16 and 17 (rationale and description of the model, including whether it is publicly available, and analytic methods and assumptions), asks that models and analytic methods be reported in enough detail for a third party to follow them — code-style consistency within one script is a small thing that materially supports that requirement in practice, not just a stylistic nicety.
 ]
 
 #ref-table(
@@ -210,7 +210,12 @@ param_grid <- list(
   n_patients  = c(250, 250, 300)
 )
 
-pmap_dbl(param_grid, calc_total_cost)
+# pmap_dbl() passes each list element as a separate *named argument*,
+# so the function must accept cost_visit, visits and n_patients directly
+pmap_dbl(param_grid, function(cost_visit, visits, n_patients) {
+  cost_visit * visits * n_patients
+})
+#> [1] 185500 250000 396000
 ```
 
 #heor-practice[
@@ -443,7 +448,7 @@ as.Date("2021-03-14")  # base R equivalent, but order must match exactly
 ```
 
 #pitfall[
-  International trial data frequently mixes `DD/MM/YYYY` and `MM/DD/YYYY` formats across sites, and spreadsheet exports rarely declare which one they used. `as.Date("03/04/2021")` silently parses as 3rd April under one default and 4th March under another — no error, no warning, just a wrong date fed straight into a survival-time calculation. Always confirm the source format explicitly (check a known out-of-range day like the 25th against the site's convention) and parse with the matching `lubridate` function — `dmy()` or `mdy()` — rather than a bare `as.Date()` that silently assumes one order.
+  International trial data frequently mixes `DD/MM/YYYY` and `MM/DD/YYYY` formats across sites, and spreadsheet exports rarely declare which one they used. A bare `as.Date("03/04/2021")` does not even try to guess between the two orders: with its default formats it silently returns the nonsense date `0003-04-20` (it reads the first two digits as the year) — no error, no warning, just a wrong date fed straight into a survival-time calculation. Supplying `format = "%d/%m/%Y"` gives 3rd April 2021 and `format = "%m/%d/%Y"` gives 4th March 2021, so the choice must be made explicitly. Always confirm the source format explicitly (check a known out-of-range day like the 25th against the site's convention) and parse with the matching `lubridate` function — `dmy()` or `mdy()` — rather than a bare `as.Date()` that does not know which order your data use.
 ]
 
 Once dates are parsed correctly, time-to-event quantities reduce to differences. `difftime()` computes a difference with an explicit unit, which avoids the ambiguity of letting R guess whether you meant days or weeks:
@@ -471,7 +476,7 @@ When something throws an error, `traceback()` is the first diagnostic: run it im
 
 ```r
 run_model(bad_params)
-#> Error in sqrt(variance) : NaN produced
+#> Error in compute_variance(params) : variance cannot be negative
 traceback()
 ```
 

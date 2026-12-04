@@ -1,16 +1,10 @@
-# Extracted from ch03_r_essentials.typ, lines 392-405
+# Extracted from ch03_r_essentials.typ, lines 418-425
 # Section: == 3.5 Performance: profiling, `Rcpp`, parallelisation (`future`, `furrr`)
 # Chapter: 3
 
-library(Rcpp)
+library(future)
+library(furrr)
 
-cppFunction('
-  double cycle_sum(NumericVector costs, double discount_rate) {
-    double total = 0;
-    int n = costs.size();
-    for (int i = 0; i < n; i++) {
-      total += costs[i] / pow(1 + discount_rate, i);
-    }
-    return total;
-  }
-')
+plan(multisession, workers = 4)
+
+psa_results <- future_map(psa_param_draws, run_model, .progress = TRUE)

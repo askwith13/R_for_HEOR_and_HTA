@@ -1,16 +1,9 @@
-# Extracted from ch03_r_essentials.typ, lines 199-212
-# Section: == 3.3 Functional programming with `purrr` and vectorization
+# Extracted from ch03_r_essentials.typ, lines 229-235
+# Section: == 3.4 Writing functions, parameter lists and defensive programming
 # Chapter: 3
 
-visit_counts <- c(4, 5, 6)
-cost_per_visit <- c(185.50, 185.50, 200.00)
-
-map2_dbl(visit_counts, cost_per_visit, ~ .x * .y * 250)
-
-param_grid <- list(
-  cost_visit  = c(185.50, 200.00, 220.00),
-  visits      = c(4, 5, 6),
-  n_patients  = c(250, 250, 300)
-)
-
-pmap_dbl(param_grid, calc_total_cost)
+# Fragile: positional arguments, easy to transpose by mistake
+run_model <- function(p_progress, p_death, cost_well, cost_sick,
+                       util_well, util_sick, discount_rate, horizon) {
+  # ...
+}

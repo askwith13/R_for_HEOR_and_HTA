@@ -1,15 +1,16 @@
-# Extracted from ch03_r_essentials.typ, lines 285-297
+# Extracted from ch03_r_essentials.typ, lines 308-321
 # Section: == 3.4 Writing functions, parameter lists and defensive programming
 # Chapter: 3
 
-run_model <- function(params) {
-  stopifnot(
-    is.list(params),
-    is.numeric(params$p_progress),
-    params$p_progress >= 0, params$p_progress <= 1,
-    is.numeric(params$discount_rate),
-    params$discount_rate >= 0, params$discount_rate < 1,
-    params$horizon > 0
-  )
-  # ... model logic ...
+validate_probability <- function(p, name) {
+  if (!is.numeric(p)) {
+    stop(sprintf("'%s' must be numeric, got %s.", name, class(p)[1]))
+  }
+  if (p < 0 || p > 1) {
+    stop(sprintf("'%s' must lie in [0, 1], got %s.", name, p))
+  }
+  if (p > 0.9) {
+    warning(sprintf("'%s' = %s is unusually high; check the source.", name, p))
+  }
+  invisible(p)
 }

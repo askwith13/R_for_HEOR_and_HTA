@@ -1,20 +1,21 @@
-# Extracted from ch03_r_essentials.typ, lines 178-195
+# Extracted from ch03_r_essentials.typ, lines 201-219
 # Section: == 3.3 Functional programming with `purrr` and vectorization
 # Chapter: 3
 
-library(purrr)
+visit_counts <- c(4, 5, 6)
+cost_per_visit <- c(185.50, 185.50, 200.00)
 
-scenarios <- list(
-  base_case  = list(cost_visit = 185.50, visits = 4, n_patients = 250),
-  high_cost  = list(cost_visit = 240.00, visits = 4, n_patients = 250),
-  high_util  = list(cost_visit = 185.50, visits = 7, n_patients = 250)
+map2_dbl(visit_counts, cost_per_visit, ~ .x * .y * 250)
+
+param_grid <- list(
+  cost_visit  = c(185.50, 200.00, 220.00),
+  visits      = c(4, 5, 6),
+  n_patients  = c(250, 250, 300)
 )
 
-calc_total_cost <- function(params) {
-  params$cost_visit * params$visits * params$n_patients
-}
-
-total_costs <- map_dbl(scenarios, calc_total_cost)
-total_costs
-#>  base_case  high_cost  high_util
-#>     185500     240000     324625
+# pmap_dbl() passes each list element as a separate *named argument*,
+# so the function must accept cost_visit, visits and n_patients directly
+pmap_dbl(param_grid, function(cost_visit, visits, n_patients) {
+  cost_visit * visits * n_patients
+})
+#> [1] 185500 250000 396000

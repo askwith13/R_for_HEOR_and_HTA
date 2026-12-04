@@ -1,4 +1,4 @@
-# Extracted from ch03_r_essentials.typ, lines 21-26
+# Extracted from ch03_r_essentials.typ, lines 23-28
 # Section: == 3.1 Data structures: vectors, lists, data frames and tibbles, arrays and matrices
 # Chapter: 3
 

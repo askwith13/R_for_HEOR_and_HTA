@@ -1,16 +1,20 @@
-# Extracted from ch03_r_essentials.typ, lines 159-172
+# Extracted from ch03_r_essentials.typ, lines 180-197
 # Section: == 3.3 Functional programming with `purrr` and vectorization
 # Chapter: 3
 
-n_patients <- 1000
-cost_per_visit <- rep(185.50, n_patients)
-n_visits <- sample(1:12, n_patients, replace = TRUE)
+library(purrr)
 
-# Avoid: explicit loop
-total_cost_loop <- numeric(n_patients)
-for (i in seq_len(n_patients)) {
-  total_cost_loop[i] <- cost_per_visit[i] * n_visits[i]
+scenarios <- list(
+  base_case  = list(cost_visit = 185.50, visits = 4, n_patients = 250),
+  high_cost  = list(cost_visit = 240.00, visits = 4, n_patients = 250),
+  high_util  = list(cost_visit = 185.50, visits = 7, n_patients = 250)
+)
+
+calc_total_cost <- function(params) {
+  params$cost_visit * params$visits * params$n_patients
 }
 
-# Prefer: vectorized
-total_cost_vec <- cost_per_visit * n_visits
+total_costs <- map_dbl(scenarios, calc_total_cost)
+total_costs
+#>  base_case  high_cost  high_util
+#>     185500     240000     324625

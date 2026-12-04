@@ -1,6 +1,7 @@
-# Extracted from ch03_r_essentials.typ, lines 455-458
-# Section: == 3.6 Dates, durations and time-to-event data (`lubridate`)
+# Extracted from ch03_r_essentials.typ, lines 477-481
+# Section: == 3.7 Debugging and error handling
 # Chapter: 3
 
-progression_interval <- interval(enrol_date, progression_date)
-time_length(progression_interval, unit = "months")
+run_model(bad_params)
+#> Error in compute_variance(params) : variance cannot be negative
+traceback()

@@ -1,10 +1,10 @@
-# Extracted from ch03_r_essentials.typ, lines 411-418
-# Section: == 3.5 Performance: profiling, `Rcpp`, parallelisation (`future`, `furrr`)
+# Extracted from ch03_r_essentials.typ, lines 441-448
+# Section: == 3.6 Dates, durations and time-to-event data (`lubridate`)
 # Chapter: 3
 
-library(future)
-library(furrr)
+library(lubridate)
 
-plan(multisession, workers = 4)
+enrol_date <- ymd("2021-03-14")
+visit_date <- dmy("14/03/2021")
 
-psa_results <- future_map(psa_param_draws, run_model, .progress = TRUE)
+as.Date("2021-03-14")  # base R equivalent, but order must match exactly

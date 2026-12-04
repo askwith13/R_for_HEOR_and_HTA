@@ -1,9 +1,15 @@
-# Extracted from ch03_r_essentials.typ, lines 478-484
+# Extracted from ch03_r_essentials.typ, lines 495-507
 # Section: == 3.7 Debugging and error handling
 # Chapter: 3
 
-run_model <- function(params) {
-  browser()  # execution pauses here; inspect `params` interactively
-  variance <- compute_variance(params)
-  sqrt(variance)
+psa_results <- vector("list", n_iterations)
+
+for (i in seq_len(n_iterations)) {
+  psa_results[[i]] <- tryCatch(
+    run_model(psa_param_draws[[i]]),
+    error = function(e) {
+      message(sprintf("Iteration %d failed: %s", i, conditionMessage(e)))
+      NA
+    }
+  )
 }

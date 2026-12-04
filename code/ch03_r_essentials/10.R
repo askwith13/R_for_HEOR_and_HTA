@@ -1,21 +1,15 @@
-# Extracted from ch03_r_essentials.typ, lines 259-277
+# Extracted from ch03_r_essentials.typ, lines 292-304
 # Section: == 3.4 Writing functions, parameter lists and defensive programming
 # Chapter: 3
 
-model_params <- list(
-  p_progress     = 0.15,
-  p_death        = 0.05,
-  cost_well      = 1200,
-  cost_sick      = 8500,
-  util_well      = 0.85,
-  util_sick      = 0.55,
-  discount_rate  = 0.035,
-  horizon        = 10
-)
-
 run_model <- function(params) {
-  stopifnot(is.list(params))
-  with(params, {
-    # model logic refers to p_progress, cost_sick, etc. by name
-  })
+  stopifnot(
+    is.list(params),
+    is.numeric(params$p_progress),
+    params$p_progress >= 0, params$p_progress <= 1,
+    is.numeric(params$discount_rate),
+    params$discount_rate >= 0, params$discount_rate < 1,
+    params$horizon > 0
+  )
+  # ... model logic ...
 }

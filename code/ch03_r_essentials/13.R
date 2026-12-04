@@ -1,12 +1,16 @@
-# Extracted from ch03_r_essentials.typ, lines 356-365
+# Extracted from ch03_r_essentials.typ, lines 399-412
 # Section: == 3.5 Performance: profiling, `Rcpp`, parallelisation (`future`, `furrr`)
 # Chapter: 3
 
-library(profvis)
+library(Rcpp)
 
-profvis({
-  results <- vector("list", 500)
-  for (i in seq_len(500)) {
-    results[[i]] <- run_markov_trace(params_list[[i]])
+cppFunction('
+  double cycle_sum(NumericVector costs, double discount_rate) {
+    double total = 0;
+    int n = costs.size();
+    for (int i = 0; i < n; i++) {
+      total += costs[i] / pow(1 + discount_rate, i);
+    }
+    return total;
   }
-})
+')
