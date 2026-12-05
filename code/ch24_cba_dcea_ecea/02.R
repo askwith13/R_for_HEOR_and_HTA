@@ -1,4 +1,4 @@
-# Extracted from ch24_cba_dcea_ecea.typ, lines 501-551
+# Extracted from ch24_cba_dcea_ecea.typ, lines 515-565
 # Section: == 24.3 Extended cost-effectiveness analysis: financial risk protection
 # Chapter: 24
 
@@ -21,7 +21,7 @@ ecea_frp <- function(
     pmax(0, pmin(1, (cutoff - lo) / (hi - lo)))
   }
   frac_in_interval <- function(lo, hi, a, b) {
-    left  <- max(lo, a); right <- max(min(hi, b), left)
+    left  <- pmax(lo, a); right <- pmax(pmin(hi, b), left)
     (right - left) / (hi - lo)
   }
 

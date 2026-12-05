@@ -459,10 +459,14 @@ to point the same way here, a "win-win" case on the equity impact plane.
 Had the most-deprived group instead received the *smaller* QALY gain (an
 intervention that, for example, is more efficiently delivered to the
 already-healthier, less deprived group), the same equity weighting
-exercise would move the two ICERs in *opposite* directions, producing
-the genuine trade-off the equity impact plane exists to visualize: a
-result that is efficient on average but regressive in its distribution,
-with the equity-weighted ICER numerically worse than the unweighted one.
+exercise would produce the genuine trade-off the equity impact plane
+exists to visualize: a result that is efficient on average but regressive
+in its distribution. Note that with weights of 1 or more the
+equity-weighted ICER can never be numerically worse than the unweighted
+one, because weighted QALYs are never fewer than unweighted QALYs; the
+unfavourable signal in this alternative case sits on the equity axis of
+the plane (health inequality widens, an "efficient but unfair" result),
+not in the weighted ICER itself.
 
 #agency-note[
 NICE does not currently apply a formal numeric equity weight inside its
@@ -470,9 +474,10 @@ standard reference-case cost-utility analysis for technology appraisals
 -- the reference case remains an unweighted QALY, consistent with the
 "a QALY is a QALY" principle also used throughout Chapters 17-23 of this
 book. Equity considerations instead enter NICE decision-making through
-separate mechanisms: a modifier for end-of-life treatments, severity
-modifiers introduced in 2022 that increase the acceptable cost-per-QALY
-threshold for diseases causing a larger absolute QALY loss, and
+separate mechanisms: the severity modifier introduced in 2022 (which
+replaced the earlier end-of-life modifier) that applies a QALY weight of
+1.2 or 1.7, at an unchanged cost-per-QALY threshold, to conditions with a
+larger absolute or proportional QALY shortfall (Section 24.5), and
 qualitative equity considerations raised by committees outside the
 numeric ICER itself. DCEA and formal equity weighting, by contrast, are
 used as *supplementary* analytical tools -- commissioned research,
@@ -527,7 +532,7 @@ ecea_frp <- function(
     pmax(0, pmin(1, (cutoff - lo) / (hi - lo)))
   }
   frac_in_interval <- function(lo, hi, a, b) {
-    left  <- max(lo, a); right <- max(min(hi, b), left)
+    left  <- pmax(lo, a); right <- pmax(pmin(hi, b), left)
     (right - left) / (hi - lo)
   }
 
@@ -559,7 +564,7 @@ frp_result <- ecea_frp()
 frp_result
 ```
 
-Working the arithmetic through by hand confirms the function's output. A household crosses the catastrophic-expenditure threshold when its income falls below $"OOP cost" / 0.10$: at the status-quo OOP cost of \$150 that cutoff is \$1,500, and at the new-policy OOP cost of \$20 it is \$200. Comparing those cutoffs against each quintile's income band: Q1 (\$300-\$700) is entirely below \$1,500, so all 20,000 households there are classified catastrophic under the status quo; the same is true of Q2 (\$700-\$1,100); Q3 (\$1,100-\$1,700) straddles \$1,500, so only the $(1500-1100)/(1700-1100) = 2/3$ of that band below the cutoff -- $13,333.3$ households -- are catastrophic; Q4 and Q5 sit entirely above \$1,500 and contribute zero. Summing gives $20,000 + 20,000 + 13,333.3 + 0 + 0 = 53,333.3$ catastrophic cases under the status quo. Under the new policy the \$200 cutoff falls below every quintile's income floor except Q1's, where only the share of the band below \$200 (an empty interval here, since Q1 starts at \$300) counts -- zero. So the new policy reduces catastrophic cases from 53,333.3 to 0, for *53,333.3 catastrophic health expenditure cases averted*, concentrated entirely in the poorest three quintiles.
+Working the arithmetic through by hand confirms the function's output. A household crosses the catastrophic-expenditure threshold when its income falls below $"OOP cost" / 0.10$: at the status-quo OOP cost of \$150 that cutoff is \$1,500, and at the new-policy OOP cost of \$20 it is \$200. Comparing those cutoffs against each quintile's income band: Q1 (\$300-\$700) is entirely below \$1,500, so all 20,000 households there are classified catastrophic under the status quo; the same is true of Q2 (\$700-\$1,100); Q3 (\$1,100-\$1,700) straddles \$1,500, so only the $(1500-1100)/(1700-1100) = 2/3$ of that band below the cutoff -- $13,333.3$ households -- are catastrophic; Q4 and Q5 sit entirely above \$1,500 and contribute zero. Summing gives $20,000 + 20,000 + 13,333.3 + 0 + 0 = 53,333.3$ catastrophic cases under the status quo. Under the new policy the \$200 cutoff lies below every quintile's income floor (the lowest, Q1's, is \$300), so no household band has any share below it -- zero. So the new policy reduces catastrophic cases from 53,333.3 to 0, for *53,333.3 catastrophic health expenditure cases averted*, concentrated entirely in the poorest three quintiles.
 
 The poverty calculation works differently: a household falls into poverty when its income sits just above the \$400 poverty line by no more than the OOP amount it pays, i.e. in the interval (\$400, \$400 + OOP). Under the status quo (OOP = \$150) that interval is (\$400, \$550), which overlaps only Q1's band (\$300-\$700): the overlap is (\$400, \$550), a width of \$150 out of Q1's \$400-wide band, giving $150/400 = 0.375$ of Q1's households, or $0.375 times 20,000 = 7,500$ poverty cases. Under the new policy (OOP = \$20) the interval shrinks to (\$400, \$420), a width of \$20 out of the same \$400 band, giving $20/400 = 0.05$, or $1,000$ poverty cases. The policy therefore averts $7,500 - 1,000 = 6,500$ poverty cases, again concentrated in Q1 -- exactly the pro-poor distributional pattern the DCP3 case studies (South Africa salt policy, Niger/China tobacco tax, India TB financing) consistently report.
 
@@ -646,10 +651,10 @@ mcda_result <- mcda_weighted_score(drug_scores, weights)
 mcda_result %>% arrange(desc(weighted_sum))
 ```
 
-Working the weighted sum through by hand for Drug A: $80 times 0.35 + 70 times 0.25 + 60 times 0.20 + 50 times 0.20 = 28 + 17.5 + 12 + 10 = 67.5$. For Drug B: $60 times 0.35 + 90 times 0.25 + 60 times 0.20 + 70 times 0.20 = 21 + 22.5 + 12 + 14 = 69.5$. For Drug C: $90 times 0.35 + 50 times 0.25 + 80 times 0.20 + 40 times 0.20 = 31.5 + 12.5 + 16 + 8 = 68$. The weighted-sum ranking is therefore Drug B (69.5) > Drug C (68.0) > Drug A (67.5) -- Drug B's combination of strong safety and reasonable scores elsewhere edges out Drug C's higher efficacy and severity scores, because safety carries a larger weight (25%) than either of the criteria on which Drug C leads. The weighted-product scores (Drug A: 66.49, Drug B: 68.48, Drug C: 64.53, each computed as $product s_i^(w_i)$) preserve the same ranking here because no criterion score is close to zero for any drug, but the gap between Drug B and Drug C widens slightly under the product rule, illustrating the point made above: the multiplicative combination punishes Drug C's relatively weaker safety score (50) more heavily than the additive rule does.
+Working the weighted sum through by hand for Drug A: $80 times 0.35 + 70 times 0.25 + 60 times 0.20 + 50 times 0.20 = 28 + 17.5 + 12 + 10 = 67.5$. For Drug B: $60 times 0.35 + 90 times 0.25 + 60 times 0.20 + 70 times 0.20 = 21 + 22.5 + 12 + 14 = 69.5$. For Drug C: $90 times 0.35 + 50 times 0.25 + 80 times 0.20 + 40 times 0.20 = 31.5 + 12.5 + 16 + 8 = 68$. The weighted-sum ranking is therefore Drug B (69.5) > Drug C (68.0) > Drug A (67.5) -- Drug B's combination of strong safety and reasonable scores elsewhere edges out Drug C's higher efficacy and severity scores, because safety carries a larger weight (25%) than either of the criteria on which Drug C leads. The weighted-product scores (Drug A: 66.49, Drug B: 68.48, Drug C: 64.53, each computed as $product s_i^(w_i)$) keep Drug B first but change the order of the other two: the product rule ranks Drug B (68.48) > Drug A (66.49) > Drug C (64.53), whereas the weighted sum ranked Drug C above Drug A. The multiplicative combination punishes Drug C's relatively weaker safety (50) and economic (40) scores more heavily than the additive rule does, so Drug C drops from second to third.
 
 #report-table(
-  [MCDA weighted-sum and weighted-product scores for three illustrative drugs, equal-criteria committee weighting.],
+  [MCDA weighted-sum and weighted-product scores for three illustrative drugs, committee weighting (35/25/20/20).],
   academic-table(
     columns: (auto, auto, auto, auto, auto, auto, auto),
     align: (left, right, right, right, right, right, right),
@@ -678,7 +683,7 @@ EVIDEM (Evidence and Value: Impact on DEcisionMaking) is the most widely cited h
 
 == 24.5 Severity modifiers, value-based pricing, and managed entry agreements
 
-The three methods in this chapter so far -- societal-perspective cost-benefit analysis, distributional/equity-weighted CEA, and ECEA's financial-risk-protection outcome -- all share one feature: they modify or supplement the *outcome* side of the value equation. This closing section covers three mechanisms that act on the *decision threshold and price* side instead: how a health system can explicitly weight QALYs by disease severity before applying its usual cost-effectiveness threshold, how value-based pricing sets a price directly from estimated value rather than from a cost-plus or reference-pricing convention, and how managed entry agreements (MEAs) let a payer and manufacturer agree a price conditional on real-world performance or simply a confidential discount -- closing the loop back to Chapter 23's budget-impact worked example, where an MEA scenario already appeared as a straightforward parameter change.
+The methods in this chapter so far -- societal-perspective cost-benefit analysis, distributional/equity-weighted CEA, ECEA's financial-risk-protection outcome, and MCDA -- all share one feature: they modify or supplement the *outcome* side of the value equation. This closing section covers three mechanisms that act on the *decision threshold and price* side instead: how a health system can explicitly weight QALYs by disease severity before applying its usual cost-effectiveness threshold, how value-based pricing sets a price directly from estimated value rather than from a cost-plus or reference-pricing convention, and how managed entry agreements (MEAs) let a payer and manufacturer agree a price conditional on real-world performance or simply a confidential discount -- closing the loop back to Chapter 23's budget-impact worked example, where an MEA scenario already appeared as a straightforward parameter change.
 
 *NICE's severity modifier.* From January 2022, NICE's technology appraisal methods manual replaced its older "end of life" modifier with a broader *severity modifier*, applying a greater weight to QALYs gained for conditions judged sufficiently severe. The mechanism is deliberately formulaic: NICE computes the *absolute QALY shortfall* (the difference between the QALYs a general population of the same age and sex would expect over their remaining lifetime, and the QALYs people with the condition under current standard care are expected to have) and the *proportional QALY shortfall* (that same shortfall expressed as a fraction of the general population's expected QALYs). Table 6.1 of NICE's manual then assigns a QALY weight of 1 (no uplift), 1.2, or 1.7 depending on where those two shortfall measures fall, using whichever of the two implies the *higher* severity category.
 

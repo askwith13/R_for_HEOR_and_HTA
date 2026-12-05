@@ -1,4 +1,4 @@
-# Extracted from ch24_cba_dcea_ecea.typ, lines 603-631
+# Extracted from ch24_cba_dcea_ecea.typ, lines 624-652
 # Section: == 24.4 Multi-criteria decision analysis (MCDA) in R
 # Chapter: 24
 

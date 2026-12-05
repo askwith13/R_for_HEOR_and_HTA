@@ -1,4 +1,4 @@
-# Extracted from ch24_cba_dcea_ecea.typ, lines 673-710
+# Extracted from ch24_cba_dcea_ecea.typ, lines 694-731
 # Section: == 24.5 Severity modifiers, value-based pricing, and managed entry agreements
 # Chapter: 24
 

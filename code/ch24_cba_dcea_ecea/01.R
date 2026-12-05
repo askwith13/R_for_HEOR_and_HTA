@@ -1,4 +1,4 @@
-# Extracted from ch24_cba_dcea_ecea.typ, lines 384-412
+# Extracted from ch24_cba_dcea_ecea.typ, lines 386-414
 # Section: === A toy two-subgroup worked example
 # Chapter: 24
 
