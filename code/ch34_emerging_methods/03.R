@@ -1,4 +1,4 @@
-# Extracted from ch34_emerging_methods.typ, lines 164-187
+# Extracted from ch34_emerging_methods.typ, lines 166-189
 # Section: === Synthetic data
 # Chapter: 34
 
