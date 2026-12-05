@@ -15,7 +15,7 @@ This chapter covers three methods, in order of increasing data demand: matching-
   [Explain why a large ESS loss after MAIC weighting is a credibility concern that must be reported, not a cosmetic detail],
   [Contrast MAIC's weighting-model assumption with simulated treatment comparison's (STC) outcome-regression-model assumption, and explain the non-collapsibility pitfall that threatens STC on nonlinear outcome scales],
   [Describe how multilevel network meta-regression (ML-NMR) generalises STC's logic to a full network of IPD and AgD-only trials via numerical integration over each AgD trial's reported covariate distribution, using the `multinma` package introduced in Chapter 12],
-  [State NICE DSU TSD 18's core requirements for a population-adjusted submission: prespecified effect modifiers, covariate-balance reporting, ESS reporting, and its stated method preference ordering],
+  [State NICE DSU TSD 18's core requirements for a population-adjusted submission: prespecified effect modifiers, covariate-balance reporting, ESS reporting, and why it does not itself rank ML-NMR, STC and MAIC],
   [Explain why an unanchored population-adjusted comparison carries materially higher risk of bias from unmeasured confounding than an anchored one, and why it should be a last resort],
 ))
 
@@ -102,7 +102,7 @@ ess
 ```
 
 #heor-practice[
-  Suppose an IPD trial of 400 patients is matched to an AgD trial on two effect modifiers: baseline ECOG status and prior-therapy count. After solving for the odds-weights, 15 patients at the extreme ends of the covariate distributions receive weights 8–12 times the mean weight, while the bulk of patients are weighted near zero. Plugging the resulting weights into the ESS formula gives $(sum w_i)^2/sum w_i^2 approx 120$. The matched comparison should be reported with both numbers side by side — "IPD N = 400, ESS = 120 (30%)" — so a reviewer can immediately gauge how much of the original trial's information survived the reweighting, rather than comparing standard errors for the matched analysis on a seemingly unchanged 400-patient footing.
+  Suppose an IPD trial of 400 patients is matched to an AgD trial on two effect modifiers: baseline ECOG status and prior-therapy count. After solving for the odds-weights, 15 patients at the extreme ends of the covariate distributions receive weights 8–12 times the mean weight, while the remaining 385 patients are down-weighted to roughly 0.8 (about 70% of the mean weight; for example, 15 weights of 10 and 385 of 0.8 give an ESS of 120). Plugging the resulting weights into the ESS formula gives $(sum w_i)^2/sum w_i^2 approx 120$. The matched comparison should be reported with both numbers side by side — "IPD N = 400, ESS = 120 (30%)" — so a reviewer can immediately gauge how much of the original trial's information survived the reweighting, rather than comparing standard errors for the matched analysis on a seemingly unchanged 400-patient footing.
 ]
 
 #report-table(
@@ -137,7 +137,7 @@ summary(cox_fit)
 km_fit <- survfit(Surv(time, event) ~ treatment, data = ipd, weights = w)
 ```
 
-Robust (sandwich-type) standard errors are typically preferred over the naive weighted-Cox standard errors here, since the weights are themselves estimated quantities and ordinary Cox variance formulas do not account for that extra uncertainty; `coxph()` with `cluster()` or a bootstrap over the full weight-estimation-plus-outcome-model pipeline are the usual fixes, and this is worth flagging explicitly in any write-up.
+Robust (sandwich-type) standard errors are typically preferred over the naive weighted-Cox standard errors here, since case-weighted Cox variance formulas treat the weights as if they were replicate counts. Be aware, though, that the robust variance available in `coxph()` (`robust = TRUE` or `cluster()`) still treats the weights as fixed and known, so it does not propagate the uncertainty from estimating them and can understate the standard error, especially when the ESS is small. A bootstrap over the full weight-estimation-plus-outcome-model pipeline does account for it and is the preferred option; either way, say which variance estimator you used in the write-up.
 
 #difficult-terminology("robust (sandwich-type) standard errors")[
 A standard error tells you how much a parameter estimate would bounce around if you repeated the study; the usual formula for calculating it assumes the model's error structure is exactly right. "Robust" or "sandwich-type" standard errors are a way of calculating that same uncertainty that doesn't lean on that assumption being correct — they're called "sandwich" because the formula literally sandwiches a middle piece (built from the observed data's actual variability) between two outer pieces derived from the model. Here, that matters because the MAIC weights fed into the Cox model aren't fixed, known numbers — they were themselves *estimated* from the matching step, carrying their own uncertainty, which an ordinary (non-robust) standard error would silently ignore, making the reported confidence interval too narrow and the result look more precise than it really is. Think of it as the statistical equivalent of accounting for the fact that your ruler itself has some wobble, rather than assuming every measurement taken with it is exact.
@@ -220,7 +220,8 @@ treat <- rbinom(n, 1, 0.5)
 lp <- -1 + 0.7 * treat + 1.5 * severity  # constant treatment log-odds effect
 y <- rbinom(n, 1, plogis(lp))
 
-m <- glm(y ~ treat + severity, family = binomial)
+df <- data.frame(y, treat, severity)
+m <- glm(y ~ treat + severity, data = df, family = binomial)
 exp(coef(m)["treat"])  # conditional OR, adjusted for severity
 ```
 Fitting a logistic regression recovers a *conditional* odds ratio of
@@ -257,7 +258,7 @@ MAIC and STC, as developed in §13.1–13.3, share a structural limitation: both
 
 Multilevel network meta-regression (ML-NMR), developed by Phillippo, Ades, Dias, Welton, and colleagues (Phillippo et al. 2020, *Journal of the Royal Statistical Society Series A*), closes this gap. It generalises population adjustment from the two-trial case to a full network containing an arbitrary mix of IPD and AgD-only studies. The core idea extends STC's logic rather than replacing it: fit an individual-level regression model for the outcome — treatment, effect-modifying covariates, and treatment-by-covariate interactions — using whichever trials contribute IPD. For the trials that report only AgD, instead of plugging in a single covariate mean (as STC does), ML-NMR numerically integrates the individual-level prediction equation over each AgD trial's *reported covariate distribution*. When an AgD trial publishes not just means but also standard deviations and, ideally, correlations between effect modifiers, ML-NMR uses that fuller distributional information, rather than collapsing it to a point. This is what makes ML-NMR more defensible than moment-matching approaches when the data exist to support it — but also considerably more data-demanding, since it requires AgD trials to report enough distributional detail (not just means) for the covariates that matter.
 
-ML-NMR is not a new tool bolted onto this book's toolkit — it is the same `multinma` package (Phillippo et al.) already introduced in Chapter 12 §12.4 for Bayesian network meta-analysis, used in exactly the same workflow. There, you built a network with `set_ipd()` and `set_agd_arm()` and fit it with `multinma::nma()` assuming no effect modification. ML-NMR is what happens when that regression model is allowed to include covariate-by-treatment interaction terms, and the AgD arms are no longer treated as covariate-free: each AgD study additionally needs numerical integration points describing its covariate distribution so that the individual-level model's predictions can be correctly marginalised to that study's population. The documented function for generating these integration points is `multinma::add_integration()`, which builds Quasi-Monte Carlo integration points (via a Gaussian copula and Sobol' sequences) from each AgD study's reported covariate means, SDs, and — where available — correlations.
+ML-NMR is not a new tool bolted onto this book's toolkit — it is the same `multinma` package (Phillippo et al.) already introduced in Chapter 12 §12.4 for Bayesian network meta-analysis, used in exactly the same workflow. There, you built a network with `set_agd_arm()` (whose sibling `set_ipd()` handles IPD, used here for the first time) and fit it with `multinma::nma()` assuming no effect modification. ML-NMR is what happens when that regression model is allowed to include covariate-by-treatment interaction terms, and the AgD arms are no longer treated as covariate-free: each AgD study additionally needs numerical integration points describing its covariate distribution so that the individual-level model's predictions can be correctly marginalised to that study's population. The documented function for generating these integration points is `multinma::add_integration()`, which builds Quasi-Monte Carlo integration points (via a Gaussian copula and Sobol' sequences) from each AgD study's reported covariate means, SDs, and — where available — correlations.
 
 #difficult-terminology("Sobol' sequences / Quasi-Monte Carlo integration points")[
 "Numerically integrating" over a covariate distribution just means: rather than plugging in one single average value (as STC does), generate a large number of representative sample points that collectively cover the whole range of plausible covariate values for that trial's population, and average the model's prediction over all of them. Ordinary Monte Carlo would do this with purely random points, which cluster unevenly by chance (like randomly scattering dots on a dartboard — some areas get too many, some too few). A Sobol' sequence instead generates points in a carefully structured, non-random pattern that spreads them out evenly across the space — closer to laying dots on a grid, but cleverer, so that even a modest number of points gives a good, stable approximation of the integral. "Quasi-Monte Carlo" is the general name for this family of structured-point integration techniques, and Sobol' sequences are simply the most common recipe used to generate the points.
@@ -293,8 +294,9 @@ net_int <- add_integration(
 # Fit the regression model with effect-modifier interactions
 ml_nmr_fit <- nma(net_int,
                    trt_effects = "fixed",
-                   regression = ~ age + ecog,
-                   class_interactions = "common")
+                   regression = ~ (age + ecog) * .trt)
+# With treatment classes (trt_class in set_ipd()/set_agd_arm()),
+# also set class_interactions = "common" (or another option).
 ```
 
 The call shapes for `set_ipd()`, `set_agd_arm()`, and `nma()` mirror Chapter 12 exactly; `add_integration()` is the one genuinely new step, and its covariate-distribution argument syntax has changed across `multinma` releases, so treat the `distr(qnorm, ...)` style above as illustrative rather than copy-ready — always check the installed version's help page and vignette before running a submission analysis.
@@ -332,7 +334,7 @@ Every method introduced in this chapter — MAIC, STC, and ML-NMR — answers th
   - *Prespecify effect modifiers before seeing comparative results.* The list of covariates to adjust for must be clinically justified and fixed in advance (via literature review, clinical input, or prior trials), independent of the analysis's own outcome.
   - *Report covariate balance before and after weighting* (for MAIC) so reviewers can see what imbalance existed and how much of it was corrected.
   - *Report the effective sample size (ESS)* after weighting and discuss what an ESS loss implies for the precision and credibility of the result.
-  - *State a method preference, data permitting.* TSD 18's stated ordering, roughly, is ML-NMR > STC > MAIC: ML-NMR preserves a network's internal consistency and uses the full covariate distribution; STC retains the IPD trial's own outcome model and standard errors; MAIC, by reweighting the IPD sample to match only the AgD trial's reported moments, discards information and can inflate variance by effectively down-weighting the IPD trial's within-trial precision. Choose MAIC because it is simplest to implement, not because it is DSU 18's preferred option.
+  - *Choose the method on its assumptions, data permitting.* TSD 18 (December 2016) covers MAIC and STC; ML-NMR (Phillippo et al. 2020) was published later and is not ranked in it. The preference for ML-NMR over STC over MAIC reflects later methodological literature and this book's judgement, not a TSD 18 ordering: ML-NMR preserves a network's internal consistency and uses the full covariate distribution; STC retains the IPD trial's own outcome model and standard errors; MAIC, by reweighting the IPD sample to match only the AgD trial's reported moments, discards information and can inflate variance by effectively down-weighting the IPD trial's within-trial precision. Choose MAIC because its assumptions suit your data, not merely because it is simplest to implement.
 ]
 
 #ref-table(

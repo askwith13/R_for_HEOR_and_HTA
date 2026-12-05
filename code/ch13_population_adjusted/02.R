@@ -1,4 +1,4 @@
-# Extracted from ch13_population_adjusted.typ, lines 92-95
+# Extracted from ch13_population_adjusted.typ, lines 99-102
 # Section: == 13.2 Matching-adjusted indirect comparison (MAIC)
 # Chapter: 13
 
