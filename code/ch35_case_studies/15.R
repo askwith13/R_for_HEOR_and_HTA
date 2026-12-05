@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 449-537
+# Extracted from ch35_case_studies.typ, lines 450-538
 # Section: === 35.3.3 Screening strategy and full simulation engine
 # Chapter: 35
 

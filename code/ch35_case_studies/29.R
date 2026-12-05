@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 941-959
+# Extracted from ch35_case_studies.typ, lines 942-960
 # Section: === Cascade-of-care structure: standard of care vs. active case-finding
 # Chapter: 35
 

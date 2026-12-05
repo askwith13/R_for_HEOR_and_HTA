@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 583-614
+# Extracted from ch35_case_studies.typ, lines 584-615
 # Section: === 35.3.5 First-order vs second-order uncertainty in practice
 # Chapter: 35
 

@@ -1,4 +1,4 @@
-# Extracted from ch35_case_studies.typ, lines 793-807
+# Extracted from ch35_case_studies.typ, lines 794-808
 # Section: === Estimating propensity scores: matching and weighting
 # Chapter: 35
 

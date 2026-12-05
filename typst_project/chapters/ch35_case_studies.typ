@@ -334,15 +334,16 @@ The base-case ICER is 321,271 per QALY gained -- far above typical oncology WTP 
 
 A single base-case extrapolation choice is never the whole story for a submission. Two scenarios, in the spirit of Chapter 20 SS20.3's treatment of extrapolation and waning assumptions, are run here.
 
-*Scenario 1 -- alternative extrapolation distribution.* The OS comparator curve is refit as log-logistic rather than Weibull (shape = 2.342, scale = 11.719), and the same HR-based rescaling logic is reapplied (with the log-logistic-appropriate parameter mapping, not the Weibull one -- see the pitfall above):
+*Scenario 1 -- alternative extrapolation distribution.* The OS comparator curve is refit as log-logistic rather than Weibull (shape = 2.342, scale = 11.719), and the HR is applied through the log-logistic cumulative hazard directly (the log-logistic-appropriate mapping, not the Weibull scale rescaling -- see the pitfall above). The log-logistic cumulative hazard is $H(t) = log(1 + (t / "scale")^"shape")$; multiplying it by the HR gives $S_"new" (t) = (1 + (t / "scale")^"shape")^(-"HR")$:
 
 ```r
 fit_os_ll <- flexsurvreg(Surv(os_time, os_event) ~ 1, data = ipd, dist = "llogis")
 shape_ll <- fit_os_ll$res["shape", "est"]; scale_ll <- fit_os_ll$res["scale", "est"]
-scale_ll_new <- scale_ll * hr_os_nma^(-1 / shape_ll)
+S_os_ll_comp <- function(t) 1 / (1 + (t / scale_ll)^shape_ll)
+S_os_ll_new  <- function(t) (1 + (t / scale_ll)^shape_ll)^(-hr_os_nma)   # HR applied to H(t)
 ```
 
-This gives incremental cost 69,375, incremental QALY 0.1547, and ICER 448,345 per QALY -- noticeably worse (higher) than the Weibull base case, because the log-logistic fit implies a flatter long-term OS tail for the comparator, which narrows the absolute survival gap the new agent's HR can act on.
+This gives incremental cost 81,402, incremental QALY 0.3589, and ICER 226,830 per QALY -- lower than the Weibull base case, because the log-logistic fit has a heavier long-term OS tail for the comparator, which leaves more survivors for the new agent's HR to act on and widens the absolute survival gap. (Reusing the Weibull formula $"scale" times "HR"^(-1 / "shape")$ on the log-logistic parameters, the mistake the pitfall above warns about, would instead give a spuriously high ICER of 448,345 per QALY, because it is an accelerated-failure-time shift of the time axis rather than a proportional-hazards effect.)
 
 *Scenario 2 -- treatment-effect waning.* Rather than assuming the OS hazard ratio holds forever, this scenario lets the benefit wane linearly from the trial's full effect (HR 0.68) at month 24 back to no effect (HR 1.0) by month 36 -- a standard structural caution for checkpoint-inhibitor-class agents, where long-term benefit durability beyond the trial follow-up window is genuinely uncertain. Implementing this requires rebuilding the new arm's cumulative hazard from the baseline Weibull cumulative hazard, weighted cycle by cycle by the time-varying hazard ratio, rather than the single constant-HR rescaling used in the base case:
 
@@ -366,7 +367,7 @@ H_new_at_cycles <- approx(t_fine, H_new_fine, xout = cycles)$y
 S_os_new_waning <- exp(-H_new_at_cycles)
 ```
 
-This gives incremental cost 61,341, incremental QALY 0.1798, and ICER 341,219 per QALY -- closer to the Weibull base case than scenario 1, because the waning assumption only erodes the treatment effect in the second and third years rather than removing proportional benefit at every time point, as the log-logistic extrapolation effectively does by flattening the whole comparator tail.
+This gives incremental cost 72,307, incremental QALY 0.2037, and ICER 354,899 per QALY -- modestly higher than the Weibull base case, because the waning assumption erodes the treatment effect from month 24 onward and removes it entirely after month 36, shrinking the QALY gain by about 11% while the incremental cost falls by only about 2%.
 
 #ref-table(
   [Case study B -- ICER under alternative structural assumptions],
@@ -376,14 +377,14 @@ This gives incremental cost 61,341, incremental QALY 0.1798, and ICER 341,219 pe
     header: ([Scenario], [Inc. cost], [Inc. QALYs], [ICER]),
     body: (
       [Base case: Weibull OS, lifetime HR], [73,866], [0.230], [321,271],
-      [Scenario 1: log-logistic OS extrapolation], [69,375], [0.155], [448,345],
-      [Scenario 2: OS benefit waning, months 24-36], [61,341], [0.180], [341,219],
+      [Scenario 1: log-logistic OS extrapolation], [81,402], [0.359], [226,830],
+      [Scenario 2: OS benefit waning, months 24-36], [72,307], [0.204], [354,899],
     ),
     footer: (table.cell(colspan: 4)[All figures discounted at 3% per annum over a 10-year horizon; all other parameters held at base-case values.],),
   ),
 )
 
-The ICER is sensitive to both choices, moving by roughly 40% across the three scenarios while never approaching a conventional oncology WTP threshold. That single fact -- not any one scenario's exact number -- is usually the most decision-relevant output: the committee should understand that extrapolation and waning assumptions move this result by tens of thousands of currency units per QALY, and should see the full range in Chapter 20's and Chapter 12's recommended format rather than a single point estimate presented without its structural context.
+The ICER is sensitive to both choices, ranging from about 227,000 to 355,000 per QALY across the three scenarios (a spread of roughly 128,000, or 40% of the base case) while never approaching a conventional oncology WTP threshold. That single fact -- not any one scenario's exact number -- is usually the most decision-relevant output: the committee should understand that extrapolation and waning assumptions move this result by over a hundred thousand currency units per QALY, and should see the full range in Chapter 20's and Chapter 12's recommended format rather than a single point estimate presented without its structural context.
 
 #heor-practice[
   A reviewer reading this kind of PSM submission will usually ask two questions before anything else: "why this parametric family for the base case?" (answer with statistical fit diagnostics *and* clinical plausibility of the tail, not AIC alone) and "what happens to the ICER if the relative-effect estimate came from indirect evidence?" (answer by showing, as above, that the model's ICER is reported as a function of the NMA's point estimate and its surrounding structural choices, not as a single number assumed to be exact).
@@ -391,7 +392,7 @@ The ICER is sensitive to both choices, moving by roughly 40% across the three sc
 
 == 35.3 Case study C: a microsimulation of a screening programme
 
-This final case study builds a complete, patient-level microsimulation cost-effectiveness analysis of a cancer screening programme, from cohort generation through to a probabilistic sensitivity analysis (PSA). It deliberately uses a different disease context from the tuberculosis screening microsimulation worked through in Chapter 21 SS21.7 -- here the question is whether a ten-yearly colonoscopy-based colorectal cancer (CRC) screening programme is cost-effective compared with no organised screening, built around a simple polyp-to-cancer natural-history model. Everything below is runnable base R; the only "new" machinery relative to Chapter 21 SS21.7 is a frailty-based heterogeneity structure and a second, nested PSA loop that lets you see first-order and second-order uncertainty side by side in the same numbers, rather than only in the abstract (Chapter 21 SS21.4).
+This third case study builds a complete, patient-level microsimulation cost-effectiveness analysis of a cancer screening programme, from cohort generation through to a probabilistic sensitivity analysis (PSA). It deliberately uses a different disease context from the tuberculosis screening microsimulation worked through in Chapter 21 SS21.7 -- here the question is whether a ten-yearly colonoscopy-based colorectal cancer (CRC) screening programme is cost-effective compared with no organised screening, built around a simple polyp-to-cancer natural-history model. Everything below is runnable base R; the only "new" machinery relative to Chapter 21 SS21.7 is a frailty-based heterogeneity structure and a second, nested PSA loop that lets you see first-order and second-order uncertainty side by side in the same numbers, rather than only in the abstract (Chapter 21 SS21.4).
 
 === 35.3.1 Clinical context and model structure
 
@@ -627,7 +628,7 @@ With only patient-level stochastic noise varying (first-order), the ICER draws a
 
 === 35.3.6 Summary
 
-This capstone microsimulation took the single-state heterogeneity and efficient-vectorisation ideas from Chapter 21 SS21.2-SS21.3 and combined them with a five-state natural-history model, a screening test with imperfect sensitivity and specificity, and a two-layer PSA that cleanly separates first-order from second-order uncertainty -- the same conceptual distinction introduced in Chapter 21 SS21.4, now demonstrated numerically rather than only described. The verified result is that a 10-yearly colonoscopy-based colorectal cancer screening programme dominates no screening in this simulated cohort (incremental cost -655.33, incremental QALYs +0.5050 per patient at base case), and that this conclusion holds across the full range of parameter uncertainty explored in the PSA, even though the precise magnitude of the benefit varies from draw to draw.
+This capstone microsimulation took the single-state heterogeneity and efficient-vectorisation ideas from Chapter 21 SS21.2-SS21.3 and combined them with a seven-state natural-history model, a screening test with imperfect sensitivity and specificity, and a two-layer PSA that cleanly separates first-order from second-order uncertainty -- the same conceptual distinction introduced in Chapter 21 SS21.4, now demonstrated numerically rather than only described. The verified result is that a 10-yearly colonoscopy-based colorectal cancer screening programme dominates no screening in this simulated cohort (incremental cost -655.33, incremental QALYs +0.5050 per patient at base case), and that this conclusion holds across the full range of parameter uncertainty explored in the PSA, even though the precise magnitude of the benefit varies from draw to draw.
 
 == 35.4 Case study D: a budget impact model and Shiny application
 
@@ -786,7 +787,7 @@ naive_diff <- mean(dat$hba1c_change[dat$treat == 1]) -
                 mean(dat$hba1c_change[dat$treat == 0])
 ```
 
-This returns -0.473, closer to zero than the true -0.55 -- the confounding is working in the direction that masks part of the drug's true benefit, because untreated (comparator) patients in this simulated registry are disproportionately the ones with *higher* baseline HbA1c, who also tend to see larger absolute reductions regardless of drug, partially offsetting the treatment effect in the naive comparison.
+This returns -0.473, slightly closer to zero than the true -0.55. In this particular simulation that gap is not a confounding effect: treated patients have higher baseline HbA1c (mean 8.74 vs 8.24), which in the outcome model slightly weakens HbA1c reductions, but the net contribution of all three outcome-relevant confounders (baseline HbA1c, BMI, age) to the naive difference works out at only about -0.004 percentage points, because their effects largely cancel. Most of the 0.077 gap comes from sampling noise in the simulated outcome (the random-noise term differs between arms by about +0.081, against a standard error of about 0.039 for the naive difference). The confounding built into this dataset is therefore real in the covariate imbalance table below, but mild in its effect on the outcome; the propensity-score methods are shown to remove it, not to rescue a large bias.
 
 === Estimating propensity scores: matching and weighting
 
@@ -815,7 +816,7 @@ bal_tab_match  <- bal.tab(m.out, un = TRUE, stats = "mean.diffs")
 bal_tab_weight <- bal.tab(w.out, un = TRUE, stats = "mean.diffs")
 ```
 
-Before adjustment, every covariate shows a meaningful imbalance between arms (standardised mean differences, SMD, well above the common 0.10 rule-of-thumb threshold) -- `hba1c_base` has an unadjusted SMD of 0.455 and the propensity-score distance itself is 0.618. After matching, all SMDs fall below 0.20, with most below 0.12; after weighting, the balance is even tighter, with all SMDs at or below 0.043.
+Before adjustment, most covariates show a meaningful imbalance between arms (standardised mean differences, SMD, above the common 0.10 rule-of-thumb threshold; the exceptions are BMI at 0.116, which only just exceeds it, and cardiovascular disease at -0.055, which does not) -- `hba1c_base` has an unadjusted SMD of 0.455 and the propensity-score distance itself is 0.618. After matching, every covariate SMD is at or below 0.157 and the propensity-score distance is 0.203; only age (-0.119) and baseline HbA1c (0.157) remain above 0.10. After weighting, the balance is tighter, with all SMDs at or below 0.043.
 
 #report-table(
   [Standardised mean differences (SMD) before and after propensity-score adjustment],
@@ -831,7 +832,7 @@ Before adjustment, every covariate shows a meaningful imbalance between arms (st
       [eGFR], [0.204], [0.030], [0.019],
       [Cardiovascular disease], [-0.055], [-0.014], [-0.013],
     ),
-    footer: (table.cell(colspan: 4)[SMD below ≈0.10 is conventionally taken as good balance; both matched and weighted samples bring every covariate well below the unadjusted imbalance, with weighting achieving the tightest balance here.],),
+    footer: (table.cell(colspan: 4)[SMD below ≈0.10 is conventionally taken as good balance; both matched and weighted samples bring every covariate closer to balance than before adjustment, with weighting achieving the tightest balance here (matching leaves age and baseline HbA1c above 0.10).],),
   ),
 )
 
@@ -853,7 +854,7 @@ w_model <- lm(hba1c_change ~ treat, data = dat, weights = w.out$weights)
 w_est   <- coef(summary(w_model))["treat", ]
 ```
 
-The matched-sample estimate is -0.504 percentage points (95% CI: -0.599 to -0.409); the weighted-sample estimate is -0.490 percentage points (95% CI: -0.555 to -0.426). Both recover the true simulated effect of -0.55 far more closely than the naive -0.473, and both confidence intervals comfortably include the true value -- exactly the behaviour propensity-score adjustment is meant to deliver when the confounders are, as here, fully measured and correctly specified in the propensity model.
+The matched-sample estimate is -0.504 percentage points (95% CI: -0.599 to -0.409); the weighted-sample estimate is -0.490 percentage points (95% CI: -0.555 to -0.426). Both recover the true simulated effect of -0.55 far more closely than the naive -0.473, and both confidence intervals include the true value (the weighted interval only just, with its lower bound at -0.555) -- exactly the behaviour propensity-score adjustment is meant to deliver when the confounders are, as here, fully measured and correctly specified in the propensity model.
 
 #heor-practice[
 Run both matching and weighting rather than choosing one upfront, and report both estimates: when they agree closely, as here, that agreement is itself useful evidence that the result is not an artefact of one particular adjustment method. When they diverge substantially, that divergence is a signal to look harder at residual imbalance, at the positivity assumption (are there covariate regions with almost no overlap between arms?), or at unmeasured confounding -- not to simply quote whichever number is more favourable.
@@ -1025,4 +1026,4 @@ An ICER on its own carries no decision meaning until it is compared to a cost-ef
 
 This case study is a deliberately simplified, static cascade-of-care cohort model with entirely simulated parameters; it is not a dynamic transmission model and so cannot capture the onward-transmission benefits of finding and treating cases earlier (the kind of population-level effect Chapter 22's modelling approach is built to capture) -- a real evaluation of a case-finding intervention would likely show an even larger benefit once reduced transmission to others is credited. It also uses a single flat "excess cost of an uncompleted case" rather than modelling the distribution of what actually happens to someone who is never diagnosed or drops out of care, and it ignores programme-level fixed costs (training community health workers, procuring Xpert cartridges in bulk) that a real budget-impact assessment alongside the CEA would need to include. As an illustration of how cascade structure, costing, DALY outcomes, and LMIC threshold framing fit together, the logic here is sound; as a basis for an actual funding decision, it would need real surveillance data, a locally-derived threshold, and -- ideally -- a transmission-dynamic extension layered on top, exactly as the book's earlier chapters on those individual components describe.
 
-Across the thirty-five chapters of this book, we have moved from the mechanics of R and data handling through statistical and survival methods, economic model structures, and finally HTA submission and real-world evaluation practice -- always with the aim of making each technique something a non-specialist reader could run, check, and trust, not just read about. The worked examples in this chapter are illustrations, not templates to copy unchanged into a live submission; every real analysis will need its own data, its own scrutiny, and its own honest accounting of what it does and does not capture. We hope the methods gathered here serve you well in that work.
+Across the thirty-six chapters of this book, we have moved from the mechanics of R and data handling through statistical and survival methods, economic model structures, and finally HTA submission and real-world evaluation practice -- always with the aim of making each technique something a non-specialist reader could run, check, and trust, not just read about. The worked examples in this chapter are illustrations, not templates to copy unchanged into a live submission; every real analysis will need its own data, its own scrutiny, and its own honest accounting of what it does and does not capture. We hope the methods gathered here serve you well in that work.

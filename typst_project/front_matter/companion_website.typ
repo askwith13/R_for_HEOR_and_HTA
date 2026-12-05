@@ -32,7 +32,7 @@ Repository contents:
   README linking back to the exact book section it illustrates -- see
   Appendix G for the full list, and look for the small "Try it live"
   boxes beside the relevant topic throughout the chapters.
-- `/quiz/` -- a 661-question quiz bank spanning all 35 chapters, as
+- `/quiz/` -- a 661-question quiz bank spanning all 36 chapters, as
   both a structured CSV/Markdown question bank and a runnable Shiny
   quiz app, intended as this book's self-assessment companion to
   worked examples and end-of-chapter review.
