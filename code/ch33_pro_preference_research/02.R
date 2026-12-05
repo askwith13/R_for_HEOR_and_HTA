@@ -1,4 +1,4 @@
-# Extracted from ch33_pro_preference_research.typ, lines 94-118
+# Extracted from ch33_pro_preference_research.typ, lines 96-120
 # Section: === Item response theory with `mirt`
 # Chapter: 33
 

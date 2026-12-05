@@ -1,4 +1,4 @@
-# Extracted from ch33_pro_preference_research.typ, lines 47-80
+# Extracted from ch33_pro_preference_research.typ, lines 49-82
 # Section: === Confirmatory factor analysis with `lavaan`
 # Chapter: 33
 

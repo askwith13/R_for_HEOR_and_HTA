@@ -1,4 +1,4 @@
-# Extracted from ch33_pro_preference_research.typ, lines 235-251
+# Extracted from ch33_pro_preference_research.typ, lines 239-255
 # Section: == 33.3 Discrete choice experiments (`mlogit`, `apollo`, `logitr`)
 # Chapter: 33
 

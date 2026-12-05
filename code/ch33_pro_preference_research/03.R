@@ -1,4 +1,4 @@
-# Extracted from ch33_pro_preference_research.typ, lines 169-191
+# Extracted from ch33_pro_preference_research.typ, lines 173-195
 # Section: === A simple distribution-based MCID and responder analysis in R
 # Chapter: 33
 
