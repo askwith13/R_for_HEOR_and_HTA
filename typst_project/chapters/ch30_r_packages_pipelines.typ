@@ -49,15 +49,15 @@ A new package is created with (illustratively):
 usethis::create_package("~/projects/heormodel")
 ```
 
-This produces the standard R package skeleton:
+This produces a minimal R package skeleton (plus housekeeping files such as `.Rbuildignore`, `.gitignore` and an `.Rproj` file). The `man/` and `tests/` folders appear later: `man/` when you first run `devtools::document()` (Section 30.3), and `tests/` when you run `usethis::use_testthat()`. The finished package layout looks like this:
 
 ```
 heormodel/
   DESCRIPTION
   NAMESPACE
   R/
-  man/
-  tests/
+  man/      # added by devtools::document()
+  tests/    # added by usethis::use_testthat()
 ```
 
 #difficult-terminology("DESCRIPTION file")[
@@ -68,7 +68,7 @@ heormodel/
   A convention for version numbers in the form MAJOR.MINOR.PATCH, e.g. `1.2.0`. PATCH increases for bug fixes that don't change behaviour meaningfully; MINOR increases when new functionality is added but existing code still works as before; MAJOR increases when something changes in a way that could break code written against an earlier version (e.g. a function's arguments change). A health-economic model package versioned this way lets you say precisely which version produced a given set of results, and whether a later version is safe to re-run old analyses against.
 ]
 
-Within that skeleton, `R/` holds function definitions, `man/` holds the generated help files (Section 30.3), `tests/` holds the `testthat` suite from Chapter 27, and `NAMESPACE` is a file R generates and maintains, listing which functions the package exposes to the outside world.
+Within that layout, `R/` holds function definitions, `man/` holds the generated help files (Section 30.3), `tests/` holds the `testthat` suite from Chapter 27, and `NAMESPACE` is a file R generates and maintains, listing which functions the package exposes to the outside world.
 
 #difficult-terminology("NAMESPACE")[
   A file, usually auto-generated rather than hand-edited, that tells R exactly which functions in your package are available to a user who types `library(heormodel)`, and which are purely internal helpers. It is what prevents an internal helper function named, say, `clean()`, from silently clashing with a `clean()` function from an entirely different loaded package.
@@ -165,8 +165,8 @@ list(
   tar_target(raw_data, read_patient_data("data/raw_cohort.csv")),
   tar_target(clean_data, clean_cohort(raw_data)),
   tar_target(calibrated_params, calibrate_model(clean_data)),
-  tar_target(psa_results, run_psa(calibrated_params, n_sims = 10000)),
-  tar_target(ceac_plot, make_ceac(psa_results))
+  tar_target(psa_results, run_psa(calibrated_params, n_draws = 10000)),
+  tar_target(ceac_plot, build_ceac(psa_results))
 )
 ```
 
@@ -180,7 +180,7 @@ tar_make()   # runs only targets whose code/inputs have changed
   This behaviour -- storing a step's result and reusing it next time instead of recomputing, as long as nothing it depends on has changed -- is a build cache (the general software-engineering term is memoisation). The practical payoff for a PSA with 10,000 simulations: fix a labelling typo in the CEAC plot code, re-run `tar_make()`, and only `ceac_plot` reruns; the ten-thousand-simulation PSA result is reused unchanged, saving what might otherwise be minutes or hours of needless recomputation.
 ]
 
-`targets` makes the *code and execution order* reproducible -- the same pipeline, re-run, produces the same results from the same inputs, and anyone can see exactly which steps feed into which by reading `_targets.R`. It does not, by itself, guarantee that the *package versions* used to run that code stay fixed. That is `renv`'s job, introduced earlier in the book (Chapter 2, Chapter 28): `renv::snapshot()` records the exact version of every package in use in a lockfile (`renv.lock`), and `renv::restore()` lets anyone -- a collaborator, a future version of yourself, an agency reviewer attempting to rerun the model -- recreate that exact dependency environment.
+`targets` makes the *code and execution order* reproducible -- the same pipeline, re-run, produces the same results from the same inputs, and anyone can see exactly which steps feed into which by reading `_targets.R`. It does not, by itself, guarantee that the *package versions* used to run that code stay fixed. That is `renv`'s job, introduced earlier in the book (Chapter 2, Section 2.3): `renv::snapshot()` records the exact version of every package in use in a lockfile (`renv.lock`), and `renv::restore()` lets anyone -- a collaborator, a future version of yourself, an agency reviewer attempting to rerun the model -- recreate that exact dependency environment.
 
 Used together, `targets` and `renv` cover the two halves of reproducibility that matter for a submission-grade pipeline: `renv.lock` pins *which versions of which packages* were used, and `_targets.R` pins *what was run, in what order, and from what inputs* to produce the submitted results.
 
@@ -224,11 +224,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
-      - uses: r-lib/actions/setup-renv@v2   # restores renv.lock (Ch. 2 / Ch. 28)
+      - uses: r-lib/actions/setup-renv@v2   # restores renv.lock (Ch. 2, Sec. 2.3)
       - uses: r-lib/actions/check-r-package@v2
 ```
 
-Conceptually, four things happen on every push: (1) a "runner" -- a disposable virtual machine -- is provisioned; (2) R itself is installed; (3) your package's exact dependency versions are restored from `renv.lock` (the lockfile discussed in Chapter 2 and Chapter 28, which is precisely what makes this reproducible rather than "whatever package versions happen to be newest today"); and (4) `R CMD check` and your `testthat` suite run, with the result reported back as a green checkmark or a red cross directly on GitHub, next to the commit that triggered it.
+Conceptually, four things happen on every push: (1) a "runner" -- a disposable virtual machine -- is provisioned; (2) R itself is installed; (3) your package's exact dependency versions are restored from `renv.lock` (the lockfile discussed in Chapter 2, Section 2.3, which is precisely what makes this reproducible rather than "whatever package versions happen to be newest today"); and (4) `R CMD check` and your `testthat` suite run, with the result reported back as a green checkmark or a red cross directly on GitHub, next to the commit that triggered it.
 
 ```r
 # Locally, this is the same check CI runs remotely on every push

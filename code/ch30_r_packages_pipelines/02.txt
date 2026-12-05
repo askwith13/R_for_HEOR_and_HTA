@@ -6,5 +6,5 @@ heormodel/
   DESCRIPTION
   NAMESPACE
   R/
-  man/
-  tests/
+  man/      # added by devtools::document()
+  tests/    # added by usethis::use_testthat()
