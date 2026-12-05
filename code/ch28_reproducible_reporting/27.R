@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 736-746
+# Extracted from ch28_reproducible_reporting.typ, lines 742-752
 # Section: === Scheduling the pipeline for recurring reporting
 # Chapter: 28
 

@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 645-651
+# Extracted from ch28_reproducible_reporting.typ, lines 651-657
 # Section: === Structuring the dossier as child documents
 # Chapter: 28
 

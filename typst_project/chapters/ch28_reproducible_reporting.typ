@@ -155,8 +155,13 @@ Inside the document, those values are used directly in R code:
 ```r
 #| label: calc-nmb
 
-inc_cost <- -844.14 * params$drug_price_multiplier
-inc_qaly <- 0.0720
+# Scale only the New-regimen drug-acquisition cost, then recompute the
+# incremental cost; scaling the whole (negative) increment would make a
+# higher price look like a bigger saving.
+base_res <- readRDS("results/tb_base_case.rds")   # saved by the model script
+inc_cost <- base_res$inc_cost +
+  (params$drug_price_multiplier - 1) * base_res$new_drug_cost
+inc_qaly <- base_res$inc_qaly                      # 0.0720 in the base case
 nmb <- inc_qaly * params$wtp_threshold - inc_cost
 ```
 
@@ -177,7 +182,7 @@ where `params.yml` is a small YAML file holding just the overrides for that run:
 ```yaml
 scenario_name: "Drug-resistant TB subgroup"
 wtp_threshold: 50000
-drug_price_multiplier: 1.35
+drug_price_multiplier: 1.00
 ```
 
 Quarto also accepts individual `-P key:value` overrides on the command line for quick one-off changes, e.g. `quarto render tb_report.qmd -P wtp_threshold:100000`, without needing a separate params file.
@@ -214,7 +219,7 @@ for (i in seq_len(nrow(scenarios))) {
 The equivalent for a classic R Markdown document uses `rmarkdown::render()` with its own `params =` argument in the same loop structure; the parameterisation idea is identical, only the rendering function and a couple of argument names differ.
 
 #heor-practice[
-  Always write the scenario identifiers _into the output filename_ (as the loop above does with `safe_name`) and, ideally, into a visible line in the rendered report itself (e.g. a line stating "Scenario: Drug-resistant subgroup, WTP = \$50,000/QALY, price multiplier = 1.35"). Reviewers routinely receive a folder of twelve near-identical reports; if the only way to tell them apart is the filename, a single rename or a copy into an email attachment can silently scramble which results belong to which scenario.
+  Always write the scenario identifiers _into the output filename_ (as the loop above does with `safe_name`) and, ideally, into a visible line in the rendered report itself (e.g. a line stating "Scenario: Drug-resistant subgroup, WTP = \$50,000/QALY, price multiplier = 1.00"). Reviewers routinely receive a folder of twelve near-identical reports; if the only way to tell them apart is the filename, a single rename or a copy into an email attachment can silently scramble which results belong to which scenario.
 ]
 
 #pitfall[
@@ -265,7 +270,7 @@ After this one-time setup, `quarto render report.qmd --to pdf` (or an R Markdown
 
 === Native editable Word and PowerPoint elements with officer/officedown
 
-Pandoc's built-in Word/PowerPoint conversion handles headings, paragraphs and simple tables well, but HEOR reviewers often want to directly edit a _specific_ table cell, reflow a chart inside PowerPoint, or insert a native Word cross-reference or table of contents field -- things that round-trip conversion via Pandoc does not fully support. The `officedown` package (built on top of the lower-level `officer` package) extends R Markdown/Quarto's Word and PowerPoint rendering to insert genuinely native, editable Office XML elements rather than Pandoc's generic conversion.
+Pandoc's built-in Word/PowerPoint conversion handles headings, paragraphs and simple tables well, but HEOR reviewers often want to directly edit a _specific_ table cell, reflow a chart inside PowerPoint, or insert a native Word cross-reference or table of contents field -- things that round-trip conversion via Pandoc does not fully support. The `officedown` package (built on top of the lower-level `officer` package) extends R Markdown's Word and PowerPoint rendering (it is an R Markdown output-format package, not a Quarto format; Quarto users can reach similar results with a `reference-doc` template plus `flextable`/`officer`) to insert genuinely native, editable Office XML elements rather than Pandoc's generic conversion.
 
 A Word-targeted document using `officedown` declares it in the YAML:
 
@@ -501,6 +506,7 @@ ggsave(
 
 # vector output for a journal that accepts PDF or EPS figures
 ggsave("figures/markov_trace_newregimen.pdf",
+       plot = last_plot(),
        width = 16, height = 10, units = "cm")
 ```
 
@@ -520,18 +526,18 @@ A `dpi` of 300 is a common minimum for raster (PNG/TIFF) figures in print journa
   Checklist-based reporting means a journal, funder or agency publishes a fixed list of items that a report of a particular study type must address (not necessarily in that order), and authors are expected to state explicitly where in their manuscript each item is covered -- often in a companion table. It exists because health economic evaluations combine clinical, epidemiological, economic and modelling content from many sub-disciplines, and it is easy to omit something reviewers consider essential (e.g. the discount rate used, or how uncertainty was characterised) without anyone noticing until late in peer review. A checklist is like a pre-flight checklist for a pilot: not a guarantee the flight will go well, but a guarantee that the obviously necessary steps were not simply forgotten.
 ]
 
-CHEERS 2022 (Consolidated Health Economic Evaluation Reporting Standards, Husereau, Drummond, Augustovski, et al., _Value in Health_ 2022;25(1):10-31) is the current consensus reporting checklist for health economic evaluations -- cost-effectiveness analyses, cost-utility analyses, cost-minimisation and cost-benefit analyses, whether trial-based or model-based (such as the TB Markov cohort model used throughout this book). It updates the original 2013 CHEERS statement and comprises 28 items organised under broad headings covering the title and abstract, introduction, methods, results, discussion, and other relevant information (including funding and conflicts of interest).
+CHEERS 2022 (Consolidated Health Economic Evaluation Reporting Standards, Husereau, Drummond, Augustovski, et al., _Value in Health_ 2022;25(1):3-9) is the current consensus reporting checklist for health economic evaluations -- cost-effectiveness analyses, cost-utility analyses, cost-minimisation and cost-benefit analyses, whether trial-based or model-based (such as the TB Markov cohort model used throughout this book). It updates the original 2013 CHEERS statement and comprises 28 items organised under broad headings covering the title and abstract, introduction, methods, results, discussion, and other relevant information (including funding and conflicts of interest).
 
 Rather than reproduce all 28 item texts here -- which risks mis-stating wording not independently re-verified against the published checklist -- this section focuses on the items most relevant to content already built earlier in this book, and shows a general pattern for tracking checklist compliance programmatically. For the authoritative item wording, authors should consult the published CHEERS 2022 statement directly before submission.
 
 A few items this chapter is confident about by number and general content, because they map directly onto work done in earlier chapters:
 
 - *Item 1* asks that the title identify the study as an economic evaluation and name the interventions compared -- directly satisfied by a title such as "Cost-effectiveness of a New TB Treatment Regimen versus Standard of Care: A Markov Cohort Model".
-- *Item 15*, on synthesis methods (how estimates of effect, such as treatment efficacy or transition probabilities, were derived or pooled from the literature), is exactly the evidence-synthesis work covered in Chapter 11.
-- *Items 20 and 26*, covering statistical/regression analysis methods and the corresponding results reporting, correspond to the regression modelling and reporting conventions covered in Chapter 16.
+- *Item 22*, on study parameters (all analytic inputs, with values, ranges, references and distributional assumptions -- including effect estimates such as treatment efficacy or transition probabilities derived or pooled from the literature), is where the evidence-synthesis work covered in Chapter 11 is reported.
+- *Item 17*, on analytics and assumptions (any methods for analysing or statistically transforming data, extrapolation methods, and model validation), is where the regression modelling conventions covered in Chapter 16 are reported. *Item 20* (characterising uncertainty) and *item 24* (the effect of that uncertainty on findings) are where the sensitivity and probabilistic analyses of Chapter 25 are reported.
 
 #agency-note[
-  CHEERS 2022 (Husereau D, Drummond M, Augustovski F, et al. Consolidated Health Economic Evaluation Reporting Standards 2022 (CHEERS 2022) Statement. _Value in Health_ 2022;25(1):10-31) is the checklist most HTA bodies and health economics journals now expect authors to complete and submit alongside a cost-effectiveness manuscript, typically as a supplementary "CHEERS checklist" table stating the manuscript section/page where each item is addressed. Always check the submission target's current instructions for authors, since some journals mandate CHEERS compliance explicitly while others merely recommend it.
+  CHEERS 2022 (Husereau D, Drummond M, Augustovski F, et al. Consolidated Health Economic Evaluation Reporting Standards 2022 (CHEERS 2022) Statement. _Value in Health_ 2022;25(1):3-9; the companion Explanation and Elaboration report is _Value in Health_ 2022;25(1):10-31) is the checklist most HTA bodies and health economics journals now expect authors to complete and submit alongside a cost-effectiveness manuscript, typically as a supplementary "CHEERS checklist" table stating the manuscript section/page where each item is addressed. Always check the submission target's current instructions for authors, since some journals mandate CHEERS compliance explicitly while others merely recommend it.
 ]
 
 === Building a checklist-tracking table in R
@@ -546,16 +552,16 @@ cheers_checklist <- tribble(
   ~item, ~topic,                                  ~report_section,
   1,     "Title identifies economic evaluation",   "Title page",
   2,     "Structured abstract",                     "Abstract",
-  6,     "Study population",                        "Methods - Target population",
-  9,     "Model-based economic evaluation details", "Methods - Markov model structure",
-  13,    "Discount rate",                            "Methods - Discounting",
-  15,    "Synthesis of effect estimates",           "Methods - Evidence synthesis (ch. 11)",
+  5,     "Study population",                        "Methods - Target population",
+  10,    "Discount rate",                           "Methods - Discounting",
+  16,    "Rationale and description of model",      "Methods - Markov model structure",
+  17,    "Analytics and assumptions",               "Methods - Regression analysis (ch. 16)",
   18,    "Characterising heterogeneity",             "Methods - Subgroup analysis",
-  20,    "Statistical analysis methods",             "Methods - Regression analysis (ch. 16)",
-  23,    "Base-case results",                        "Results - Base-case ICER",
-  24,    "Uncertainty characterisation",             "Results - PSA / sensitivity analysis",
-  26,    "Statistical analysis results",             "Results - Regression output (ch. 16)",
-  28,    "Funding source",                           "Declarations"
+  20,    "Characterising uncertainty",               "Methods - PSA / sensitivity analysis",
+  22,    "Study parameters",                         "Methods - Evidence synthesis (ch. 11)",
+  23,    "Summary of main results",                  "Results - Base-case ICER",
+  24,    "Effect of uncertainty",                    "Results - PSA / sensitivity analysis",
+  27,    "Source of funding",                        "Declarations"
 )
 
 # flag items not yet mapped to any section -- a living to-do list
@@ -574,11 +580,11 @@ This `cheers_checklist` table is deliberately a small illustrative subset of the
     header: ([*Item*], [*Topic*], [*Addressed in*]),
     body: (
       [1], [Title identifies economic evaluation], [Title page],
-      [15], [Synthesis of effect estimates], [Methods -- Evidence synthesis, Chapter 11],
-      [20], [Statistical analysis methods], [Methods -- Regression analysis, Chapter 16],
-      [24], [Uncertainty characterisation], [Results -- PSA / sensitivity analysis],
-      [26], [Statistical analysis results], [Results -- Regression output, Chapter 16],
-      [28], [Funding source], [Declarations],
+      [17], [Analytics and assumptions], [Methods -- Regression analysis, Chapter 16],
+      [20], [Characterising uncertainty], [Methods -- PSA / sensitivity analysis],
+      [22], [Study parameters], [Methods -- Evidence synthesis, Chapter 11],
+      [24], [Effect of uncertainty], [Results -- PSA / sensitivity analysis],
+      [27], [Source of funding], [Declarations],
     ),
     footer: (table.cell(colspan: 3)[Illustrative subset only -- consult the published CHEERS 2022 statement (Husereau et al., 2022) for the complete 28-item list and exact wording.],),
   ),

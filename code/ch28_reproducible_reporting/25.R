@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 677-701
+# Extracted from ch28_reproducible_reporting.typ, lines 683-707
 # Section: === Looping parameterised rendering across districts
 # Chapter: 28
 

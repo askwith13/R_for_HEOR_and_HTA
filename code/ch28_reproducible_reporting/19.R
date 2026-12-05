@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 450-459
+# Extracted from ch28_reproducible_reporting.typ, lines 455-464
 # Section: === Colour-blind-safe palettes
 # Chapter: 28
 

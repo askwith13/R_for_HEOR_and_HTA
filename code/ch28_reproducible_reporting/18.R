@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 415-434
+# Extracted from ch28_reproducible_reporting.typ, lines 420-439
 # Section: === A consistent custom theme
 # Chapter: 28
 

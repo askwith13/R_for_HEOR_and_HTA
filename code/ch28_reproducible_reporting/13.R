@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 283-292
+# Extracted from ch28_reproducible_reporting.typ, lines 288-297
 # Section: === Native editable Word and PowerPoint elements with officer/officedown
 # Chapter: 28
 

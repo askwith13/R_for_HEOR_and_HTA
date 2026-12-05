@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 255-258
+# Extracted from ch28_reproducible_reporting.typ, lines 260-263
 # Section: === PDF output and the LaTeX requirement
 # Chapter: 28
 

@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 189-212
+# Extracted from ch28_reproducible_reporting.typ, lines 194-217
 # Section: === Looping render calls to generate one report per scenario
 # Chapter: 28
 

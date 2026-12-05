@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 327-337
+# Extracted from ch28_reproducible_reporting.typ, lines 332-342
 # Section: === Worked example: an ICER summary table
 # Chapter: 28
 
