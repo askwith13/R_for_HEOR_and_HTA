@@ -15,7 +15,7 @@ Chapter 8 closed by noting that utilities and costs are the two halves of the co
 
 == 9.1 Identifying, measuring and valuing resources
 
-Costing in economic evaluation is conventionally decomposed into three steps that map neatly onto R workflow stages: *identification* (which resource items are relevant to the perspective and the decision problem), *measurement* (quantities of each item consumed per patient, per cycle, or per health state — the same cycle structure you built in Chapter 4's Markov trace), and *valuation* (attaching a unit cost to each quantity). Keeping these three steps as distinct columns in your working data, rather than collapsing straight to a single "cost" figure, is what lets you later re-value the same resource-use data under a different perspective or a different country's unit costs without re-extracting anything.
+Costing in economic evaluation is conventionally decomposed into three steps that map neatly onto R workflow stages: *identification* (which resource items are relevant to the perspective and the decision problem), *measurement* (quantities of each item consumed per patient, per cycle, or per health state — the same cycle structure that Markov cohort models use in Chapter 19, previewed through half-cycle correction in Section 4.6), and *valuation* (attaching a unit cost to each quantity). Keeping these three steps as distinct columns in your working data, rather than collapsing straight to a single "cost" figure, is what lets you later re-value the same resource-use data under a different perspective or a different country's unit costs without re-extracting anything.
 
 For a TB programme, identification usually spans at least four resource categories: diagnostic (sputum smear, Xpert MTB/RIF, chest X-ray, culture/DST), drug (first-line FDCs, second-line regimens for drug-resistant TB), programmatic/health-system (DOT visits, counselling, contact tracing), and patient-borne (travel, time, lost income) — the latter mattering if your analysis takes a societal perspective, which is common in LMIC HTA submissions even when the reference case is health-system focused. Decide and document the perspective *before* you start identifying items, because it determines which rows belong in your resource-use table at all.
 
@@ -88,7 +88,8 @@ Unit costs are rarely available in the right currency, the right year, and the r
 ```r
 inflate_cost <- function(cost, cost_year, target_year, cpi) {
   # cpi: named vector or lookup keyed by year, e.g. cpi["2023"], cpi["2024"]
-  cost * (cpi[[as.character(target_year)]] / cpi[[as.character(cost_year)]])
+  # single-bracket lookup so cost_year can be a whole column inside mutate()
+  cost * unname(cpi[as.character(target_year)] / cpi[as.character(cost_year)])
 }
 
 cpi_india <- c("2019" = 100, "2020" = 106, "2021" = 112,
@@ -237,13 +238,15 @@ The gamma GLM models the *mean* of cost directly (via the log link on the linear
     align: (left, right, right, right, right),
     header: ([*Parameter*], [*Coefficient (log scale)*], [*Cost ratio*], [*95% CI*], [*p-value*]),
     body: (
-      [Intercept (first-line, age = 0)], [5.92], [372], [310 -- 447], [\< 0.001],
-      [Regimen: MDR vs. first-line], [1.35], [3.86], [3.02 -- 4.93], [\< 0.001],
-      [Age (per year)], [0.012], [1.01], [1.00 -- 1.02], [0.014],
+      [Intercept (first-line, age = 0)], [5.54], [254.6], [124.2 -- 549.4], [\< 0.001],
+      [Regimen: MDR vs. first-line], [0.161], [1.17], [0.67 -- 2.20], [0.58],
+      [Age (per year)], [0.0136], [1.01], [1.00 -- 1.03], [0.11],
     ),
-    footer: (table.cell(colspan: 5)[*Model:* `glm(cost ~ regimen + age, family = Gamma(link = "log"))`; cost ratio = exp(coefficient), interpreted as a multiplicative effect on mean cost.],),
+    footer: (table.cell(colspan: 5)[*Model:* `glm(cost ~ regimen + age, family = Gamma(link = "log"))` on the 836 patients with cost > 0 from the simulation above (`set.seed(9340)`); cost ratio = exp(coefficient), interpreted as a multiplicative effect on mean cost; CIs are profile-likelihood (`confint()`).],),
   ),
 ) <tab-ch09-gamma-glm>
+
+Do not be surprised that the MDR cost ratio here is close to 1 and statistically indistinguishable from it: in this simulation cost was generated independently of regimen and age, so there is no true effect to find (predicted mean cost among those with any cost: about 430 for first-line and 505 for MDR at the mean age, a gap well inside the sampling noise). With real programme data, where MDR-TB is genuinely costlier, you would expect a much larger and clearly non-null ratio; the table shows the reporting format, not a finding.
 
 === Two-part (hurdle-style) models for zero-inflated costs
 
@@ -272,7 +275,7 @@ newdat <- newdat |> mutate(
 newdat
 ```
 
-The `pscl` package wraps similar two-part/mixture logic via `pscl::hurdle()`, which was built primarily for zero-inflated *count* data (e.g. number of outpatient visits) rather than continuous cost — it is a natural fit for resource-use *counts* that you then cost out, more than for cost amounts directly. For continuous zero-inflated costs specifically, the manual two-part construction above (or the dedicated `twopartm` package, whose `tpm()` function automates exactly this binomial-then-gamma/log-normal decomposition with built-in marginal-effect and bootstrap-SE support — Belotti, Deb, Manning & Norton 2015) is generally the more appropriate and more transparent tool; check `?twopartm::tpm` for the current argument names before relying on a specific call signature in a submission.
+The `pscl` package wraps similar two-part/mixture logic via `pscl::hurdle()`, which was built primarily for zero-inflated *count* data (e.g. number of outpatient visits) rather than continuous cost — it is a natural fit for resource-use *counts* that you then cost out, more than for cost amounts directly. For continuous zero-inflated costs specifically, the manual two-part construction above (or the dedicated `twopartm` package, whose `tpm()` function automates exactly this binomial-then-gamma/log-normal decomposition with built-in marginal-effect and bootstrap-SE support; its documentation cites Belotti, Deb, Manning & Norton 2015, the _Stata Journal_ paper describing Stata's equivalent `twopm` command) is generally the more appropriate and more transparent tool; check `?twopartm::tpm` for the current argument names before relying on a specific call signature in a submission.
 
 #pitfall[Fitting a single gamma or log-normal GLM on cost data that actually contains a meaningful fraction of zeros is a common error: zeros either get dropped (silently shrinking and biasing the analysis sample and discarding real information about who incurs no cost at all) or the gamma/log-normal density is evaluated at zero and either errors out or is coerced via an ad hoc offset (e.g. adding 1 to all costs before logging), which distorts the entire distribution's shape and is difficult to defend to a reviewer. Check `mean(cost == 0)` before choosing between a single-part GLM and a two-part model — this is the cost-data analogue of checking the proportion of ceiling observations before choosing between OLS and a beta/Tobit model for utilities in Section 8.4.]
 
@@ -294,7 +297,7 @@ plot(fit_gam, pages = 1)
 
 This keeps the same mean-and-variance structure as the gamma GLM above while relaxing the linearity assumption on `age` — useful when, for example, cost rises non-linearly with age due to comorbidity burden in older TB patients, and a straight line understates cost at the extremes of the age range.
 
-#agency-note[Mihaylova et al. (2011), "Review of statistical methods for analysing healthcare resources and costs" (*Health Economics*), is the standard reference the field cites for exactly this decision tree: it recommends against transforming cost data purely to force normality, favours GLMs that model the mean directly on the natural scale (gamma, or other members of the exponential family matched to the data's shape), and discusses two-part models explicitly as the appropriate tool once a meaningful zero-cost subgroup is present. The ISPOR/professional costing literature building on this guidance, together with CHEERS 2022's reporting checklist (which requires that the chosen cost-analysis method and its justification be stated explicitly, not merely that "costs were analysed in R"), is the standard a submission reviewer will hold your cost model to — document the skewness/zero-inflation diagnostics from Section 9.3 and the resulting model choice together, not the model choice alone.]
+#agency-note[Mihaylova et al. (2011), "Review of statistical methods for analysing healthcare resources and costs" (*Health Economics*), is the standard reference the field cites for exactly this decision tree: it recommends against transforming cost data purely to force normality, favours GLMs that model the mean directly on the natural scale (gamma, or other members of the exponential family matched to the data's shape), and discusses two-part models explicitly as the appropriate tool once a meaningful zero-cost subgroup is present. The ISPOR/professional costing literature building on this guidance, together with CHEERS 2022's reporting checklist (item 17, which requires that the chosen cost-analysis method and its justification be stated explicitly, not merely that "costs were analysed in R"), is the standard a submission reviewer will hold your cost model to — document the skewness/zero-inflation diagnostics from Section 9.3 and the resulting model choice together, not the model choice alone.]
 
 == 9.5 Cost-of-illness and micro-costing studies
 
@@ -304,7 +307,7 @@ COI studies come in two flavours, and conflating them is a common critique revie
 
 #list(
   [*Prevalence-based* COI sums all costs incurred in a defined period (e.g. a calendar year) across everyone with the condition, regardless of when they were diagnosed. This answers "what did TB cost the system last year?" and is the natural frame for annual budget-impact reporting.],
-  [*Incidence-based* COI follows a cohort of newly diagnosed patients and sums costs over the full episode (diagnosis through cure, default, or death). This answers "what does one TB episode cost?" and is what feeds a per-patient cost input into a Markov or partitioned-survival CEA model built on the Chapter 4 tibble structure.],
+  [*Incidence-based* COI follows a cohort of newly diagnosed patients and sums costs over the full episode (diagnosis through cure, default, or death). This answers "what does one TB episode cost?" and is what feeds a per-patient cost input into a Markov (Chapter 19) or partitioned-survival (Chapter 20) CEA model.],
 )
 
 The second axis is *costing direction*, independent of the first:
@@ -393,7 +396,7 @@ ipcw_mean_cost
 
 Only patients with a fully observed episode (`event == 1`) contribute directly, but each is reweighted by the inverse probability that someone with their observed follow-up time would still be uncensored — correcting for the fact that easily-followed (often lower-cost, faster-resolving) patients are over-represented among the uncensored.
 
-#agency-note[CHEERS 2022 (Husereau et al., *Value in Health*, 2022) item 24 requires reporting of the time horizon and how costs and outcomes were adjusted, and its elaboration explicitly flags that studies with differential follow-up or loss-to-follow-up must describe how incomplete cost data were handled — a bare "missing data were excluded" does not satisfy the checklist. When you use Lin's partitioned estimator or IPCW, name the method and cite it in the costing section of your write-up; reviewers increasingly check for this specifically.]
+#agency-note[CHEERS 2022 (Husereau et al., *Value in Health*, 2022) item 9 requires the time horizon to be stated and justified, and item 17 requires any methods for analysing or statistically transforming data to be described; its elaboration explicitly flags that studies with differential follow-up or loss-to-follow-up must describe how incomplete cost data were handled — a bare "missing data were excluded" does not satisfy the checklist. When you use Lin's partitioned estimator or IPCW, name the method and cite it in the costing section of your write-up; reviewers increasingly check for this specifically.]
 
 #ref-table(
   [Comparison of censored-cost-handling methods (naive mean of observed cost, Lin et al.'s partitioned Kaplan-Meier-weighted estimator, inverse-probability-of-censoring weighting) by bias direction, data requirement and principal limitation -- the summary table a costing section should present when justifying the chosen estimator for incomplete follow-up cost data],
@@ -407,7 +410,7 @@ Only patients with a fully observed episode (`event == 1`) contribute directly, 
       [Lin et al. (1997) partitioned estimator], [Consistent under non-informative (administrative) censoring], [Fixed time intervals; KM estimate of the censoring distribution per interval], [Interval width choice affects precision; still assumes non-informative censoring],
       [Inverse-probability-of-censoring weighting (IPCW)], [Consistent under non-informative censoring; more flexible weighting than Lin's fixed intervals], [KM fit on the flipped (censoring) event indicator; stable weights away from zero], [Weights become unstable when few patients remain uncensored at longer times],
     ),
-    footer: (table.cell(colspan: 4)[*Recommendation:* report which estimator was used and why, per CHEERS 2022 item 24; neither estimator corrects for informative censoring, which must instead be flagged as a limitation (§9.6).],),
+    footer: (table.cell(colspan: 4)[*Recommendation:* report which estimator was used and why, per CHEERS 2022 item 17; neither estimator corrects for informative censoring, which must instead be flagged as a limitation (§9.6).],),
   ),
 ) <tab-ch09-censoring-methods>
 

@@ -1,4 +1,4 @@
-# Extracted from ch09_costs_resource_use.typ, lines 119-128
+# Extracted from ch09_costs_resource_use.typ, lines 120-129
 # Section: == 9.2 Unit costs and inflation or currency conversion (PPP adjustments)
 # Chapter: 9
 

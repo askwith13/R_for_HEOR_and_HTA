@@ -1,4 +1,4 @@
-# Extracted from ch09_costs_resource_use.typ, lines 254-271
+# Extracted from ch09_costs_resource_use.typ, lines 259-276
 # Section: === Two-part (hurdle-style) models for zero-inflated costs
 # Chapter: 9
 

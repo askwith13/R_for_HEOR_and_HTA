@@ -1,4 +1,4 @@
-# Extracted from ch09_costs_resource_use.typ, lines 158-189
+# Extracted from ch09_costs_resource_use.typ, lines 161-192
 # Section: == 9.3 Cost data features: skewness, zero-inflation, heavy tails
 # Chapter: 9
 
