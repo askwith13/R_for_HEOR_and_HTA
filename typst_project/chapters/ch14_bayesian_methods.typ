@@ -58,7 +58,7 @@ There is also a scientific-honesty argument for working this way in TB and other
 ]
 
 #agency-note[
-  NICE DSU Technical Support Document 18 (*Methods for Population-Adjusted Indirect Comparisons*), which you met in Chapter 13, explicitly recommends Bayesian estimation for several population-adjustment methods because it propagates parameter uncertainty coherently into the final decision metric without relying on asymptotic normality assumptions that can break down in small populated subgroups — exactly the situation common in TB sub-population analyses.
+  NICE DSU Technical Support Document 18 (*Methods for Population-Adjusted Indirect Comparisons*), which you met in Chapter 13, focuses on MAIC and STC, which are usually estimated in a frequentist framework, and also discusses hierarchical network meta-regression with combined individual and aggregate data as an alternative; that regression approach is typically fitted in a Bayesian framework, which propagates parameter uncertainty coherently into the final decision metric without relying on asymptotic normality assumptions that can break down in small subgroups — exactly the situation common in TB sub-population analyses.
 ]
 
 == 14.2 Priors: informative, weakly informative and vague priors
@@ -69,7 +69,7 @@ Choosing a prior is the step in Bayesian analysis that makes newcomers most nerv
 
 *Informative priors* encode substantial prior knowledge about a parameter, usually from a previous study, a meta-analysis, or formal expert elicitation. If a prior national TB survey found treatment success in 78% of patients with a standard error corresponding to a $"Beta"(150, 42)$ distribution, and you are now analysing a new but related cohort, using that as your prior is not cheating — it is using the discipline's accumulated evidence rather than discarding it. The key discipline is documenting _where the prior came from_ and _why it is relevant to the new analysis_, exactly as you would document an extrapolation assumption in a Markov model.
 
-*Weakly informative priors* rule out implausible values without expressing a strong opinion among the plausible ones. For a log hazard ratio, a $"Normal"(0, 2.5)$ prior on the log scale is weakly informative: it says hazard ratios somewhere between roughly 0.007 and 150 are conceivable, but a hazard ratio of a trillion is not, which keeps the sampler well-behaved and rules out numerically absurd solutions without pulling the estimate toward any particular value. These are the default workhorse priors in most modern Bayesian regression work, including the `brms` defaults you will use in §14.3.
+*Weakly informative priors* rule out implausible values without expressing a strong opinion among the plausible ones. For a log hazard ratio, a $"Normal"(0, 2.5)$ prior on the log scale is weakly informative: it says hazard ratios somewhere between roughly 0.007 and 150 are conceivable, but a hazard ratio of a trillion is not, which keeps the sampler well-behaved and rules out numerically absurd solutions without pulling the estimate toward any particular value. Priors of this kind are the workhorse of modern Bayesian regression work. Note that `brms` supplies weakly informative defaults (Student-$t$) only for intercept and scale parameters; regression coefficients get a flat, improper prior unless you set one, so the `brms` example in §14.3 specifies its priors explicitly, and you should too.
 
 *Vague (or "flat") priors* attempt to express complete prior ignorance, for example a $"Uniform"(-infinity, infinity)$ prior on a regression coefficient, or a $"Beta"(1,1)$ — equivalent to $"Uniform"(0,1)$ — on a probability. In simple, well-identified models these behave reasonably and the posterior is driven almost entirely by the likelihood. But truly flat priors on an unbounded scale are improper (they do not integrate to one) and can cause real problems in more complex hierarchical models, where they place surprising amounts of prior mass on extreme values once transformed through a nonlinear link function. In practice, a weakly informative prior usually does the job a vague prior was trying to do, with fewer pathologies.
 
@@ -107,9 +107,9 @@ With $alpha_"prior" = 150$, $beta_"prior" = 42$, $y = 34$ and $n = 40$, the upda
     align: (left, right, right),
     header: ([*Quantity*], [*Prior*], [*Posterior*]),
     body: (
-      [Distribution], [Beta(150, 48)], [Beta(184, 48)],
+      [Distribution], [Beta(150, 42)], [Beta(184, 48)],
       [Mean], [0.781], [0.793],
-      [95% interval], [(0.714, 0.841)], [(0.738, 0.843)],
+      [95% interval], [(0.720, 0.837)], [(0.739, 0.843)],
     ),
     footer: none,
   ),
@@ -250,7 +250,7 @@ Running an MCMC sampler and getting numbers back is the easy part. Trusting thos
 
 An MCMC chain is only a valid sample from the posterior once it has "forgotten" its starting value and is exploring the full shape of the distribution the way it would if you had started it somewhere else entirely. Before that point, the chain is still wandering through unrepresentative territory — the burn-in or warm-up period. The trouble is that a chain can _look_ perfectly healthy on a trace plot in the short run while still being far from target, especially in high-dimensional models like network meta-analyses with many treatment contrasts and heterogeneity parameters.
 
-The standard first line of defence is to run several chains (`coda`, `rstan`, and `rjags`/`gemtc` all default to this) from dispersed starting values and ask whether they have converged to the _same_ distribution. If chain 1 is sampling a different region of parameter space than chain 2, you don't have one posterior, you have evidence that your sampler hasn't settled.
+The standard first line of defence is to run several chains (`rstan` and `gemtc` default to four chains, but `rjags::jags.model()` defaults to a single chain, so set `n.chains` yourself; `coda` only analyses chains and does not run them) from dispersed starting values and ask whether they have converged to the _same_ distribution. If chain 1 is sampling a different region of parameter space than chain 2, you don't have one posterior, you have evidence that your sampler hasn't settled.
 
 ```r
 library(coda)
@@ -489,7 +489,7 @@ Reporting a cost-effectiveness acceptability curve (CEAC) built from this PSA ha
 ]
 
 #agency-note[
-  The ISPOR-SMDM Modeling Good Research Practices Task Force report on model transparency and validation (Eddy et al. 2012, *Value in Health*, "Model Transparency and Validation") recommends that probabilistic sensitivity analysis fully propagate parameter uncertainty including correlation structure where it exists — a requirement that a direct Bayesian-posterior-as-PSA-sample pipeline satisfies by construction, where an independently-sampled, distribution-fitted PSA typically does not.
+  The ISPOR-SMDM Modeling Good Research Practices Task Force report on model parameter estimation and uncertainty (Briggs et al. 2012, *Value in Health*, "Model Parameter Estimation and Uncertainty") recommends that probabilistic sensitivity analysis fully propagate parameter uncertainty including correlation structure where it exists — a requirement that a direct Bayesian-posterior-as-PSA-sample pipeline satisfies by construction, where an independently-sampled, distribution-fitted PSA typically does not.
 ]
 
 == 14.7 Expert elicitation methods (SHELF)

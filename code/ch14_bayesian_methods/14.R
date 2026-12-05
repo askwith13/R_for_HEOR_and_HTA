@@ -1,4 +1,4 @@
-# Extracted from ch14_bayesian_methods.typ, lines 555-561
+# Extracted from ch14_bayesian_methods.typ, lines 580-586
 # Section: == 14.8 Bayesian health economic modelling workflows
 # Chapter: 14
 

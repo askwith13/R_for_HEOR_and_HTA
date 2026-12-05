@@ -1,4 +1,4 @@
-# Extracted from ch14_bayesian_methods.typ, lines 308-310
+# Extracted from ch14_bayesian_methods.typ, lines 318-320
 # Section: === Effective sample size: why 20,000 draws can be worth 200
 # Chapter: 14
 

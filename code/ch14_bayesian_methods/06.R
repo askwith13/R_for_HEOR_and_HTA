@@ -1,4 +1,4 @@
-# Extracted from ch14_bayesian_methods.typ, lines 271-280
+# Extracted from ch14_bayesian_methods.typ, lines 273-282
 # Section: === Why convergence is not optional
 # Chapter: 14
 

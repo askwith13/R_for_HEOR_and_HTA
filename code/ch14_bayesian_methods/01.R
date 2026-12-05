@@ -1,4 +1,4 @@
-# Extracted from ch14_bayesian_methods.typ, lines 80-97
+# Extracted from ch14_bayesian_methods.typ, lines 82-99
 # Section: == 14.2 Priors: informative, weakly informative and vague priors
 # Chapter: 14
 

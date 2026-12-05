@@ -1,4 +1,4 @@
-# Extracted from ch14_bayesian_methods.typ, lines 211-233
+# Extracted from ch14_bayesian_methods.typ, lines 213-235
 # Section: == 14.3 MCMC with Stan, JAGS and brms
 # Chapter: 14
 
