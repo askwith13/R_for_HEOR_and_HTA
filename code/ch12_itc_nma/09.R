@@ -1,4 +1,4 @@
-# Extracted from ch12_itc_nma.typ, lines 359-365
+# Extracted from ch12_itc_nma.typ, lines 361-367
 # Section: === gemtc: the NICE DSU TSD 2 reference implementation
 # Chapter: 12
 

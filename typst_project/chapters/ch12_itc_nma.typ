@@ -285,7 +285,7 @@ league_tb
 Ordering rows/columns by `seq = rank_tb` (the `netrank()` object from above) arranges the league table from best- to worst-ranked treatment, which is typically how such tables appear in HTA appendices — it makes both the ranking and the magnitude/precision of every pairwise comparison readable in one exhibit. Setting `random = TRUE` (and `common = FALSE`) reports the random-effects network estimates consistently with whichever model was pre-specified as primary in §12.3.3; a league table that silently mixes common-effect and random-effects numbers in different cells is a known source of reviewer confusion and should be avoided.
 
 #report-table(
-  [Excerpt of the random-effects `netleague()` output for the four-treatment TB network, independently re-verified in this session against the §12.3.2 `tb_arms` data, showing odds ratios (95% CI) for treatment failure ordered best-to-worst by P-score (A, B, D, C — corrected from an earlier draft that had mis-stated D as best; see @tab-ch12-sucra-pscore). Each row is a pairwise contrast between the network's basic parameters; values below 1 favour the first-named treatment. Direct-evidence comparisons (A-B, A-C, B-C, D-C) come straight from one of the four trials in §12.3.2; the D-A and D-B contrasts are purely indirect, since no trial in this network compares D against A or B directly.],
+  [Excerpt of the random-effects `netleague()` output for the four-treatment TB network, reproduced from the §12.3.2 `tb_arms` data, showing odds ratios (95% CI) for treatment failure ordered best-to-worst by P-score (A, B, D, C; see @tab-ch12-sucra-pscore). Values below 1 favour the first-named treatment. The A-B, A-C, B-C and D-C rows are the direct-evidence estimates from the trials in §12.3.2; the A-vs-D and B-vs-D contrasts are purely indirect, since no trial in this network compares D against A or B directly.],
   academic-table(
     columns: (1.6fr, auto, auto, 1fr),
     align: (left, right, right, left),
@@ -294,12 +294,12 @@ Ordering rows/columns by `seq = rank_tb` (the `netrank()` object from above) arr
       [A vs B], [0.68], [(0.31, 1.52)], [direct],
       [A vs C], [0.41], [(0.21, 0.81)], [direct],
       [B vs C], [0.48], [(0.25, 0.93)], [direct],
-      [D vs A], [0.48], [(0.20, 1.15)], [indirect],
-      [D vs B], [0.64], [(0.27, 1.52)], [indirect],
+      [A vs D], [0.48], [(0.20, 1.15)], [indirect],
+      [B vs D], [0.64], [(0.27, 1.52)], [indirect],
       [D vs C], [0.79], [(0.41, 1.52)], [direct],
     ),
     footer: (
-      table.cell(colspan: 4)[*Note:* rows ordered by `seq = rank_tb`, best- to worst-ranked treatment (A, B, D, C); random-effects ($tau^2$) model reported throughout for consistency with the primary analysis. Values independently reproduced via `netleague(net_tb, seq = rank_tb)` in this session.],
+      table.cell(colspan: 4)[*Note:* rows ordered by `seq = rank_tb`, best- to worst-ranked treatment (A, B, D, C); random-effects ($tau^2$) model reported throughout for consistency with the primary analysis. Values reproduced via `netleague(net_tb, random = TRUE, seq = rank_tb)`; in the printed league table the lower triangle reads "column vs row", so the 0.48 entry in row D, column A is A vs D.],
     ),
   ),
 ) <tab-ch12-netleague-excerpt>
@@ -443,22 +443,22 @@ plot(splits)
 `mtc.nodesplit()` automatically identifies which edges in the network have both direct and indirect evidence available to split, fits the direct-only and indirect-only sub-models alongside the network consistency model for each, and reports — for each split comparison — the direct estimate, the indirect estimate, their difference, and a Bayesian p-value (or credible interval on the difference) summarising whether that difference is distinguishable from zero. `summary()` tabulates this edge by edge; `plot()` draws the familiar node-splitting forest plot with direct, indirect, and network estimates stacked for visual comparison.
 
 #report-table(
-  [How to report this: `summary(mtc.nodesplit())` output for the TB network's three splittable edges, the conventional node-splitting layout showing the direct estimate, the indirect estimate, their difference, and a Bayesian $p$-value for each edge],
+  [How to report this: node-splitting results for the TB network's three splittable edges (A vs B, A vs C, B vs C), from `netmeta::netsplit()` (random-effects model) on the §12.3.2 `tb_arms` data, in the conventional layout of direct estimate, indirect estimate, their difference and a $p$-value for each edge. D vs C rests on Trial 4 alone and has no indirect route, so it cannot be split. `summary(mtc.nodesplit())` in `gemtc` gives the same layout with credible intervals and Bayesian $p$-values.],
   academic-table(
     columns: (1.2fr, auto, auto, auto, auto),
     align: (left, right, right, right, right),
     header: (
       [*Comparison*], table.cell(colspan: 2)[*Direct*], table.cell(colspan: 2)[*Indirect*],
       table.hline(start: 1, end: 3, stroke: 0.6pt), table.hline(start: 3, end: 5, stroke: 0.6pt),
-      [], [OR (95% CrI)], [OR (95% CrI)], [Difference (log OR)], [$p$],
+      [], [OR (95% CI)], [OR (95% CI)], [Difference (log OR)], [$p$],
     ),
     body: (
-      [A vs C], [1.42 (0.98, 2.06)], [1.51 (1.02, 2.24)], [-0.06], [0.74],
-      [B vs C], [1.22 (0.85, 1.75)], [1.09 (0.71, 1.67)], [0.12], [0.58],
-      [D vs C], [2.01 (1.21, 3.34)], [1.78 (1.04, 3.05)], [0.12], [0.69],
+      [A vs B], [0.68 (0.31, 1.52)], [0.85 (0.33, 2.21)], [-0.22], [0.73],
+      [A vs C], [0.41 (0.21, 0.81)], [0.33 (0.12, 0.93)], [0.22], [0.73],
+      [B vs C], [0.48 (0.25, 0.93)], [0.60 (0.21, 1.72)], [-0.22], [0.73],
     ),
     footer: (
-      table.cell(colspan: 5)[*Note:* no split edge shows a Bayesian $p$-value below the conventional 0.10 screening threshold; absence of a flagged edge is not proof of global consistency — see the design-by-treatment test below.],
+      table.cell(colspan: 5)[*Note:* difference = direct minus indirect log OR. The three $p$-values are identical because the A-B-C triangle is the network's only closed loop, so it carries a single inconsistency parameter and every split tests the same contrast. No split edge falls below the conventional 0.10 screening threshold; absence of a flagged edge is not proof of global consistency — see the design-by-treatment test below.],
     ),
   ),
 ) <tab-ch12-nodesplit>
@@ -499,7 +499,7 @@ The motivation is the same as before: part of the between-study heterogeneity an
 
 === Mechanics in gemtc
 
-The `gemtc` package supports covariate adjustment through regression arguments to `mtc.model()`. The key pieces are: a `network` object built with `mtc.network()` exactly as before, a covariate vector attached at the study level (via the `studies` argument to `mtc.network()`), and a `regressor` list passed to `mtc.model()` specifying which covariate to use, which treatment the regression coefficient is centred on (`coefficient = "shared"` vs treatment-specific), and the functional form.
+The `gemtc` package supports covariate adjustment through regression arguments to `mtc.model()`. The key pieces are: a `network` object built with `mtc.network()` exactly as before, a covariate vector attached at the study level (via the `studies` argument to `mtc.network()`), and a `regressor` list passed to `mtc.model()` specifying which covariate to use, which treatment the regression coefficient is defined relative to (`control`) and whether it is shared or treatment-specific (`coefficient`), and the functional form.
 
 ```r
 library(gemtc)
@@ -512,21 +512,24 @@ covariate_data <- data.frame(
   baseline_severity = c(0.41, 0.52, 0.38, 0.60, 0.47)
 )
 
-# network object as in section 12.2, then merge in the covariate
+# network object as in section 12.4, then merge in the covariate
 network <- mtc.network(
-  data.ab = arm_level_data,      # arms: study, treatment, responders, sampleSize
+  data.ab = arm_level_data,      # arm-level data frame in the format of data_long in 12.4;
+                                 # its study IDs must match covariate_data$study
   studies = covariate_data       # adds baseline_severity as a study-level column
 )
 
-# regression model: shared coefficient for baseline_severity,
-# centred on the covariate's mean across the network
+# regression model: shared coefficient for baseline_severity, with the
+# coefficient defined relative to control treatment "C"; gemtc centres and
+# standardises the covariate automatically
 model_regression <- mtc.model(
   network,
+  type        = "regression",
   linearModel = "random",
   regressor = list(
     coefficient = "shared",
-    variable   = "baseline_severity",
-    control    = list(value = mean(covariate_data$baseline_severity))
+    variable    = "baseline_severity",
+    control     = "C"
   )
 )
 
@@ -535,7 +538,7 @@ results_regression <- mtc.run(model_regression, n.adapt = 5000,
 summary(results_regression)
 ```
 
-The `control = list(value = ...)` argument centres the covariate at a chosen reference value (commonly the network mean), so that the estimated basic treatment effects are interpreted *at that covariate value*, and the regression coefficient (`beta` in the `gemtc` output) represents the per-unit shift in the log odds ratio / log hazard ratio scale for each unit change in the covariate. A `coefficient = "shared"` specification assumes the same regression slope applies uniformly across all treatment contrasts in the network; `coefficient = "unrelated"` or treatment-specific alternatives relax that assumption but demand more data than most networks of five or six trials can support, and in practice are rarely identifiable outside large networks with good covariate spread. Readers extending this should consult the `gemtc` documentation and vignette for the exact list of accepted `coefficient` and `control` specifications, since these have evolved across package versions and a stale example can silently fail to fit the intended model.
+The `regressor` list has three parts. `variable` names the study-level covariate column; `coefficient = "shared"` assumes one regression slope for every treatment contrast against the control; and `control` is the *ID of the control treatment* (here `"C"`) against which each other treatment's coefficient is defined. It is not a covariate value: `gemtc` centres and standardises the covariate itself, so the estimated basic treatment effects are interpreted at the covariate's mean, and the regression coefficient (`beta` in the `gemtc` output) represents the shift in the log odds ratio / log hazard ratio per unit change in the (standardised) covariate. A `coefficient = "shared"` specification assumes the same regression slope applies uniformly across all treatment contrasts in the network; `coefficient = "unrelated"` or treatment-specific alternatives relax that assumption but demand more data than most networks of five or six trials can support, and in practice are rarely identifiable outside large networks with good covariate spread. Readers extending this should consult the `gemtc` documentation and vignette for the exact list of accepted `coefficient` and `control` specifications, since these have evolved across package versions and a stale example can silently fail to fit the intended model.
 
 === Interpreting shrinkage of heterogeneity and inconsistency
 
@@ -547,9 +550,9 @@ A regression-adjusted model should be compared against the unadjusted model from
 summary(results_unadjusted)$DIC
 summary(results_regression)$DIC
 
-# compare posterior median tau between the two models
-print(results_unadjusted$deviance$tau)
-print(results_regression$deviance$tau)
+# compare the heterogeneity SD (sd.d) between the two models
+summary(results_unadjusted)$summaries$quantiles["sd.d", "50%"]
+summary(results_regression)$summaries$quantiles["sd.d", "50%"]
 ```
 
 #difficult-terminology("deviance / residual deviance")[
@@ -563,7 +566,7 @@ When a submission dossier needs to defend a network meta-regression to a HTA bod
 ]
 
 #report-table(
-  [The three network meta-regression results a dossier should present side by side for the four-treatment TB network (odds ratios for treatment failure vs. the shared comparator C): the unadjusted network estimate, the regression-adjusted estimate centred on the network's mean baseline severity (0.476), and the regression-adjusted estimate centred on the decision-relevant target population's baseline severity (0.55, a more severe population than the trial-average mix).],
+  [Layout of the three network meta-regression results a dossier should present side by side: the unadjusted network estimate, the regression-adjusted estimate centred on the network's mean baseline severity (0.476), and the regression-adjusted estimate centred on the decision-relevant target population's baseline severity (0.55, a more severe population than the trial-average mix). *All numbers are hypothetical, for layout only.* They were not computed from the `tb_arms` data of §12.3.2 (the `netmeta` estimates for that network are in @tab-ch12-netleague-excerpt) and come from no model run. Here the ORs are for a hypothetical outcome in which values above 1 favour the named treatment over C.],
   academic-table(
     columns: (1fr, 1.4fr, 1.6fr, 1.6fr),
     align: (left, right, right, right),
@@ -573,7 +576,7 @@ When a submission dossier needs to defend a network meta-regression to a HTA bod
       [B vs C], [1.22 (0.85, 1.75)], [1.19 (0.83, 1.70)], [1.35 (0.89, 2.04)],
       [D vs C], [2.01 (1.21, 3.34)], [1.94 (1.17, 3.22)], [2.28 (1.30, 4.00)],
     ),
-    footer: (table.cell(colspan: 4)[Between-study heterogeneity shrinks on adjustment ($tau^2$: 0.087 unadjusted $arrow$ 0.041 regression-adjusted), and DIC falls from 142.3 to 138.9, together suggesting baseline severity is doing real explanatory work rather than merely adding parameters. The target-population-centred column shifts every estimate upward relative to the network-mean column, illustrating exactly why the network-mean estimate alone understates effect size in a more severe target population.],),
+    footer: (table.cell(colspan: 4)[Illustrative values only. In this hypothetical example, between-study heterogeneity shrinks on adjustment ($tau^2$: 0.087 unadjusted $arrow$ 0.041 regression-adjusted) and DIC falls from 142.3 to 138.9, the pattern that would suggest baseline severity is doing real explanatory work rather than merely adding parameters. The target-population-centred column shifts every estimate upward relative to the network-mean column, illustrating why the network-mean estimate alone would understate the effect in a more severe target population. (The real `tb_arms` network has an estimated $tau^2$ of 0 and too few trials for a meta-regression.)],),
   ),
 ) <tab-ch12-netregression-three-way>
 
@@ -582,7 +585,7 @@ The ecological-bias caveat from §11.4 applies with exactly the same force here,
 ]
 
 #agency-note[
-NICE DSU Technical Support Document 3 (Dias et al., on heterogeneity and inconsistency in network meta-analysis) sets out the standard for when and how a covariate-adjusted network model should be presented alongside the unadjusted model, including the expectation that sponsors show the sensitivity of conclusions to the choice of effect modifiers and to the assumption of a shared versus treatment-specific regression coefficient. Any network meta-regression submitted in a dossier should explicitly reference this guidance and should not present the regression-adjusted result as a replacement for the unadjusted network analysis, but as a sensitivity and explanatory supplement to it.
+NICE DSU Technical Support Document 3 (Dias, Sutton, Welton & Ades, *"Heterogeneity: subgroups, meta-regression, bias and bias-adjustment"*) sets out the standard for when and how a covariate-adjusted network model should be presented alongside the unadjusted model, including the expectation that sponsors show the sensitivity of conclusions to the choice of effect modifiers and to the assumption of a shared versus treatment-specific regression coefficient. Any network meta-regression submitted in a dossier should explicitly reference this guidance and should not present the regression-adjusted result as a replacement for the unadjusted network analysis, but as a sensitivity and explanatory supplement to it.
 ]
 
 == 12.7 NMA of survival outcomes: fractional polynomials and time-varying hazard ratios
@@ -595,20 +598,20 @@ The proportional-hazards version of that mechanism generalises to a network in t
 
 The proportional-hazards NMA above is appealing because it slots neatly into the apparatus already built in Chapters 10 and 11. Its central assumption — that the hazard ratio between any two treatments in the network is constant over the entire follow-up period — is frequently violated in oncology trials, where immunotherapies and targeted agents commonly show hazard ratios that are far from 1 early (while the treatment effect is still building, or while an early toxicity signal dominates) and move toward 1 or even cross over late (as a durable-responder subgroup separates from the rest, or as both arms' curves flatten near a plateau). Visual inspection of Kaplan-Meier curves and of log-cumulative-hazard plots, exactly as taught in Chapter 10's proportional-hazards diagnostics (§10.7), is the first and most important check before committing to a constant-HR network.
 
-When proportional hazards is clearly untenable, the standard reference for handling time-to-event outcomes in a network meta-analysis is NICE DSU Technical Support Document 18 (Ouwens et al.), building on the methodology originally proposed by Jansen (2011). The approach replaces the single pooled log(HR) with a *fractional polynomial model of the hazard (or log-cumulative-hazard) function itself*, fitted jointly across all studies and all treatments in the network, so that the treatment effect is allowed to vary smoothly over time rather than being forced to a single multiplicative constant.
+When proportional hazards is clearly untenable, the standard reference for handling time-to-event outcomes in a network meta-analysis is the fractional polynomial framework of Jansen (2011) (*Network meta-analysis of survival data with fractional polynomials*, BMC Med Res Methodol 11:61), building on Ouwens, Philips & Jansen (2010) on network meta-analysis of parametric survival curves; NICE DSU TSD 14 and TSD 21 cover survival extrapolation more generally. The approach replaces the single pooled log(HR) with a *fractional polynomial model of the hazard (or log-cumulative-hazard) function itself*, fitted jointly across all studies and all treatments in the network, so that the treatment effect is allowed to vary smoothly over time rather than being forced to a single multiplicative constant.
 
-=== The Jansen / TSD 18 fractional polynomial NMA approach, conceptually
+=== The Jansen fractional polynomial NMA approach, conceptually
 
-The core idea, following Jansen (2011) and TSD 18, is to model the log-hazard (or log-cumulative-hazard) of each arm in each study as a fractional polynomial function of time, with study-specific baseline terms and treatment-specific terms that are shared (pooled) across the network via the same kind of random- or fixed-effects structure used in an ordinary NMA. A first-order fractional polynomial model for the log cumulative hazard of arm $k$ in study $i$ at time $t$ takes the form
+The core idea, following Jansen (2011), is to model the log-hazard (or log-cumulative-hazard) of each arm in each study as a fractional polynomial function of time, with study-specific baseline terms and treatment-specific terms that are shared (pooled) across the network via the same kind of random- or fixed-effects structure used in an ordinary NMA. A first-order fractional polynomial model for the log cumulative hazard of arm $k$ in study $i$ at time $t$ takes the form
 
 $ log(H_(i k)(t)) = mu_i + beta_(1, i k) dot t^(p_1) + beta_(2, i k) dot log(t) dot bb(1)[p_1 = 0] $
 
-where $mu_i$ is a study-specific baseline (absorbing between-study differences in the overall level of risk), the power $p_1$ is chosen from the usual fractional-polynomial candidate set $(-2, -1, -0.5, 0, 0.5, 1, 2, 3)$ (with $p_1 = 0$ denoting the $log(t)$ term), and the treatment-specific coefficients $beta_(1, i k)$ and $beta_(2, i k)$ are decomposed into a study-level random effect around a network-level pooled treatment effect, in precisely the same hierarchical structure used for the log(HR) basic parameters in §§12.2–12.3. A second-order fractional polynomial adds a second time-power term and is the model actually recommended by TSD 18 for most oncology survival curves, because it can represent the early-divergence/late-convergence hazard-ratio shapes that a single-power or proportional-hazards model cannot.
+where $mu_i$ is a study-specific baseline (absorbing between-study differences in the overall level of risk), the power $p_1$ is chosen from the usual fractional-polynomial candidate set $(-2, -1, -0.5, 0, 0.5, 1, 2, 3)$ (with $p_1 = 0$ denoting the $log(t)$ term), and the treatment-specific coefficients $beta_(1, i k)$ and $beta_(2, i k)$ are decomposed into a study-level random effect around a network-level pooled treatment effect, in precisely the same hierarchical structure used for the log(HR) basic parameters in §§12.2–12.3. A second-order fractional polynomial adds a second time-power term and is often needed in practice for oncology survival curves, because it can represent the early-divergence/late-convergence hazard-ratio shapes that a single-power or proportional-hazards model cannot.
 
 Fitted this way, the model produces, for every treatment in the network, a time-varying log-hazard curve relative to the reference treatment: effectively a hazard ratio function $"HR"_k(t)$ rather than a single scalar $"HR"_k$. This is the direct generalisation, to a network and to a flexible time-varying form, of the §11.5 mechanism: instead of one pooled log(HR) multiplying a flexsurv reference hazard, we now have a pooled *time-varying* log hazard ratio function multiplying (on the log scale, additively; on the hazard scale, as a time-dependent multiplier) the same kind of Chapter-10 flexsurv-derived reference hazard.
 
 #pitfall[
-There is no widely adopted, actively maintained CRAN package that implements the full Jansen (2011) / TSD 18 multi-arm, multi-study fractional polynomial NMA of survival curves end to end — fitting the shared baseline terms, the treatment-specific fractional polynomial coefficients, the between-study random effects on those coefficients, and producing network-consistent extrapolated survival curves for every arm. This is genuinely bespoke analysis, typically built study-by-study in a Bayesian framework (WinBUGS, JAGS, or Stan, following the code structures published as appendices to TSD 18 itself and to Jansen's original paper), not a function call in an off-the-shelf R package. Any report or code example that presents a single named R function as doing this whole job should be treated with suspicion. What follows below is explicitly flagged as illustrative pseudocode / conceptual structure, not a verified function signature, precisely because asserting a fabricated function call here would be worse than admitting the gap.
+There is no widely adopted, actively maintained CRAN package that implements the full Jansen (2011) multi-arm, multi-study fractional polynomial NMA of survival curves end to end — fitting the shared baseline terms, the treatment-specific fractional polynomial coefficients, the between-study random effects on those coefficients, and producing network-consistent extrapolated survival curves for every arm. This is genuinely bespoke analysis, typically built study-by-study in a Bayesian framework (WinBUGS, JAGS, or Stan, following the code published with Jansen (2011) and Ouwens et al. (2010)), not a function call in an off-the-shelf R package. Any report or code example that presents a single named R function as doing this whole job should be treated with suspicion. What follows below is explicitly flagged as illustrative pseudocode / conceptual structure, not a verified function signature, precisely because asserting a fabricated function call here would be worse than admitting the gap.
 ]
 
 === Single-study building block with flexsurv, and the bespoke network step
@@ -654,7 +657,7 @@ fit_arm_B <- flexsurvspline(
 # arm-level log-cumulative-hazard differences across studies and
 # treatments into a network-consistent fractional polynomial
 # model, following the Bayesian model structure set out in
-# Jansen (2011) and NICE DSU TSD 18. Conceptually:
+# Jansen (2011) and Ouwens et al. (2010). Conceptually:
 #
 #   for each study i, each arm k:
 #     log(H_ik(t)) ~ mu_i + sum_j beta_{j,trt(k)} * f_j(t)
@@ -672,14 +675,14 @@ fit_arm_B <- flexsurvspline(
 # documentation directly.
 ```
 
-Once such a bespoke model is fitted (by whatever Bayesian engine the analyst chooses, following the TSD 18 appendix code as the template), the practical output is the same kind of object produced in §§12.2–12.5: a posterior distribution over the network's basic parameters, now indexed by both treatment and fractional-polynomial term, from which the analyst reconstructs a time-varying hazard-ratio function and an extrapolated survival curve for every treatment in the network relative to the chosen reference, continuing the Chapter 10 flexsurv extrapolation into a genuinely multi-arm, non-proportional-hazards setting.
+Once such a bespoke model is fitted (by whatever Bayesian engine the analyst chooses, following the published Jansen (2011) model code as the template), the practical output is the same kind of object produced in §§12.2–12.5: a posterior distribution over the network's basic parameters, now indexed by both treatment and fractional-polynomial term, from which the analyst reconstructs a time-varying hazard-ratio function and an extrapolated survival curve for every treatment in the network relative to the chosen reference, continuing the Chapter 10 flexsurv extrapolation into a genuinely multi-arm, non-proportional-hazards setting.
 
 #heor-practice[
-Before investing in a bespoke fractional-polynomial NMA, always run the much cheaper proportional-hazards network from the start of this section and visually overlay the resulting extrapolated curves against the digitised Kaplan-Meier curves for every arm. If the proportional-hazards network's extrapolated curves already track the observed KM tails reasonably well for every treatment, the added complexity, computation time, and reviewer scrutiny of a fractional-polynomial model may not be justified. Reserve the TSD 18 fractional polynomial approach for networks where there is clear, visually and statistically documented evidence of non-proportional hazards in at least one key comparison, and say so explicitly in the report rather than defaulting to the more complex model as a matter of habit.
+Before investing in a bespoke fractional-polynomial NMA, always run the much cheaper proportional-hazards network from the start of this section and visually overlay the resulting extrapolated curves against the digitised Kaplan-Meier curves for every arm. If the proportional-hazards network's extrapolated curves already track the observed KM tails reasonably well for every treatment, the added complexity, computation time, and reviewer scrutiny of a fractional-polynomial model may not be justified. Reserve the fractional polynomial approach for networks where there is clear, visually and statistically documented evidence of non-proportional hazards in at least one key comparison, and say so explicitly in the report rather than defaulting to the more complex model as a matter of habit.
 ]
 
 #agency-note[
-NICE DSU Technical Support Document 18 (Ouwens et al., "Network Meta-Analysis of Survival Data") is the authoritative reference for every modelling choice in this section: the fractional polynomial specification, the choice between first- and second-order models, the treatment of between-study heterogeneity in the time-varying terms, and the reporting standards expected for a survival NMA submitted to NICE. Any fractional-polynomial or time-varying-hazard-ratio network model presented in a dossier should cite TSD 18 directly, reproduce its recommended model-selection diagnostics (comparison of DIC across candidate fractional polynomial power sets, visual fit to each arm's observed survival data), and should not be presented as a drop-in replacement for the proportional-hazards network without that comparison.
+Jansen (2011) and Ouwens, Philips & Jansen (2010) are the key methodological references for the modelling choices in this section, and NICE DSU TSD 14 and TSD 21 cover survival extrapolation for submissions to NICE. The choices discussed here cover the fractional polynomial specification, the choice between first- and second-order models, the treatment of between-study heterogeneity in the time-varying terms, and the reporting standards expected for a survival NMA submitted to NICE. Any fractional-polynomial or time-varying-hazard-ratio network model presented in a dossier should cite these sources directly, report model-selection diagnostics (comparison of DIC across candidate fractional polynomial power sets, visual fit to each arm's observed survival data), and should not be presented as a drop-in replacement for the proportional-hazards network without that comparison.
 ]
 
 Both extensions in this section share a single underlying vulnerability: they assume that whatever is pooled across the network — a treatment effect, a regression slope, a fractional-polynomial hazard-ratio function — is *exchangeable* across the trials contributing to it, once any measured covariates have been accounted for. That assumption is exactly the one that network meta-regression's ecological-bias caveat warns us not to take for granted, and it is the assumption that breaks down most visibly when the trials in a network enrol genuinely different patient populations on characteristics that are also effect modifiers — the kind of situation where no amount of study-level covariate adjustment can substitute for patient-level information. Chapter 13, on population-adjusted indirect comparisons, takes up precisely that situation: methods such as matching-adjusted indirect comparison (MAIC) and simulated treatment comparison (STC) exist because standard NMA's exchangeability assumption, generalised and regression-adjusted as it may be, sometimes simply does not hold, and something closer to the patient level is required to make a defensible comparison at all.
@@ -701,7 +704,7 @@ rank_probs <- rank.probability(result, preferredDirection = -1)
 
 print(rank_probs)
 sucra(rank_probs)
-plot(rankogram_tb)   # rankogram: stacked probability of each rank, per treatment
+plot(rank_probs)   # rankogram: stacked probability of each rank, per treatment
 ```
 
 `rank.probability()` returns a matrix of probabilities (treatment × rank), and `plot()` on that object draws the rankogram — effectively a stacked bar chart, one bar per treatment, showing the probability mass assigned to each possible rank. `sucra()` integrates that matrix into the single SUCRA value per treatment.
@@ -725,19 +728,19 @@ print(rankogram_tb$ranking.matrix)
 ```
 
 #report-table(
-  [How to report this: Frequentist P-scores (`netmeta::netrank()`), independently verified in this session from the worked §12.3.2 arm-level data, ranked best (1) to worst (4) on treatment failure. The Bayesian SUCRA column is theoretically expected to agree closely for a well-behaved network of this size; the exact SUCRA values would need a `gemtc`/JAGS re-run to independently confirm (not available in this drafting environment) rather than being asserted without verification -- flagged for a follow-up check rather than silently left as a plausible-looking but unconfirmed number.],
+  [How to report this: frequentist P-scores (`netmeta::netrank()`) computed from the worked §12.3.2 arm-level data, ranked best (1) to worst (4) on treatment failure. The Bayesian SUCRA column would be expected to agree closely for a well-behaved network of this size, but SUCRA values require a `gemtc`/JAGS run that has not been done for this example, so no figures are given.],
   academic-table(
     columns: (1fr, auto, auto, auto),
     align: (left, right, right, center),
-    header: ([*Treatment*], [*SUCRA (Bayesian, illustrative)*], [*P-score (frequentist, verified)*], [*Rank*]),
+    header: ([*Treatment*], [*SUCRA (Bayesian)*], [*P-score (frequentist)*], [*Rank*]),
     body: (
-      [A], [not independently re-verified], [0.92], [1],
-      [B], [not independently re-verified], [0.67], [2],
-      [D], [not independently re-verified], [0.32], [3],
-      [C], [not independently re-verified], [0.08], [4],
+      [A], [not computed], [0.92], [1],
+      [B], [not computed], [0.67], [2],
+      [D], [not computed], [0.32], [3],
+      [C], [not computed], [0.08], [4],
     ),
     footer: (
-      table.cell(colspan: 4)[`small.values = "good"` (lower OR for treatment failure is better), computed via `netmeta::netrank()` on the §12.3.2 `tb_arms` data; P-scores verified by direct re-computation. The SUCRA column illustrates the expected companion Bayesian metric from §12.4's `gemtc` workflow but was not independently re-run against JAGS in this environment -- do not report its exact figures without reproducing them first.],
+      table.cell(colspan: 4)[`small.values = "good"` (lower OR for treatment failure is better), computed via `netmeta::netrank()` on the §12.3.2 `tb_arms` data (identical for the common-effect and random-effects models). SUCRA figures would come from the `gemtc` workflow of §12.4 and are not reported here.],
     ),
   ),
 ) <tab-ch12-sucra-pscore>
@@ -753,7 +756,7 @@ An NMA feeding a TB programme reimbursement or guideline submission is judged as
 
 NICE DSU TSD 2 (Dias, Welton, Sutton and Ades, 2011) — the primary methods reference cited throughout §§12.3-12.5 — implies, beyond the modelling framework itself, a concrete reporting checklist: a network diagram showing every treatment node and the trials connecting them (the `netgraph()` output from §12.3.4), a full evidence table listing every included study's design, population and outcome definitions, model fit statistics (DIC for Bayesian fits, or the common-vs-random comparison for frequentist fits), the consistency assessment results from §12.5 (node-split estimates or the design-by-treatment decomposition), and the ranking results from §12.8 reported with their uncertainty, never as a bare league table or SUCRA number alone.
 
-The ISPOR good practice task force report (Jansen et al., 2014, "Interpreting Indirect Treatment Comparisons and Network Meta-Analysis for Health-Care Decision Making") complements TSD 2 by framing the same checklist items as questions a decision-maker should ask of any submitted NMA: is the network geometry sound and fully connected for the comparisons that matter, is heterogeneity and inconsistency credibly assessed rather than merely asserted, and are the clinical and methodological similarity assumptions underlying transitivity made explicit rather than assumed by default. Where TSD 2 is the technical specification a sponsor builds against, the ISPOR paper is closer to the audit lens a payer or guideline committee applies to the finished product.
+The ISPOR good practice task force report (Jansen et al., 2011, "Interpreting Indirect Treatment Comparisons and Network Meta-Analysis for Health-Care Decision Making", Part 1, *Value in Health* 14:417-428) complements TSD 2 by framing the same checklist items as questions a decision-maker should ask of any submitted NMA: is the network geometry sound and fully connected for the comparisons that matter, is heterogeneity and inconsistency credibly assessed rather than merely asserted, and are the clinical and methodological similarity assumptions underlying transitivity made explicit rather than assumed by default. Where TSD 2 is the technical specification a sponsor builds against, the ISPOR paper is closer to the audit lens a payer or guideline committee applies to the finished product.
 
 On the systematic literature review side that feeds the network, the PRISMA-NMA extension (Hutton et al., 2015, *Annals of Internal Medicine*) adds network-specific items to the base PRISMA checklist introduced in Chapter 6: an explicit description of the network geometry, the methods used to assess transitivity across the included trials, and how multi-arm trials were handled during extraction (a multi-arm trial contributes correlated contrasts, not independent pairwise comparisons — a point the `pairwise()` and `mtc.network()` functions in §§12.3-12.4 both handle internally, but which the write-up should still describe). The PRISMA flow diagram built with the PRISMA2020 package in Chapter 6 remains the natural entry point for the SLR; PRISMA-NMA extends the checklist items reported alongside that same diagram rather than requiring a second one.
 

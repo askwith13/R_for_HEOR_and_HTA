@@ -1,4 +1,4 @@
-# Extracted from ch12_itc_nma.typ, lines 713-721
+# Extracted from ch12_itc_nma.typ, lines 720-728
 # Section: == 12.8 Ranking, SUCRA and rankograms
 # Chapter: 12
 

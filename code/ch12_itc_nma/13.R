@@ -1,4 +1,4 @@
-# Extracted from ch12_itc_nma.typ, lines 540-549
+# Extracted from ch12_itc_nma.typ, lines 547-556
 # Section: === Interpreting shrinkage of heterogeneity and inconsistency
 # Chapter: 12
 
@@ -7,6 +7,6 @@
 summary(results_unadjusted)$DIC
 summary(results_regression)$DIC
 
-# compare posterior median tau between the two models
-print(results_unadjusted$deviance$tau)
-print(results_regression$deviance$tau)
+# compare the heterogeneity SD (sd.d) between the two models
+summary(results_unadjusted)$summaries$quantiles["sd.d", "50%"]
+summary(results_regression)$summaries$quantiles["sd.d", "50%"]

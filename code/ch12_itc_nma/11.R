@@ -1,4 +1,4 @@
-# Extracted from ch12_itc_nma.typ, lines 426-439
+# Extracted from ch12_itc_nma.typ, lines 428-441
 # Section: === Node-splitting: direct vs indirect evidence on one edge
 # Chapter: 12
 

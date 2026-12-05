@@ -1,4 +1,4 @@
-# Extracted from ch12_itc_nma.typ, lines 169-191
+# Extracted from ch12_itc_nma.typ, lines 171-193
 # Section: === 12.3.2 Preparing contrast-level data: `pairwise()`
 # Chapter: 12
 

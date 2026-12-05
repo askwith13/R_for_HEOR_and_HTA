@@ -1,4 +1,4 @@
-# Extracted from ch12_itc_nma.typ, lines 92-120
+# Extracted from ch12_itc_nma.typ, lines 94-122
 # Section: === 12.2.3 Worked example: TB regimen comparison
 # Chapter: 12
 

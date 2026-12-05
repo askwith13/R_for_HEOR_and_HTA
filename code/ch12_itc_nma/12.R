@@ -1,4 +1,4 @@
-# Extracted from ch12_itc_nma.typ, lines 500-532
+# Extracted from ch12_itc_nma.typ, lines 504-539
 # Section: === Mechanics in gemtc
 # Chapter: 12
 
@@ -12,21 +12,24 @@ covariate_data <- data.frame(
   baseline_severity = c(0.41, 0.52, 0.38, 0.60, 0.47)
 )
 
-# network object as in section 12.2, then merge in the covariate
+# network object as in section 12.4, then merge in the covariate
 network <- mtc.network(
-  data.ab = arm_level_data,      # arms: study, treatment, responders, sampleSize
+  data.ab = arm_level_data,      # arm-level data frame in the format of data_long in 12.4;
+                                 # its study IDs must match covariate_data$study
   studies = covariate_data       # adds baseline_severity as a study-level column
 )
 
-# regression model: shared coefficient for baseline_severity,
-# centred on the covariate's mean across the network
+# regression model: shared coefficient for baseline_severity, with the
+# coefficient defined relative to control treatment "C"; gemtc centres and
+# standardises the covariate automatically
 model_regression <- mtc.model(
   network,
+  type        = "regression",
   linearModel = "random",
   regressor = list(
     coefficient = "shared",
-    variable   = "baseline_severity",
-    control    = list(value = mean(covariate_data$baseline_severity))
+    variable    = "baseline_severity",
+    control     = "C"
   )
 )
 

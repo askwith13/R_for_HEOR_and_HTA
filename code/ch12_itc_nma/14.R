@@ -1,4 +1,4 @@
-# Extracted from ch12_itc_nma.typ, lines 622-669
+# Extracted from ch12_itc_nma.typ, lines 629-676
 # Section: === Single-study building block with flexsurv, and the bespoke network step
 # Chapter: 12
 
@@ -32,7 +32,7 @@ fit_arm_B <- flexsurvspline(
 # arm-level log-cumulative-hazard differences across studies and
 # treatments into a network-consistent fractional polynomial
 # model, following the Bayesian model structure set out in
-# Jansen (2011) and NICE DSU TSD 18. Conceptually:
+# Jansen (2011) and Ouwens et al. (2010). Conceptually:
 #
 #   for each study i, each arm k:
 #     log(H_ik(t)) ~ mu_i + sum_j beta_{j,trt(k)} * f_j(t)
