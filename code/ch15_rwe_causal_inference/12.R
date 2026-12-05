@@ -1,4 +1,4 @@
-# Extracted from ch15_rwe_causal_inference.typ, lines 406-415
+# Extracted from ch15_rwe_causal_inference.typ, lines 418-427
 # Section: === Instrumental variables
 # Chapter: 15
 

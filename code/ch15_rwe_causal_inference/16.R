@@ -1,4 +1,4 @@
-# Extracted from ch15_rwe_causal_inference.typ, lines 515-532
+# Extracted from ch15_rwe_causal_inference.typ, lines 532-549
 # Section: === Difference-in-differences (DiD)
 # Chapter: 15
 

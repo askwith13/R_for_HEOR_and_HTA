@@ -1,4 +1,4 @@
-# Extracted from ch15_rwe_causal_inference.typ, lines 338-352
+# Extracted from ch15_rwe_causal_inference.typ, lines 350-364
 # Section: == 15.5 Doubly robust estimators and g-methods
 # Chapter: 15
 

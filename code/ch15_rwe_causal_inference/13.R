@@ -1,4 +1,4 @@
-# Extracted from ch15_rwe_causal_inference.typ, lines 456-471
+# Extracted from ch15_rwe_causal_inference.typ, lines 468-483
 # Section: === Regression discontinuity
 # Chapter: 15
 

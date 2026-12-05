@@ -1,4 +1,4 @@
-# Extracted from ch15_rwe_causal_inference.typ, lines 241-253
+# Extracted from ch15_rwe_causal_inference.typ, lines 248-260
 # Section: === Checking balance with cobalt
 # Chapter: 15
 

@@ -1,4 +1,4 @@
-# Extracted from ch15_rwe_causal_inference.typ, lines 197-213
+# Extracted from ch15_rwe_causal_inference.typ, lines 204-220
 # Section: === Matching with MatchIt
 # Chapter: 15
 

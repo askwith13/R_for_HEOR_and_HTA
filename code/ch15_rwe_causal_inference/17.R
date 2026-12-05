@@ -1,4 +1,4 @@
-# Extracted from ch15_rwe_causal_inference.typ, lines 546-558
+# Extracted from ch15_rwe_causal_inference.typ, lines 568-580
 # Section: === Interrupted time series (ITS)
 # Chapter: 15
 

@@ -438,9 +438,9 @@
 
 ### Q224 [Medium] [MCQ]
 **Chapter(s):** 15 (Real-World Evidence and Causal Inference)
-**Question:** An observational comparison of two TB regimens finds an odds ratio of 2.10 (95% CI 1.40–3.20) for treatment success, with an E-value of 3.64 for the point estimate and 2.13 for the CI limit closest to the null. How should these E-values be interpreted, per §15.9?
+**Question:** An observational comparison of two TB regimens finds an odds ratio of 2.10 (95% CI 1.40–3.20) for treatment success, with an E-value of 3.62 for the point estimate and 2.15 for the CI limit closest to the null. How should these E-values be interpreted, per §15.9?
 - A) The finding is fragile; almost any unmeasured confounder could explain it away
-- B) An unmeasured confounder would need a fairly strong, double-sided association (risk-ratio scale) with both exposure and outcome to fully explain away the result, even at the more conservative CI-limit value of 2.13 — a relatively robust finding compared to, e.g., an E-value near 1.5
+- B) An unmeasured confounder would need a fairly strong, double-sided association (risk-ratio scale) with both exposure and outcome to fully explain away the result, even at the more conservative CI-limit value of 2.15 — a relatively robust finding compared to, e.g., an E-value near 1.5
 - C) E-values of this size indicate the study must have been randomized
 - D) The E-value here proves no unmeasured confounder exists
 **Answer:** B

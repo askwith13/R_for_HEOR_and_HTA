@@ -10,7 +10,7 @@ library(dplyr)
 # is the TTE discipline, not an optional add-on.
 target_trial_protocol <- tribble(
   ~component,            ~specification,
-  "Eligibility",         "Adults starting first-line TB treatment, no prior TB Rx",
+  "Eligibility",         "Adults starting treatment for MDR/RR-TB, no prior second-line Rx",
   "Treatment strategies","Bedaquiline-containing vs standard injectable-containing regimen",
   "Assignment",          "Hypothetical randomisation at treatment initiation",
   "Time zero",           "Date of first regimen dispense (must equal eligibility date)",

@@ -1,4 +1,4 @@
-# Extracted from ch15_rwe_causal_inference.typ, lines 293-302
+# Extracted from ch15_rwe_causal_inference.typ, lines 305-314
 # Section: === A worked numeric example: IPTW ATE by hand
 # Chapter: 15
 

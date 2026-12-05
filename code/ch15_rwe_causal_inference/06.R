@@ -1,4 +1,4 @@
-# Extracted from ch15_rwe_causal_inference.typ, lines 221-233
+# Extracted from ch15_rwe_causal_inference.typ, lines 228-240
 # Section: === Weighting with WeightIt
 # Chapter: 15
 
