@@ -1,4 +1,4 @@
-# Extracted from ch17_decision_modelling.typ, lines 155-176
+# Extracted from ch17_decision_modelling.typ, lines 157-178
 # Section: == 17.4 Parameter taxonomy and distributions
 # Chapter: 17
 
