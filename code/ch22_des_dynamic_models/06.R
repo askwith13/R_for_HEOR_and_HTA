@@ -1,4 +1,4 @@
-# Extracted from ch22_des_dynamic_models.typ, lines 338-349
+# Extracted from ch22_des_dynamic_models.typ, lines 360-371
 # Section: == 22.6 Worked example: a TB screening/preventive-therapy intervention model
 # Chapter: 22
 

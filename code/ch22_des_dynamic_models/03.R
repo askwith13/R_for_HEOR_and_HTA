@@ -1,4 +1,4 @@
-# Extracted from ch22_des_dynamic_models.typ, lines 159-168
+# Extracted from ch22_des_dynamic_models.typ, lines 169-178
 # Section: == 22.3 Competing events and time-to-event sampling
 # Chapter: 22
 

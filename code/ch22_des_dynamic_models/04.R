@@ -1,4 +1,4 @@
-# Extracted from ch22_des_dynamic_models.typ, lines 217-237
+# Extracted from ch22_des_dynamic_models.typ, lines 234-254
 # Section: === Compartmental models (SIR/SEIR) with `deSolve`
 # Chapter: 22
 

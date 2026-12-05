@@ -1,4 +1,4 @@
-# Extracted from ch22_des_dynamic_models.typ, lines 71-95
+# Extracted from ch22_des_dynamic_models.typ, lines 78-105
 # Section: == 22.2 DES with `simmer`
 # Chapter: 22
 
@@ -24,4 +24,7 @@ resources <- get_mon_resources(clinic)
 
 arrivals$waiting_time <- arrivals$end_time - arrivals$start_time - arrivals$activity_time
 mean(arrivals$waiting_time)   # average minutes spent queueing for the nurse
-mean(resources$server)        # fraction of time the nurse resource is occupied
+# fraction of time the nurse is occupied: time-weighted, NOT a plain mean over logged events
+res <- resources[order(resources$time), ]
+dt  <- diff(c(res$time, 8 * 60 * 20))      # time until the next logged change (last one runs to end of run)
+sum(res$server * dt) / sum(dt)
