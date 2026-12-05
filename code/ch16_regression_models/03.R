@@ -1,4 +1,4 @@
-# Extracted from ch16_regression_models.typ, lines 262-267
+# Extracted from ch16_regression_models.typ, lines 288-293
 # Section: == 16.3 Count data and zero-inflated models
 # Chapter: 16
 

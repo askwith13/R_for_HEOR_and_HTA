@@ -125,6 +125,16 @@ predict(
 )
 ```
 
+With these 16 illustrative patients the fit converges without warnings
+(predicted success probability 0.78 for a 40-year-old smear-positive
+patient on the shortened regimen; the odds ratio for age is 0.86 per year).
+Sixteen rows is still far too few for a real analysis; the data are only
+there to make the code run. With very few rows and several predictors,
+`glm()` can hit *complete separation* — it warns "fitted probabilities
+numerically 0 or 1" and returns absurd odds ratios with enormous standard
+errors. If you see that warning, do not report the estimates; simplify the
+model, collect more data, or use a penalised (Firth-type) logistic fit.
+
 `broom::tidy(..., exponentiate = TRUE)` is doing real work here, not just
 formatting: it exponentiates the log-odds coefficients into odds ratios
 so you can report them directly. `predict(..., type = "response")`
@@ -144,7 +154,7 @@ exponentiated quantity is: an odds ratio, a rate ratio, or a cost ratio.
 ])
 
 #agency-note([
-CHEERS 2022 item 26 ("Characterising heterogeneity") and item 20 ("Study
+CHEERS 2022 item 18 ("Characterising heterogeneity") and item 22 ("Study
 parameters") both expect the statistical model underlying any
 regression-derived parameter to be named explicitly in the report — not
 just the resulting estimate. For a GLM, that means stating the family
@@ -206,6 +216,16 @@ summary(fit_mixed)
 broom.mixed::tidy(fit_mixed, effects = "fixed", exponentiate = TRUE, conf.int = TRUE)
 ```
 
+Run on this nine-row toy dataset, `glmer()` reports `boundary (singular)
+fit`: the estimated clinic variance is exactly 0 and the fixed-effect
+standard errors are large (for example 3.3 on the log-odds scale for
+regimen). That is a property of the tiny example, not of the method — three
+clinics and nine patients cannot support a variance estimate. In real
+work, a singular fit means the random-effect structure is too complex for
+the data (or the clustering is negligible); check `lme4::isSingular()`,
+simplify the random-effects terms, and do not read the output as evidence
+that clustering is absent.
+
 `lme4::glmer()` is the binomial/Poisson/gamma-family counterpart of
 `lme4::lmer()` (which fits continuous, Gaussian outcomes — the natural
 choice for repeated HRQoL scores measured on the same patient over
@@ -238,12 +258,14 @@ random-effects term costs you estimability, especially with as few
 clusters as a multi-site TB programme typically has.
 
 #agency-note([
-NICE's Decision Support Unit technical support document on evidence
-synthesis for clinical effectiveness (TSD 3) explicitly recommends a
-random-effects (hierarchical) model over a fixed-effect pooling when
-between-study — or, by direct analogy, between-clinic — heterogeneity is
-plausible, rather than treating pooled homogeneity as a safe default
-assumption.
+NICE's Decision Support Unit technical support document on the
+generalised linear modelling framework for pairwise and network
+meta-analysis (TSD 2, Chapter 12) sets out the choice between fixed- and
+random-effects models, with a random-effects (hierarchical) model the
+natural choice when between-study — or, by direct analogy,
+between-clinic — heterogeneity is plausible, rather than treating pooled
+homogeneity as a safe default assumption. (TSD 3 covers heterogeneity,
+subgroups and meta-regression.)
 ])
 
 == 16.3 Count data and zero-inflated models
@@ -506,14 +528,16 @@ tau_hat <- predict(cf)$predictions
 summary(tau_hat)
 ```
 
-A rising spread in `tau_hat` across patients is evidence of HTE; `grf`
-also provides `best_linear_projection()` and related diagnostics to
-summarise *which* covariates drive it — useful for generating hypotheses
+A wide spread in `tau_hat` across patients is only suggestive of HTE,
+because it can also be estimation noise. `grf::test_calibration()` gives
+an omnibus check (a significantly positive coefficient on
+`differential.forest.prediction` rejects the null of no heterogeneity), and
+`best_linear_projection()` summarises *which* covariates drive it — useful for generating hypotheses
 that a pre-specified subgroup analysis (§16.6) can then test formally.
 
 #figure(
   image("../images/r_generated/ch16_causal_forest_hte.png", width: 85%),
-  caption: [Distribution of per-patient estimated treatment effects (`tau_hat`) from `grf::causal_forest()` on a simulated TB-regimen dataset. The bimodal spread — one cluster near zero, another around 0.25-0.3 — is itself evidence of real heterogeneity: a single average effect (solid red line) would mask the fact that some patients benefit far more than others.]
+  caption: [Distribution of per-patient estimated treatment effects (`tau_hat`) from `grf::causal_forest()` on a simulated TB-regimen dataset. The bimodal spread — one cluster near zero, another around 0.25-0.3 — suggests heterogeneity (to be confirmed with a formal check such as `grf::test_calibration()`): a single average effect (solid red line) would mask the fact that some patients benefit far more than others.]
 ) <fig-ch16-hte>
 
 *LASSO and elastic net for variable selection.* When the candidate
@@ -552,10 +576,11 @@ HIV-negative TB patients? The question is legitimate. The danger is in
 *Pre-specified versus exploratory.* A pre-specified subgroup analysis is
 written into the statistical analysis plan before the data are
 unblinded, naming the specific subgroups and the specific interaction
-test, ideally with a stated biological or clinical rationale (ICH
-E9(R1), already introduced in Chapter 7's estimand framework, requires
-this kind of up-front specification for any subgroup finding intended to
-support a treatment claim). An exploratory or post-hoc subgroup analysis
+test, ideally with a stated biological or clinical rationale (ICH E9,
+the parent guideline that the E9(R1) estimand addendum of Chapter 7
+extends, and the EMA subgroup guideline cited at the end of this section
+expect this kind of up-front specification for any subgroup finding
+intended to support a treatment claim). An exploratory or post-hoc subgroup analysis
 slices the data after the fact — by age, sex, region, baseline severity,
 and whatever else is in the dataset — looking for "the subgroup where it
 worked." Both have a place in a report, but only the first supports a
@@ -645,9 +670,9 @@ subgroup findings — the same principles argued for above, from the
 regulator's side of the table.
 ])
 
-Chapter 16 has moved from the single regression workhorses — linear,
-logistic, Poisson/negative binomial, survival — through their
-ML-flexible and heterogeneity-aware extensions. Part III's statistical
+Chapter 16 has moved from the GLM workhorses — logistic, Poisson/negative
+binomial and gamma — through mixed-effects, zero-inflated, quantile and
+ordinal models to ML-flexible and heterogeneity-aware extensions. Part III's statistical
 toolkit is now in place: estimating effects, adjusting for confounding,
 pooling across studies, and characterising who responds differently.
 Chapter 17 opens Part IV, Decision-Analytic Modelling, and shifts the

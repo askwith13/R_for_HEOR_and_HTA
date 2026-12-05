@@ -1,4 +1,4 @@
-# Extracted from ch16_regression_models.typ, lines 490-501
+# Extracted from ch16_regression_models.typ, lines 518-529
 # Section: == 16.5 Machine learning for prediction and heterogeneity of treatment effect
 # Chapter: 16
 

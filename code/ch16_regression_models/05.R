@@ -1,4 +1,4 @@
-# Extracted from ch16_regression_models.typ, lines 385-396
+# Extracted from ch16_regression_models.typ, lines 413-424
 # Section: == 16.4 Quantile and ordinal regression
 # Chapter: 16
 
