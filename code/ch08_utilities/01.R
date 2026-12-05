@@ -1,4 +1,4 @@
-# Extracted from ch08_utilities.typ, lines 38-58
+# Extracted from ch08_utilities.typ, lines 40-60
 # Section: == 8.2 Value sets and scoring in R (eq5d)
 # Chapter: 8
 
