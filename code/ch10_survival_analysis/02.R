@@ -1,4 +1,4 @@
-# Extracted from ch10_survival_analysis.typ, lines 56-63
+# Extracted from ch10_survival_analysis.typ, lines 58-65
 # Section: == 10.1 Kaplan-Meier and life tables
 # Chapter: 10
 

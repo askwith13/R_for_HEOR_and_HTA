@@ -24,8 +24,10 @@ and builds it out properly. Here is the roadmap: start with the
 model-free Kaplan-Meier curve (§10.1), move to fitting a parametric
 curve so you can extrapolate beyond the trial's follow-up (§10.2-§10.6),
 check and handle cases where the simple "constant hazard ratio"
-assumption breaks down (§10.7-§10.9), extend to pathways with more than
-one possible outcome (§10.10-§10.11), and finish with exactly what a
+assumption breaks down (§10.7-§10.8), anchor the extrapolated tail with
+external data and background mortality (§10.9), extend to pathways with
+more than one possible outcome (§10.10), reconstruct patient-level data
+from published curves (§10.11), and finish with exactly what a
 submission needs to report to satisfy NICE's own written guidance on
 this topic (§10.12). Each section builds on the last, so read them in
 order the first time through.
@@ -178,9 +180,9 @@ Because splines are piecewise and fit the observed data very closely, they are e
     header: ([*Knots (k)*], [*Parameters*], [*-2LogLik*], [*AIC*], [*BIC*], [*Notes*]),
     body: (
       [0 (Weibull-equivalent)], [2], [799.1], [803.1], [808.5], [Baseline; equivalent to standard Weibull on the hazard scale],
-      [1], [3], [793.4], [799.4], [807.1], [Captures an early hazard bend not visible in k = 0],
-      [2], [4], [791.0], [799.0], [809.0], [Marginal AIC gain over k = 1; extra knot not clinically motivated],
-      [3], [5], [790.1], [800.1], [812.3], [BIC increases versus k = 1-2: additional flexibility not supported by sample size],
+      [1], [3], [793.4], [799.4], [807.5], [Captures an early hazard bend not visible in k = 0],
+      [2], [4], [791.0], [799.0], [809.8], [Marginal AIC gain over k = 1; extra knot not clinically motivated],
+      [3], [5], [790.1], [800.1], [813.6], [BIC increases versus k = 1-2: additional flexibility not supported by sample size],
     ),
     footer: (table.cell(colspan: 6)[*Selected:* k = 1 for the base case -- lowest BIC and the smallest model whose extra flexibility tracks a plausible early hazard change; k >= 2 shows the AIC-chasing pattern flagged in the pitfall above.],),
   ),
@@ -285,7 +287,7 @@ A *landmark* approach is the simplest practical version of this idea for extrapo
 library(survival)
 library(flexsurv)
 
-landmark_time <- 24  # months; chosen where KM data becomes sparse
+landmark_time <- 12  # months; end of the active-treatment phase (as in the figure above)
 
 fit_pw <- survival::survSplit(
   Surv(time, status) ~ .,
@@ -304,10 +306,11 @@ In practice, the economic-model-facing version of a landmark approach is often s
 
 ```r
 tail_data <- subset(tb_followup, time > landmark_time)
+tail_data$entry <- landmark_time   # left truncation: only patients alive at the landmark
 
 fit_tail <- flexsurvspline(
-  Surv(time, status) ~ 1,
-  data = tb_followup,
+  Surv(entry, time, status) ~ 1,
+  data = tail_data,
   k = 1,
   scale = "hazard"
 )
@@ -361,7 +364,7 @@ AIC and BIC rank goodness-of-fit *to the observed data*, penalised for the numbe
       [Log-normal], [2], [801.1], [805.1], [810.5],
       [Generalised gamma], [3], [795.9], [801.9], [809.9],
     ),
-    footer: (table.cell(colspan: 5)[*Gompertz selected for the base case*: lowest AIC among two-parameter families and a clinically plausible extrapolated tail; generalised gamma's marginally lower AIC did not outweigh its less stable shape-parameter estimate (§10.2).],),
+    footer: (table.cell(colspan: 5)[*Gompertz selected for the base case*: lowest AIC of all six distributions and a clinically plausible extrapolated tail; the generalised gamma, with the lowest -2LogLik but one extra parameter, has a higher AIC (801.9 vs 800.8) and a less stable shape-parameter estimate (§10.2).],),
   ),
 ) <tab-ch10-aic-bic>
 
@@ -540,7 +543,7 @@ bind_rows(model = model_est, external = external_est)
 
 === Background mortality as a plausibility bound
 
-§8.5 introduced layering age- and sex-matched general-population mortality beneath disease-specific mortality once the disease-specific hazard falls below the general-population hazard — the standard device for making sure a chronic-disease model does not extrapolate a disease-specific survival curve indefinitely below what a healthy member of the same population would experience. In extrapolation, that convention becomes a *constraint*, not just a modelling convenience: a national life table (read in as plain CSV/Excel via `readr::read_csv()` or `readxl::read_excel()`, per Ch.5) sets the ceiling on hazard, so predicted survival should never fall below the general-population curve for the matching age-sex strata.
+§8.5 introduced layering age- and sex-matched general-population mortality beneath disease-specific mortality once the disease-specific hazard falls below the general-population hazard — the standard device for making sure a chronic-disease model does not extrapolate a disease-specific survival curve indefinitely below what a healthy member of the same population would experience. In extrapolation, that convention becomes a *constraint*, not just a modelling convenience: a national life table (read in as plain CSV/Excel via `readr::read_csv()` or `readxl::read_excel()`, per Ch.5) sets a floor on hazard, so predicted survival should never rise above the general-population curve for the matching age-sex strata.
 
 ```r
 library(readr)
@@ -563,7 +566,7 @@ combined_hazard
 ]
 
 #pitfall[
-  A parametric curve with a poorly chosen tail shape (e.g. a log-normal or log-logistic fitted mainly to capture early-curve flexibility) can imply a long-term hazard that *decreases* with age, eventually crossing below general-population survival — biologically implausible for almost any serious disease. Plot the extrapolated curve against the life-table curve over the full model horizon as a standard diagnostic, not an edge-case check; NICE DSU TSD 14 reviewers routinely flag curves that cross.
+  A parametric curve with a poorly chosen tail shape (e.g. a log-normal or log-logistic fitted mainly to capture early-curve flexibility) can imply a long-term hazard that *decreases* with age, eventually crossing above general-population survival — biologically implausible for almost any serious disease. Plot the extrapolated curve against the life-table curve over the full model horizon as a standard diagnostic, not an edge-case check; NICE DSU TSD 14 reviewers routinely flag curves that cross.
 ]
 
 === Expert elicitation for structural and tail uncertainty
@@ -617,7 +620,8 @@ msdat <- msprep(
 )
 
 cox_trans <- coxph(Surv(Tstart, Tstop, status) ~ strata(trans), data = msdat)
-msf <- msfit(cox_trans, trans = tmat)
+msf <- msfit(cox_trans, trans = tmat)   # cumulative hazards per transition
+pt  <- probtrans(msf, predt = 0)        # transition probabilities from time 0
 ```
 
 #figure(
@@ -625,7 +629,7 @@ msf <- msfit(cox_trans, trans = tmat)
   caption: [The 4-state TB treatment pathway encoded by `transMat()` above: Treatment Success can move to Failure or Death; Failure can move to Retreatment or Death; Retreatment can only move to Death, which is reachable from every state as a competing risk.],
 ) <fig-ch10-tb-pathway-states>
 
-`msprep()` is doing the unglamorous but essential work: for every patient and every transition they were at risk of, it creates a row with a start time, stop time, and event indicator, in the "counting process" format `coxph()` expects when combined with `Surv(Tstart, Tstop, status)`. `msfit()` then assembles the fitted cumulative hazards per transition into the full set of transition probabilities — the quantity that actually populates a multi-state Markov cohort model's transition-probability matrix.
+`msprep()` is doing the unglamorous but essential work: for every patient and every transition they were at risk of, it creates a row with a start time, stop time, and event indicator, in the "counting process" format `coxph()` expects when combined with `Surv(Tstart, Tstop, status)`. `msfit()` then returns the fitted cumulative hazards for each transition; passing that object to `mstate::probtrans()` converts them into state-occupation and transition probabilities — the quantity that actually populates a multi-state Markov cohort model's transition-probability matrix.
 
 === Parametric extrapolation of transition-specific hazards with `flexsurv`
 
@@ -634,7 +638,7 @@ msf <- msfit(cox_trans, trans = tmat)
 ```r
 library(flexsurv)
 
-transition_fits <- lapply(1:3, function(k) {
+transition_fits <- lapply(seq_len(max(tmat, na.rm = TRUE)), function(k) {  # all 5 transitions
   flexsurvreg(
     Surv(Tstart, Tstop, status) ~ 1,
     data = subset(msdat, trans == k),
@@ -669,13 +673,14 @@ The reconstruction is necessarily approximate — it cannot recover information 
 ```r
 library(IPDfromKM)
 
-# Step 1: digitize the curve (coordinates read from the published figure,
-# e.g. via a digitizer such as WebPlotDigitizer or Engauge)
-preprocessed <- getpoints(
-  dat     = digitized_coordinates,
-  tot.events = NULL,
-  trisk   = risk_table_times,
-  nrisk.data = risk_table_numbers
+# Step 1: digitize the curve outside R (e.g. WebPlotDigitizer, Engauge, ScanIt),
+# or inside R with IPDfromKM::getpoints() on a PNG image, then pre-process the
+# coordinates together with the risk table
+preprocessed <- preprocess(
+  dat   = digitized_coordinates,   # two columns: time, survival
+  trisk = risk_table_times,
+  nrisk = risk_table_numbers,
+  maxy  = 1                        # 1 if survival is a proportion, 100 if a percentage
 )
 
 # Step 2: getIPD() runs the Guyot et al. algorithm to back-calculate
@@ -694,7 +699,7 @@ ipd_fit <- flexsurv::flexsurvreg(
 )
 ```
 
-Exact argument names vary slightly by `IPDfromKM` version — consult `?getpoints` and `?getIPD` in your installed version before relying on a specific call signature; the purpose and overall two-step workflow (digitize-and-anchor, then back-calculate) is stable across versions.
+Exact argument names can vary by `IPDfromKM` version — consult `?preprocess` and `?getIPD` in your installed version before relying on a specific call signature; the purpose and overall two-step workflow (digitize-and-anchor, then back-calculate) is stable across versions.
 
 #pitfall[
   Reconstructed IPD is a statistical approximation layered on top of an already-approximate digitization step. Two failure modes recur in practice: (1) mis-reading the risk-table time points so they don't align with the digitized curve's x-axis grid, which silently corrupts the back-calculated event counts for every later interval; and (2) over-trusting the reconstructed tail — KM curves are read least precisely in their sparse, high-censoring right tail, which is exactly the region §10.9's extrapolation choice is most sensitive to. Always refit a KM curve to the reconstructed IPD and visually overlay it on the original published figure before using the reconstruction for anything downstream.

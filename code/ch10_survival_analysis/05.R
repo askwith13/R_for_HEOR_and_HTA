@@ -1,4 +1,4 @@
-# Extracted from ch10_survival_analysis.typ, lines 117-121
+# Extracted from ch10_survival_analysis.typ, lines 121-125
 # Section: == 10.2 Parametric models
 # Chapter: 10
 

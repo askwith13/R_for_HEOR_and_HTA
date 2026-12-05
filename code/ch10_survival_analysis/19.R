@@ -1,4 +1,4 @@
-# Extracted from ch10_survival_analysis.typ, lines 523-533
+# Extracted from ch10_survival_analysis.typ, lines 532-542
 # Section: === Anchoring with external data
 # Chapter: 10
 

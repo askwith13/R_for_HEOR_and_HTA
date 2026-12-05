@@ -1,4 +1,4 @@
-# Extracted from ch10_survival_analysis.typ, lines 539-553
+# Extracted from ch10_survival_analysis.typ, lines 548-562
 # Section: === Background mortality as a plausibility bound
 # Chapter: 10
 

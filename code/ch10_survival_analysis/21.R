@@ -1,4 +1,4 @@
-# Extracted from ch10_survival_analysis.typ, lines 592-615
+# Extracted from ch10_survival_analysis.typ, lines 601-625
 # Section: === Data preparation and fitting with `mstate`
 # Chapter: 10
 
@@ -23,4 +23,5 @@ msdat <- msprep(
 )
 
 cox_trans <- coxph(Surv(Tstart, Tstop, status) ~ strata(trans), data = msdat)
-msf <- msfit(cox_trans, trans = tmat)
+msf <- msfit(cox_trans, trans = tmat)   # cumulative hazards per transition
+pt  <- probtrans(msf, predt = 0)        # transition probabilities from time 0

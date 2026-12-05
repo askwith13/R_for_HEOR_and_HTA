@@ -1,4 +1,4 @@
-# Extracted from ch10_survival_analysis.typ, lines 487-494
+# Extracted from ch10_survival_analysis.typ, lines 496-503
 # Section: === Covariates on ancillary (shape) parameters
 # Chapter: 10
 

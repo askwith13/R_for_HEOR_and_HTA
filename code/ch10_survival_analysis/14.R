@@ -1,4 +1,4 @@
-# Extracted from ch10_survival_analysis.typ, lines 405-412
+# Extracted from ch10_survival_analysis.typ, lines 414-421
 # Section: === Testing the proportional hazards assumption
 # Chapter: 10
 
