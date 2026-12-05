@@ -39,18 +39,18 @@ Practically, what does the template expect from an R-based analyst? Four deliver
 
 Outside the UK, five agencies dominate the practical experience of most R-based HEOR analysts, and each has its own methodological personality distinct enough that a model built strictly to the NICE reference case will not drop in unchanged. This section tours each briefly, grounding every claim in the named guideline documents already introduced in the Chapter 1 agency comparison table.
 
-Canada's CADTH (Canadian Agency for Drugs and Technologies in Health) publishes its own *Guidelines for the Economic Evaluation of Health Technologies in Canada*, which specifies a public healthcare payer perspective as the reference case, a lifetime time horizon by default, and -- distinctively relative to NICE -- an explicit expectation that CADTH's own reviewers will conduct an independent *reanalysis* of the submitted model using the company's own code wherever feasible, rather than relying solely on a critique narrative. This reanalysis culture is the single most important practical fact for an R-based submission to Canada: your model needs to run cleanly on someone else's machine, with someone else's parameter overrides, on the first attempt.
+Canada's Drug Agency (CDA-AMC), known until May 2024 as CADTH (the Canadian Agency for Drugs and Technologies in Health) and still abbreviated CADTH in much of the literature and in this chapter, publishes its own *Guidelines for the Economic Evaluation of Health Technologies in Canada*, which specifies a publicly funded healthcare payer perspective as the reference case, a time horizon long enough to capture all relevant differences in costs and outcomes, a 1.5% annual discount rate for both costs and outcomes (with 0% and 3% as non-reference sensitivity analyses), and -- distinctively relative to NICE -- an explicit expectation that CADTH's own reviewers will conduct an independent *reanalysis* of the submitted model using the company's own code wherever feasible, rather than relying solely on a critique narrative. This reanalysis culture is the single most important practical fact for an R-based submission to Canada: your model needs to run cleanly on someone else's machine, with someone else's parameter overrides, on the first attempt.
 
-Australia's Pharmaceutical Benefits Advisory Committee (PBAC) works from the *PBAC Guidelines* (Version 5.0, 2016, as already cited in Chapter 29's discussion of its stepped economic evaluation process), which lay out a five-step submission structure and are unusually prescriptive about sensitivity and uncertainty analysis -- PBAC submissions are expected to present not just a PSA but a structured multivariate sensitivity narrative explaining *which* parameters drive uncertainty and why, reflecting PBAC's long institutional emphasis on uncertainty as a decision-relevant quantity in its own right rather than a compliance checkbox.
+Australia's Pharmaceutical Benefits Advisory Committee (PBAC) works from the *PBAC Guidelines* (Version 5.0, 2016; its stepped approach to economic evaluation appears in the Chapter 1 agency table, and its requirement for an editable electronic model is discussed in Chapter 29), which are unusually prescriptive about sensitivity and uncertainty analysis -- PBAC submissions are expected to present not just a PSA but a structured multivariate sensitivity narrative explaining *which* parameters drive uncertainty and why, reflecting PBAC's long institutional emphasis on uncertainty as a decision-relevant quantity in its own right rather than a compliance checkbox.
 
 Germany's combination of the Federal Joint Committee (G-BA) and the Institute for Quality and Efficiency in Health Care (IQWiG) runs what the Chapter 1 table flagged as *early benefit assessment* (Fruhe Nutzenbewertung) under the AMNOG process -- methodologically distinctive because it is explicitly not a cost-effectiveness exercise in the NICE/CADTH sense. IQWiG's *General Methods* paper, its standing methods document, centres the assessment on patient-relevant outcomes (mortality, morbidity, health-related quality of life, safety) relative to an appropriate comparator therapy, with the *additional benefit* rating (from "major" down to "no proven additional benefit") feeding directly into price negotiation rather than into an ICER-versus-threshold decision. An R model built around QALYs and an ICER therefore needs substantial reworking -- not relabeling -- to serve a German submission, since the core decision-relevant output is a benefit categorisation, not a cost per QALY.
 
-ICER (the Institute for Clinical and Economic Review) occupies a different institutional position again: it is a US non-government, non-statutory body, so its value-assessment framework reports do not bind any payer directly, yet they carry substantial influence over US payer and pharmacy-benefit negotiations precisely because no statutory US HTA body fills that role. ICER's reports typically present both a traditional cost-per-QALY analysis and an equal-value-of-life-years-gained variant, reflecting ongoing US debate over QALY-based valuation.
+ICER (the Institute for Clinical and Economic Review) occupies a different institutional position again: it is a US non-government, non-statutory body, so its value-assessment framework reports do not bind any payer directly, yet they carry substantial influence over US payer and pharmacy-benefit negotiations precisely because no statutory US HTA body fills that role. ICER's reports typically present both a traditional cost-per-QALY analysis and an equal-value-of-life-years-gained (evLYG) variant, reflecting ongoing US debate over QALY-based valuation. Its health-benefit price benchmarks are anchored to a threshold range of \$100,000-\$150,000 per QALY or evLYG, with costs and outcomes discounted at 3% per year.
 
-France's Haute Autorite de Sante (HAS) publishes its own *Economic Evaluation Guidance*, which like NICE centres cost-utility analysis and QALYs, but applies a different discount rate convention and a collective (broader societal) costing orientation for certain analyses rather than a strict payer-only perspective, alongside its distinctive *clinical added value* (ASMR) rating that, similarly to the German system, interacts with price negotiation rather than operating purely through a cost-effectiveness threshold.
+France's Haute Autorite de Sante (HAS) publishes its own *Economic Evaluation Guidance*, which like NICE centres cost-utility analysis and QALYs, but applies a different discount rate convention (the French public rate, 2.5% per year for horizons under 30 years, declining gradually to a floor of 1.5% beyond that) and a collective (broader societal) costing orientation for certain analyses rather than a strict payer-only perspective, alongside its distinctive *clinical added value* (ASMR) rating that, similarly to the German system, interacts with price negotiation rather than operating purely through a cost-effectiveness threshold.
 
 #pitfall[
-  Do not assume a single global reference case that you can satisfy once and relabel for each market. Discount rates, perspective (payer-only versus societal), comparator selection rules, and even the *type* of decision the economic analysis is meant to inform (threshold-based acceptance versus price negotiation input) genuinely differ across CADTH, PBAC, IQWiG/G-BA, HAS, and NICE. A model architected so that perspective, discount rate, and comparator are parameters rather than hard-coded constants (the pattern recommended in Chapter 30) turns a multi-market submission from a rebuild into a re-parameterisation -- but only if that flexibility was designed in from the start.
+  Do not assume a single global reference case that you can satisfy once and relabel for each market. Discount rates, perspective (payer-only versus societal), comparator selection rules, and even the *type* of decision the economic analysis is meant to inform (threshold-based acceptance versus price negotiation input) genuinely differ across CADTH, PBAC, IQWiG/G-BA, HAS, and NICE. A model architected so that perspective, discount rate, and comparator are parameters rather than hard-coded constants (the parameterised-function pattern used in Chapters 17-27 and 29, then packaged as in Chapter 30) turns a multi-market submission from a rebuild into a re-parameterisation -- but only if that flexibility was designed in from the start.
 ]
 
 #agency-note[
@@ -59,7 +59,7 @@ France's Haute Autorite de Sante (HAS) publishes its own *Economic Evaluation Gu
 
 == 31.3 HTA in India: HTAIn, the Indian reference case, and Ayushman Bharat PM-JAY
 
-India's Health Technology Assessment in India (HTAIn) initiative, housed within the Department of Health Research and briefly introduced in the Chapter 1 agency table, is the youngest institution in this chapter's tour, and it is worth being honest about what that means in practice rather than overstating its methodological specificity. HTAIn has published its own *HTAIn Reference Case for Economic Evaluation*, drawing explicitly on ISPOR good-practice guidance for the core structural choices -- a public healthcare system perspective, QALYs or disability-adjusted life years depending on the assessment, and PSA expected as part of a complete submission, broadly similar in shape to the NICE/CADTH pattern this chapter opened with. But as the Chapter 1 table already flagged, the Indian reference case is still maturing: compared with NICE's multi-decade DSU TSD series or CADTH's established reanalysis culture, HTAIn's guidance leaves more methodological choices (discount rate conventions in edge cases, comparator selection rules for therapy areas without an established standard of care, handling of equity considerations) to case-by-case judgement rather than codified precedent. An analyst working on an India-facing submission should treat HTAIn's reference case as a genuine and binding starting point, not as a document with a NICE-DSU-equivalent depth of precedent to lean on for every modelling decision.
+India's Health Technology Assessment in India (HTAIn) initiative, housed within the Department of Health Research and briefly introduced in the Chapter 1 agency table, is the youngest institution in this chapter's tour, and it is worth being honest about what that means in practice rather than overstating its methodological specificity. HTAIn has published its own *HTAIn Reference Case for Economic Evaluation*, drawing explicitly on ISPOR good-practice guidance for the core structural choices -- an abridged societal perspective (direct medical and non-medical costs borne by the payer and the patient) with results also presented separately from the healthcare payer perspective, a 3% annual discount rate for costs and outcomes, QALYs or disability-adjusted life years depending on the assessment, and PSA expected as part of a complete submission, broadly similar in shape to the NICE/CADTH pattern this chapter opened with. But as the Chapter 1 table already flagged, the Indian reference case is still maturing: compared with NICE's multi-decade DSU TSD series or CADTH's established reanalysis culture, HTAIn's guidance leaves more methodological choices (discount rate conventions in edge cases, comparator selection rules for therapy areas without an established standard of care, handling of equity considerations) to case-by-case judgement rather than codified precedent. An analyst working on an India-facing submission should treat HTAIn's reference case as a genuine and binding starting point, not as a document with a NICE-DSU-equivalent depth of precedent to lean on for every modelling decision.
 
 #difficult-terminology("Ayushman Bharat PM-JAY")[
   Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (PM-JAY) is India's flagship public health insurance scheme, launched in 2018, providing eligible lower-income households with cashless hospitalisation cover up to a defined annual sum per family. It matters to HTA because it is the policy vehicle that many HTAIn technology assessments ultimately feed into: an assessment is not purely an academic cost-effectiveness exercise but an input into decisions about what PM-JAY's benefit package covers and at what reimbursement rate, which is the Indian analogue of what a NICE guidance recommendation does for the NHS.
@@ -138,12 +138,12 @@ Sections 31.1-31.3 introduced NICE, CADTH, PBAC, IQWiG/G-BA, HAS, ICER, and HTAI
     header: ([*Agency*], [*Perspective*], [*Discount*], [*WTP threshold*], [*Comparator*], [*Uncertainty*]),
     body: (
       [NICE (UK)], [NHS/PSS], [3.5%], [GBP20-30k/QALY (implicit range)], [All relevant NHS comparators], [PSA standard],
-      [CADTH (Canada)], [Payer primary; societal supplementary], [Per current guidance], [Not formally stated], [Canadian-practice comparators], [PSA + deterministic SA],
+      [CADTH / CDA-AMC (Canada)], [Publicly funded payer], [1.5% (costs and outcomes)], [Not formally stated], [Canadian-practice comparators], [PSA + deterministic SA],
       [PBAC (Australia)], [Healthcare system; societal considered], [5% base case], [Not fixed; case-by-case], [Displaced therapy, justified], [Strong univariate + PSA tradition],
       [IQWiG/G-BA (Germany)], [SHI perspective; efficiency-frontier], [Set federally], [No cost/QALY threshold by design], [Fixed via G-BA consultation], [Sensitivity on efficiency frontier],
-      [HAS (France)], [Collective; societal supplementary], [Varies by guidance], [Not published], [SMR/ASMR framework], [SA expected; PSA growing],
-      [ICER (USA)], [Healthcare sector; modified societal], [US Panel convention], [Tens of thousands \$/QALY], [US-practice, public input], [PSA standard],
-      [HTAIn (India)], [Societal], [Per Indian guidance], [Opportunity-cost/GDP-based, still refining], [Indian standard of care], [SA expected; PSA varies],
+      [HAS (France)], [Collective; societal supplementary], [2.5% (to 1.5% after 30 yrs)], [Not published], [SMR/ASMR framework], [SA expected; PSA growing],
+      [ICER (USA)], [Healthcare sector; modified societal], [3%], [\$100,000-150,000/QALY or evLYG (price-benchmark range)], [US-practice, public input], [PSA standard],
+      [HTAIn (India)], [Abridged societal; payer results also shown], [3%], [Opportunity-cost/GDP-based, still refining], [Indian standard of care], [SA expected; PSA varies],
     ),
     footer: none,
   ),
@@ -161,7 +161,7 @@ A few patterns are worth drawing out rather than reading the table as a flat lis
 ]
 
 #agency-note[
-  CADTH's current discount-rate and perspective guidance is set out in the *CADTH Guidelines for the Economic Evaluation of Health Technologies: Canada*. PBAC's requirements are detailed in the *PBAC Guidelines for preparing a submission* (Version 5.0, 2016), which sets out its comparator-justification and uncertainty-analysis expectations explicitly.
+  CADTH's current discount-rate and perspective guidance (1.5% per year; publicly funded payer perspective) is set out in the *Guidelines for the Economic Evaluation of Health Technologies: Canada* (4th edition), now hosted by CDA-AMC (formerly CADTH). PBAC's requirements are detailed in the *PBAC Guidelines for preparing a submission* (Version 5.0, 2016), which sets out its comparator-justification and uncertainty-analysis expectations explicitly.
 ]
 
 == 31.6 Responding to technical engagement and evidence review group critiques with R
@@ -178,27 +178,30 @@ The TB Markov model developed earlier in this book had a base-case incremental c
 
 ```r
 # Base-case PSA/ICER run (original discount rate, e.g. 3.5%)
-# run_tb_model() is the same pure TB Markov PSA function built
-# across Chapters 17-27 and packaged in Chapter 30 -- not redefined
-# here, called with its existing argument interface.
+# run_tb_model() stands for the TB Markov PSA function built
+# across Chapters 17-27 (packaged as in Chapter 30, which uses
+# run_markov_model() as its example) -- illustrative, not
+# redefined here. Discounting is passed through disc_costs and
+# disc_qalys only, so there is a single discount interface.
 base_case <- run_tb_model(
   n_sim      = 10000,
-  disc_rate  = 0.035,
   disc_costs = 0.035,
   disc_qalys = 0.035
 )
-# base_case$icer gives the committee's reference ICER,
-# built on incr_cost = -844.14, incr_qaly = 0.0720
+# The base case is dominant (incr_cost = -844.14, incr_qaly = 0.0720),
+# so report dominance and incremental NMB (about $4,444 at $50,000/QALY)
+# rather than a ratio: a negative ICER here is not interpretable (Ch. 28).
 
 # ERG technical-engagement request: "please rerun at 6% discounting"
 erg_scenario <- run_tb_model(
   n_sim      = 10000,
-  disc_rate  = 0.06,
   disc_costs = 0.06,
   disc_qalys = 0.06
 )
 
-# Compare ICERs and re-render the Quarto evidence report (Ch.28)
+# Compare incremental results (dominance status, incremental NMB, and the
+# ICER only if a scenario is no longer dominant) and re-render the Quarto
+# evidence report (Ch.28)
 # with the new scenario slotted in as an additional results section
 quarto::quarto_render(
   "tb_model_report.qmd",
@@ -206,7 +209,7 @@ quarto::quarto_render(
 )
 ```
 
-Because `run_tb_model()` accepts the discount rate as an argument rather than having it baked into the Markov transition or cost-accumulation logic, the ERG response becomes a same-day turnaround: rerun, inspect the new ICER and cost-effectiveness acceptability curve, and feed the result straight into the parameterised Quarto report from Chapter 28, which regenerates tables and plots without manual copy-paste. The committee receives a like-for-like comparison, generated by the same codebase and the same automated checks as the original submission -- which is itself a credibility signal, since reviewers can see that the "sensitivity analysis" was not a bespoke, one-off patch job.
+Because `run_tb_model()` accepts the discount rate as an argument rather than having it baked into the Markov transition or cost-accumulation logic, the ERG response becomes a same-day turnaround: rerun, inspect the new incremental results (dominance status and incremental NMB, plus the ICER if the scenario is no longer dominant) and cost-effectiveness acceptability curve, and feed the result straight into the parameterised Quarto report from Chapter 28, which regenerates tables and plots without manual copy-paste. The committee receives a like-for-like comparison, generated by the same codebase and the same automated checks as the original submission -- which is itself a credibility signal, since reviewers can see that the "sensitivity analysis" was not a bespoke, one-off patch job.
 
 #heor-practice[
   This is the moment the investment in Chapters 25-30 -- parameterisation, unit tests on the model function, version-controlled code, and an automated reporting pipeline -- actually pays off. A technical engagement deadline of a few working days is a bad time to discover that your discount rate or extrapolation choice was hardcoded three layers deep in the model logic. Build for this scenario from the start, not after the first ERG report arrives.
