@@ -1,4 +1,4 @@
-# Extracted from ch27_calibration_validation.typ, lines 226-249
+# Extracted from ch27_calibration_validation.typ, lines 228-251
 # Section: === Replication
 # Chapter: 27
 

@@ -1,5 +1,5 @@
-# Extracted from ch27_calibration_validation.typ, lines 138-150
-# Section: == 27.2 Cross-validation of model structure
+# Extracted from ch27_calibration_validation.typ, lines 140-152
+# Section: == 27.2 Out-of-sample (hold-out) validation of model structure
 # Chapter: 27
 
 # Model was calibrated only against the 5-year target from cohort 1 (27.1).

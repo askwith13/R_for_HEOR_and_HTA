@@ -4,7 +4,7 @@
 
 #learning-objectives((
   [Calibrate an unobserved model parameter against an external target using random search and Nelder-Mead optimisation, and describe when Bayesian calibration, Approximate Bayesian Computation (ABC), or Incremental Mixture Importance Sampling (IMIS) are preferable.],
-  [Cross-validate a model's structure against held-out data, distinguishing a structural problem from a miscalibrated parameter.],
+  [Test a model's structure against held-out (out-of-sample) data, distinguishing a structural problem from a miscalibrated parameter.],
   [Write `testthat` unit tests, extreme-value tests, and a replication check to verify that a model's code does what it is intended to do.],
   [Describe the AdViSHE validation framework's domains and locate ISPOR-SMDM's own validation guidance.],
   [Apply code review, pull-request workflows, and independent "black-box" replication as organisational practices that support model credibility.],
@@ -62,7 +62,7 @@ Random search is easy to parallelize and never gets stuck in a local optimum the
 === Nelder-Mead optimization
 
 #difficult-terminology("Nelder-Mead optimization")[
-  Nelder-Mead is a numerical search algorithm for finding the input value that minimizes (or maximizes) a function, without needing calculus derivatives. It works by maintaining a small set of trial points (a "simplex" -- for one parameter, just two points; for two parameters, a triangle) and iteratively replacing the worst-performing point with a better one, reflecting, expanding or shrinking the simplex as it goes. An analogy: imagine searching for the lowest point in a foggy valley by feel alone, with a small group of people spread a few paces apart -- the person standing in the worst (highest) spot keeps moving toward where the others are lower, and the group gradually converges on the valley floor. It is slower to converge than gradient-based methods but does not require the function to be differentiable, which matters here because our model output (a result of discrete Markov cycles) is not a smooth analytic function of `p_hidden`.
+  Nelder-Mead is a numerical search algorithm for finding the input value that minimizes (or maximizes) a function, without needing calculus derivatives. It works by maintaining a small set of trial points (a "simplex" -- for one parameter, just two points; for two parameters, a triangle) and iteratively replacing the worst-performing point with a better one, reflecting, expanding or shrinking the simplex as it goes. An analogy: imagine searching for the lowest point in a foggy valley by feel alone, with a small group of people spread a few paces apart -- the person standing in the worst (highest) spot keeps moving toward where the others are lower, and the group gradually converges on the valley floor. It is slower to converge than gradient-based methods but does not require derivatives, which is convenient when a model's output is awkward to differentiate by hand (our cohort model's output is in fact a smooth polynomial in `p_hidden`, so derivative-based or bracketing methods also work).
 ]
 
 R's base `optim()` function supports Nelder-Mead directly. We define an objective function -- the squared distance between model-predicted and target mortality -- and let `optim()` search for the minimizing `p_hidden`.
@@ -86,7 +86,9 @@ p_hidden_calibrated <- fit$par
 calibration_sq_error <- fit$value
 ```
 
-Suppose this converges to `p_hidden_calibrated = 0.084`, with the model then predicting 5-year mortality of 31.7% against the 32.0% target -- a squared error of $(0.317 - 0.320)^2 = 0.0000009$, i.e. an absolute gap of 0.3 percentage points, small enough to accept as a well-calibrated fit.
+Suppose this converges to `p_hidden_calibrated = 0.084`, with the model then predicting 5-year mortality of 31.7% against the 32.0% target -- a squared error of $(0.317 - 0.320)^2 = 0.000009$, i.e. an absolute gap of 0.3 percentage points, small enough to accept as a well-calibrated fit. (These values are illustrative: `run_tb_markov()` is a placeholder for the Chapter 19 model extended with the hidden parameter, and the 32% target stands for a higher-risk registry population than the Chapter 25 base case, whose SoC arm, run in R, gives about 12.5% cumulative mortality at 5 years -- a target that low-risk model could not reach by varying `p_hidden` alone.)
+
+One practical caution: with a single free parameter, base R's `optim()` warns that Nelder-Mead is unreliable in one dimension and recommends `method = "Brent"` (with `lower` and `upper` bounds) or `optimize()`. Nelder-Mead is shown here because the same call extends unchanged to several unknown parameters; for exactly one parameter, as here, use `optimize(objective_fn, interval = c(0.001, 0.5))` instead.
 
 #report-table(
   [Calibration target vs. model-predicted value, TB Markov model, SoC arm],
@@ -129,9 +131,9 @@ IMIS is a more sample-efficient alternative to plain ABC rejection sampling, ori
   The ISPOR-SMDM Modeling Good Research Practices Task Force series (published jointly in _Medical Decision Making_ and _Value in Health_, around 2012) includes a task force report specifically on model transparency and validation, which discusses calibration as one dimension of model validation alongside face validity, internal verification, and external validation against independent data. If calibration is central to a model being submitted to a HTA body, cite the relevant task force report by its actual title and year as published -- check the exact citation in your reference manager or the ISPOR website rather than relying on a title reconstructed from memory, since task force numbering and titles across that series are easy to misattribute.
 ]
 
-== 27.2 Cross-validation of model structure
+== 27.2 Out-of-sample (hold-out) validation of model structure
 
-Calibration (27.1) answers "what parameter value makes this model fit the target?" Cross-validation of model structure asks a different, prior question: "is this the right model structure in the first place?" A model can be beautifully calibrated to match every target perfectly and still have the wrong number of health states, the wrong set of allowed transitions, or an inappropriate cycle length -- calibration can mask structural error by forcing a fit, whereas structural cross-validation tests whether the chosen structure generalizes.
+Calibration (27.1) answers "what parameter value makes this model fit the target?" Out-of-sample validation of model structure asks a different, prior question: "is this the right model structure in the first place?" A model can be beautifully calibrated to match every target perfectly and still have the wrong number of health states, the wrong set of allowed transitions, or an inappropriate cycle length -- calibration can mask structural error by forcing a fit, whereas a hold-out check tests whether the chosen structure generalizes. (In the §27.6 taxonomy this is a form of external validity against data the model never saw; the term "cross-validation" is reserved there for comparison against other, independently built models.)
 
 The core technique, borrowed from general statistical modeling, is to split available data into a _training_ portion used to calibrate or fit the model, and a _held-out_ portion used only to check predictions afterward, never touched during fitting. For our TB model, suppose the registry providing the 32% 5-year mortality calibration target actually covers two separate enrollment cohorts: an earlier cohort (used to derive the calibration target in 27.1) and a later, independent cohort for which 3-year (not 5-year) mortality was also reported, at 21%. We can use the later cohort purely as an out-of-sample check: does the model, calibrated only against the first cohort's 5-year figure, also correctly predict the second cohort's 3-year mortality, which it never saw during fitting?
 
@@ -151,15 +153,15 @@ cross_val_gap <- predicted_3yr_mortality - held_out_target
 
 If `predicted_3yr_mortality` comes out close to 0.21 (say within 1-2 percentage points), that is reassuring evidence the model's _structure_ -- not just the one calibrated parameter -- captures the underlying disease process reasonably well, because it generalizes to data it never saw. If the gap is large, the problem is not necessarily the calibrated parameter value; it may be that the model is missing a relevant health state, has an unrealistic cycle length, or omits a clinically important transition pathway, and no amount of re-calibrating `p_hidden` within the existing structure will fix a mismatch that is actually structural.
 
-A second, complementary cross-validation approach for structure specifically (rather than data splitting) is to build two or more _competing_ model structures -- for example, a 4-state model (our Chapter 19 structure) versus a 5-state model that separately distinguishes relapse from primary treatment failure -- calibrate each separately against the same training target, and then compare which structure better predicts the held-out target. The structure that generalizes better to unseen data, not merely the structure that fits the training target most closely, is the one with stronger support.
+A second, complementary approach for structure specifically (rather than data splitting) is to build two or more _competing_ model structures -- for example, a 4-state model (our Chapter 19 structure) versus a 5-state model that separately distinguishes relapse from primary treatment failure -- calibrate each separately against the same training target, and then compare which structure better predicts the held-out target. The structure that generalizes better to unseen data, not merely the structure that fits the training target most closely, is the one with stronger support.
 
 #pitfall[
-  Structural cross-validation only works if the held-out data is genuinely independent of whatever was used to build the model's assumptions in the first place. If both the training target and the "held-out" check come from the same registry, use overlapping patients, or were both already known to the model builders when they chose the model's structure (e.g. the number of health states) during Chapter 19's design phase, the held-out check is not really independent and will tend to look falsely reassuring.
+  Out-of-sample validation of structure only works if the held-out data is genuinely independent of whatever was used to build the model's assumptions in the first place. If both the training target and the "held-out" check come from the same registry, use overlapping patients, or were both already known to the model builders when they chose the model's structure (e.g. the number of health states) during Chapter 19's design phase, the held-out check is not really independent and will tend to look falsely reassuring.
 ]
 
 == 27.3 Verification: unit testing with `testthat`, extreme-value tests, replication
 
-Calibration and structural cross-validation both assume the underlying code correctly implements the intended model. _Verification_ is the separate, more basic question: does the code do what we believe it does, independent of any external calibration target? A model can be perfectly calibrated to a real-world target purely by chance, while still containing a coding error (e.g. a transition-probability matrix whose rows do not sum to 1, silently losing or creating cohort members every cycle). Verification catches this class of error directly, by testing the code's internal logic rather than its external fit.
+Calibration and out-of-sample structural validation both assume the underlying code correctly implements the intended model. _Verification_ is the separate, more basic question: does the code do what we believe it does, independent of any external calibration target? A model can be perfectly calibrated to a real-world target purely by chance, while still containing a coding error (e.g. a transition-probability matrix whose rows do not sum to 1, silently losing or creating cohort members every cycle). Verification catches this class of error directly, by testing the code's internal logic rather than its external fit.
 
 #shiny-app-box("extreme_value_test_sandbox", [Drag a transition probability across its full 0-1 range and watch the cohort survival trace degrade continuously toward each predictable mathematical extreme.])
 
@@ -175,7 +177,7 @@ Every row of a Markov transition probability matrix must sum to exactly 1, becau
 library(testthat)
 
 # tm_soc is the 4x4 transition probability matrix for the SoC arm,
-# built in Chapter 19 (rows: Well, Failed, Cured, Dead; same column order)
+# built in Chapter 19 (rows and columns: OnTx, Cured, Fail, Death, as in Chapters 19 and 25)
 test_that("SoC transition matrix rows sum to 1", {
   row_sums <- rowSums(tm_soc)
   expect_equal(row_sums, rep(1, nrow(tm_soc)), tolerance = 1e-8)
@@ -191,24 +193,24 @@ A `tolerance = 1e-8` argument is deliberate: floating-point arithmetic rarely pr
 
 === Extreme-value test
 
-An extreme-value test deliberately sets an input parameter to an implausible, extreme boundary value -- not because that value is clinically realistic, but because the model's behavior at the extreme is mathematically predictable, so any deviation from the predicted extreme behavior reveals a coding bug. If we set the "Well-on-treatment" to "Dead" annual mortality probability to exactly 1 (certain death within one cycle for every cohort member in that state), the model should report that essentially zero cohort members survive past the first cycle -- any other output means the cycling logic itself is broken, independent of whether a probability of 1 is remotely realistic for TB mortality.
+An extreme-value test deliberately sets an input parameter to an implausible, extreme boundary value -- not because that value is clinically realistic, but because the model's behavior at the extreme is mathematically predictable, so any deviation from the predicted extreme behavior reveals a coding bug. If we set the "OnTx" (on-treatment) to "Death" per-cycle mortality probability to exactly 1 (certain death within one cycle for every cohort member in that state), the model should report that essentially zero cohort members survive past the first cycle -- any other output means the cycling logic itself is broken, independent of whether a probability of 1 is remotely realistic for TB mortality.
 
 ```r
 test_that("certain mortality (p = 1) drives survivors to zero after cycle 1", {
   tm_extreme <- tm_soc
-  # Force the Well-on-treatment row to transition to Dead with certainty.
-  # Column order: Well, Failed, Cured, Dead
-  tm_extreme["Well", ] <- c(0, 0, 0, 1)
+  # Force the OnTx row to transition to Death with certainty.
+  # Column order: OnTx, Cured, Fail, Death
+  tm_extreme["OnTx", ] <- c(0, 0, 0, 1)
 
   result_extreme <- run_tb_markov_matrix(
     transition_matrix = tm_extreme,
-    starting_state    = "Well",
+    starting_state    = "OnTx",
     horizon_years      = 5
   )
 
   # After the very first cycle, zero cohort members remain alive in any
   # non-Dead state, by construction of the forced transition above.
-  survivors_after_cycle_1 <- sum(result_extreme$trace[2, c("Well", "Failed", "Cured")])
+  survivors_after_cycle_1 <- sum(result_extreme$trace[2, c("OnTx", "Cured", "Fail")])
   expect_equal(survivors_after_cycle_1, 0, tolerance = 1e-10)
 })
 ```
@@ -221,7 +223,7 @@ test_that("certain mortality (p = 1) drives survivors to zero after cycle 1", {
 
 Replication, in the verification sense used here, means confirming that running the _identical_ model code, with the _identical_ random seed and inputs, on a different machine or in a different R session produces _identical_ numeric output -- not merely "similar" output. This catches a different class of error than unit tests: platform-dependent behavior (e.g. an R package version difference changing a default argument), uncontrolled randomness (a random number generator seed that was not actually fixed everywhere it needed to be), or silent dependency on the state of a previous script run rather than a clean session.
 
-The practical check is straightforward: set the random seed explicitly at the top of the script (as the PSA code in Chapter 25 already does with `set.seed()` before drawing the 2000 parameter sets), run the full model end-to-end in a fresh R session, and save the key numeric outputs -- for example the base-case incremental cost of -dollar 844.14 and incremental QALY of 0.0720 from Chapter 25 -- to a file. Then run the same script again, either in a new session on the same machine after restarting R, or ideally on a colleague's separate machine with the same package versions installed, and confirm the newly produced numbers match the saved ones exactly (or within an extremely tight numeric tolerance consistent with floating-point arithmetic, not within a clinically-motivated tolerance band).
+The practical check is straightforward: set the random seed explicitly at the top of the script (as the PSA code in Chapter 25 already does with `set.seed()` before drawing the 2000 parameter sets), run the full model end-to-end in a fresh R session, and save the key numeric outputs -- for example the base-case incremental cost of $-\$844.14$ and incremental QALY of 0.0720 from Chapter 25 -- to a file. Then run the same script again, either in a new session on the same machine after restarting R, or ideally on a colleague's separate machine with the same package versions installed, and confirm the newly produced numbers match the saved ones exactly (or within an extremely tight numeric tolerance consistent with floating-point arithmetic, not within a clinically-motivated tolerance band).
 
 ```r
 # At the top of the master analysis script, before any random draws:
@@ -295,7 +297,7 @@ Validation is not only a property of a finished model; it is also a property of 
 
 The most direct mechanism is a *git-based pull-request review workflow*, building on the version-control practices introduced in Chapter 2. Rather than committing changes to the TB Markov model directly onto a shared branch, a modeler opens a pull request containing, for example, a change to the SoC-arm mortality transition probability. A second modeler reviews the diff, checks that the change is consistent with the cited source, re-runs the test suite from 27.3, and only then approves the merge. This produces a durable audit trail: for every parameter change in the model's history, there is a reviewed, timestamped record of who changed what, why, and who checked it.
 
-A stronger and more expensive form of independent scrutiny, common in HTA practice, is *second-modeler "black-box" replication*: a second analyst, given only the same inputs, assumptions, and target outputs as the original team -- but deliberately *not* given the original code -- builds an independent implementation of the same model from scratch. If the TB Markov model's incremental cost-effectiveness ratio from the independent build matches the original team's result within an acceptable tolerance, this is strong operational-validation evidence (AdViSHE's "other validation" domain) that is largely immune to a shared coding error, since the two implementations do not share code. Discrepancies, when they arise, are often themselves diagnostic: they tend to trace back to an ambiguous assumption in the original model specification that the two teams resolved differently, which is valuable information in its own right.
+A stronger and more expensive form of independent scrutiny, common in HTA practice, is *second-modeler "black-box" replication*: a second analyst, given only the same inputs, assumptions, and target outputs as the original team -- but deliberately *not* given the original code -- builds an independent implementation of the same model from scratch. If the TB Markov model's incremental cost-effectiveness ratio from the independent build matches the original team's result within an acceptable tolerance, this is strong operational-validation evidence (a comparison against an independently built model, in AdViSHE's "operational validation" domain) that is largely immune to a shared coding error, since the two implementations do not share code. Discrepancies, when they arise, are often themselves diagnostic: they tend to trace back to an ambiguous assumption in the original model specification that the two teams resolved differently, which is valuable information in its own right.
 
 #agency-note[
 ISPOR-SMDM guidance (Eddy et al. 2012, Task Force-7) explicitly recommends independent review and, where feasible, independent replication as part of establishing a model's credibility, precisely because a single team -- however careful -- cannot fully audit its own blind spots. Treat a clean black-box replication as meaningfully stronger evidence than a self-reported internal QA pass; budget and schedule for it on any model intended to support a high-stakes reimbursement submission.
@@ -327,15 +329,15 @@ This term is a naming collision with the statistical/machine-learning sense of c
 
 *External validity* -- also called predictive validity -- asks whether the model's *projected* outcomes, extended forward in time, match what *actually happened* in the real world once enough time has passed to observe it. This is the most demanding form of validation, because it requires real-world follow-up data that may not exist until years after the model was built; Chapter 15's real-world-evidence (RWE) methods are the natural data source for making this comparison once such data become available.
 
-*Illustrative worked example.* Suppose the TB Markov model, run forward from treatment initiation, predicts 10-year overall survival of 78% for patients on the New regimen. Suppose further that a (clearly illustrative, not an actual published figure) real-world TB cohort followed for 10 years after a comparable regimen reports observed 10-year survival of 74%. The absolute difference is:
+*Illustrative worked example.* Suppose the TB Markov model, run forward from treatment initiation, predicts 10-year overall survival of 79.8% for patients on the New regimen (the Chapter 25 base-case model, run in R: 20 six-month cycles, 1 - cumulative death = 0.7985). Suppose further that a (clearly illustrative, not an actual published figure) real-world TB cohort followed for 10 years after a comparable regimen reports observed 10-year survival of 74%. The absolute difference is:
 
-$ 78 - 74 = 4 $ percentage points.
+$ 79.8 - 74 = 5.8 $ percentage points.
 
 As a relative (percentage) difference relative to the observed figure:
 
-$ (78 - 74) / 74 times 100 approx 5.41 $ percent.
+$ (79.8 - 74) / 74 times 100 approx 7.84 $ percent.
 
-So the model's prediction is 4 percentage points higher than the illustrative observed cohort figure, or about 5.4% higher in relative terms. Whether a 4-percentage-point gap is "close enough" is a judgment call that depends on the cohort's sample size and confidence interval, the time elapsed, and how much the real-world cohort's population and care pathway diverge from the model's assumed population -- but the computation above is exactly the kind of check an external-validity exercise performs: take the model's forward-projected number, take the later-observed number for the same quantity, and quantify the gap.
+So the model's prediction is 5.8 percentage points higher than the illustrative observed cohort figure, or about 7.8% higher in relative terms. Whether a 5.8-percentage-point gap is "close enough" is a judgment call that depends on the cohort's sample size and confidence interval, the time elapsed, and how much the real-world cohort's population and care pathway diverge from the model's assumed population -- but the computation above is exactly the kind of check an external-validity exercise performs: take the model's forward-projected number, take the later-observed number for the same quantity, and quantify the gap.
 
 #report-table(
   [Illustrative external-validity comparison for 10-year survival, New regimen],
@@ -344,10 +346,10 @@ So the model's prediction is 4 percentage points higher than the illustrative ob
     align: (left, center, center),
     header: ([*Quantity*], [*Value*], [*Source*]),
     body: (
-      [Model-predicted 10-year survival], [78%], [TB Markov model, Ch. 19],
+      [Model-predicted 10-year survival], [79.8%], [TB Markov model, Ch. 25 base case],
       [Observed 10-year survival (illustrative cohort)], [74%], [Illustrative RWE comparator],
-      [Absolute difference], [4 pp], [Computed above],
-      [Relative difference], [≈5.41%], [Computed above],
+      [Absolute difference], [5.8 pp], [Computed above],
+      [Relative difference], [≈7.84%], [Computed above],
     ),
     footer: (table.cell(colspan: 3)[Figures for the observed cohort are illustrative, not drawn from a published source, and are used only to demonstrate the external-validity calculation.],),
   ),
@@ -355,7 +357,7 @@ So the model's prediction is 4 percentage points higher than the illustrative ob
 
 #figure(
   image("../images/r_generated/ch27_external_validity_comparison.png", width: 70%),
-  caption: [The external-validity comparison from the table above: model-predicted (78%) vs illustrative observed (74%) 10-year survival for the New regimen. The gap is small in absolute terms (4 percentage points) but, per the pitfall below, a single cohort comparison is evidence to weigh, not a verdict.]
+  caption: [The external-validity comparison from the table above: model-predicted (79.8%) vs illustrative observed (74%) 10-year survival for the New regimen. The gap is small in absolute terms (5.8 percentage points) but, per the pitfall below, a single cohort comparison is evidence to weigh, not a verdict.]
 ) <fig-ch27-external-validity>
 
 #pitfall[
