@@ -1,4 +1,4 @@
-# Extracted from ch19_markov_cohort.typ, lines 213-232
+# Extracted from ch19_markov_cohort.typ, lines 225-244
 # Section: == 19.6 Tunnel states and state residence time
 # Chapter: 19
 
@@ -15,8 +15,8 @@ f_fail_by_state_time <- function(state_time) {
 
 tm_tunnel <- define_transition(
   state_names = c("OnTx", "Cured", "Fail", "Death"),
-  C,    0.75,  state_time,  0.02,
-  0,    1,     0,           0,
+  C,    0.75,  f_fail_by_state_time(state_time),  0.02,
+  0,    0.99,  0,           0.01,
   0.60, 0,     C,           0.15,
   0,    0,     0,           1
 )

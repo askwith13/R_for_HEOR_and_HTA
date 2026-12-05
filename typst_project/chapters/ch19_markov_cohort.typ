@@ -2,7 +2,7 @@
 
 = Chapter 19. Markov Cohort Models
 
-Chapter 18 built the simplest decision-analytic engine -- the tree -- and closed with its §18.5 handoff pattern: a tree's terminal-leaf path probabilities seed the time-0 cohort distribution of a longer-term model. This chapter builds that longer-term model. Chapter 17's §17.2 model-type framework resolved the book's running TB example -- a choice between a 4-month rifapentine-moxifloxacin regimen (Study 31/A5349) and the 6-month standard daily regimen (2HRZE/4HR) -- to a *Markov cohort model*, diagrammed in §17.3's `DiagrammeR::grViz()` example with four states: On Treatment, Cured, Treatment Failure, Death. This chapter turns that diagram into a runnable, cost-and-QALY-producing model, first by hand in base R, then via the dedicated CRAN packages built for exactly this job.
+Chapter 18 built the simplest decision-analytic engine -- the tree -- and closed with its §18.5 handoff pattern: a tree's terminal-leaf path probabilities seed the time-0 cohort distribution of a longer-term model. This chapter builds that longer-term model. Chapter 17's §17.2 model-type framework resolved the book's running TB example -- a choice between a 4-month rifapentine-moxifloxacin regimen (Study 31/A5349) and the 6-month standard daily regimen (2HRZE/4HR) -- to a *Markov cohort model*, diagrammed in §17.3's `DiagrammeR::grViz()` example with four states: On Treatment, Cured, Treatment Failure, Death. This chapter turns that diagram into a runnable cohort model -- the transition matrix and state-occupancy trace for the TB example -- first by hand in base R, then via the dedicated CRAN packages built for exactly this job. It then shows how costs, QALYs and discounting attach to any such trace, and works a complete cost-effectiveness analysis end to end on a simpler chronic-disease example (§19.10). Attaching costs and utilities to the TB model and comparing the two regimens is left to the probabilistic analysis of Chapters 25-26.
 
 #learning-objectives((
   [Define a Markov state, transition probability and cycle, and compute a cohort trace by the roll-forward matrix-multiplication method, verifying that every transition-matrix row sums to 1 (19.1).],
@@ -91,7 +91,7 @@ for (t in seq_len(n_cycles)) {
 round(trace[c(1, 6, 11, 21), ], 4)  # cycles 0, 5, 10, 20
 ```
 
-Running this loop (independently re-verified during assembly) gives the occupancy trace below. The cohort initially pours out of On Treatment, most of it settling into Cured, a small residual fraction cycling through Fail (which keeps feeding a trickle back into OnTx and onward into Death), and Death's share climbing monotonically, as it must for an absorbing state.
+Running this loop gives the occupancy trace below. The cohort initially pours out of On Treatment, most of it settling into Cured, a small residual fraction cycling through Fail (which keeps feeding a trickle back into OnTx and onward into Death), and Death's share climbing monotonically, as it must for an absorbing state.
 
 #report-table(
   [State occupancy from the base-R cohort trace, cycles 0, 5, 10, 20 (proportion of starting cohort)],
@@ -236,8 +236,8 @@ f_fail_by_state_time <- function(state_time) {
 
 tm_tunnel <- define_transition(
   state_names = c("OnTx", "Cured", "Fail", "Death"),
-  C,    0.75,  state_time,  0.02,
-  0,    1,     0,           0,
+  C,    0.75,  f_fail_by_state_time(state_time),  0.02,
+  0,    0.99,  0,           0.01,
   0.60, 0,     C,           0.15,
   0,    0,     0,           1
 )
@@ -265,9 +265,10 @@ NICE DSU guidance -- the same Technical Support Document series already relied o
 ```r
 library(heemod)
 
-# Illustrative life-table lookup keyed on model_time (age = start_age + model_time)
+# Illustrative life-table lookup keyed on model_time (one cycle = 0.5 years,
+# so age = start_age + 0.5 * model_time); values are ANNUAL probabilities
 background_mortality <- function(model_time, start_age = 45) {
-  age <- start_age + model_time
+  age <- start_age + 0.5 * model_time
   dplyr::case_when(
     age < 50 ~ 0.01,
     age < 65 ~ 0.03,
@@ -275,10 +276,12 @@ background_mortality <- function(model_time, start_age = 45) {
   )
 }
 
-# Combine via additive hazards, cycle length = 0.5 years (6-month cycles)
-p_combined_death <- function(p_disease, model_time) {
+# Combine via additive hazards, cycle length = 0.5 years (6-month cycles).
+# p_disease is already a per-cycle probability (as in this chapter's base case);
+# the life-table probability is annual, so its hazard is scaled by the cycle length.
+p_combined_death <- function(p_disease, model_time, cycle_length = 0.5) {
   h_disease <- -log(1 - p_disease)
-  h_bg      <- -log(1 - background_mortality(model_time))
+  h_bg      <- -log(1 - background_mortality(model_time)) * cycle_length
   1 - exp(-(h_disease + h_bg))
 }
 ```
@@ -329,7 +332,7 @@ psa_draws_ontx <- dampack::rdirichlet(n = 1000, alpha = alpha_ontx)
 # each row of psa_draws_ontx sums to 1 by construction -- no post-hoc renormalisation needed
 ```
 
-A related but conceptually separate problem arises for *correlated* normal- or lognormal-distributed parameters -- for instance, if the relative treatment effect on *Cure* and the relative treatment effect on *Failure* are not independent (clinically plausible, since both are downstream of the same underlying treatment-response process), sampling them from independent univariate distributions during PSA throws away that correlation and can understate or overstate joint uncertainty. The standard device for preserving a specified correlation structure is the *Cholesky decomposition* of the correlation (or covariance) matrix: factorising it as $Sigma = L L^T$ lets you transform a vector of independent standard normal draws into a vector of correlated normal draws via $x_"correlated" = mu + L z$. In base R this is a single call to `chol()`; `heemod`'s own PSA machinery uses the `mvnfast` package internally for exactly this multivariate-normal sampling step (`mvnfast` is listed as a real `Suggests` dependency in `heemod`'s own CRAN `DESCRIPTION`). The full mechanics of building and validating a PSA correlation structure belong to Chapter 25 -- the point to carry forward here is narrower: whole transition-matrix rows need a Dirichlet, correlated continuous parameters need a Cholesky-based multivariate normal, and conflating the two (e.g. trying to "correlate" Dirichlet-sampled rows with a Cholesky step meant for normals) produces draws that no longer have a coherent probabilistic interpretation.
+A related but conceptually separate problem arises for *correlated* normal- or lognormal-distributed parameters -- for instance, if the relative treatment effect on *Cure* and the relative treatment effect on *Failure* are not independent (clinically plausible, since both are downstream of the same underlying treatment-response process), sampling them from independent univariate distributions during PSA throws away that correlation and can understate or overstate joint uncertainty. The standard device for preserving a specified correlation structure is the *Cholesky decomposition* of the correlation (or covariance) matrix: factorising it as $Sigma = L L^T$ lets you transform a vector of independent standard normal draws into a vector of correlated normal draws via $x_"correlated" = mu + L z$. In base R this is a single call to `chol()`; `heemod`'s own PSA machinery uses the `mvnfast` package internally for exactly this multivariate-normal sampling step (`mvnfast` is listed under `Imports` in `heemod`'s own CRAN `DESCRIPTION`). The full mechanics of building and validating a PSA correlation structure belong to Chapter 25 -- the point to carry forward here is narrower: whole transition-matrix rows need a Dirichlet, correlated continuous parameters need a Cholesky-based multivariate normal, and conflating the two (e.g. trying to "correlate" Dirichlet-sampled rows with a Cholesky step meant for normals) produces draws that no longer have a coherent probabilistic interpretation.
 
 == 19.9 Calibration and validation
 
@@ -378,11 +381,13 @@ To consolidate §19.1-19.9 end-to-end, this section works a complete cost-effect
   )
 )
 
-*State values*: a six-month cost of \$500 (Well) / \$8,000 (Diseased) under SoC, rising to \$3,500 (Well, reflecting the DMT's own acquisition cost) / \$11,000 (Diseased, DMT plus any added monitoring) under the new therapy; six-month utility weights of 0.90 (Well) and 0.60 (Diseased), assumed equal across arms (the DMT is assumed to slow progression, not to change the intrinsic health-state utilities conditional on being in a state).
+*State values*: a six-month cost of \$500 (Well) / \$8,000 (Diseased) under SoC, rising to \$3,500 (Well, reflecting the DMT's own acquisition cost) / \$11,000 (Diseased, DMT plus any added monitoring) under the new therapy; annual utility weights of 0.90 (Well) and 0.60 (Diseased), each multiplied by the 0.5-year cycle length when QALYs are accrued and assumed equal across arms (the DMT is assumed to slow progression, not to change the intrinsic health-state utilities conditional on being in a state).
 
 ```r
 # Base-R cohort trace with half-cycle-corrected discounting, following §19.5's pattern
-run_chronic_model <- function(tm, cost_vec, util_vec, cycles = 20, r = 0.03) {
+run_chronic_model <- function(tm, cost_vec, util_vec, cycles = 20,
+                              annual_r = 0.03, cycle_length = 0.5) {
+  r <- (1 + annual_r)^cycle_length - 1      # per-cycle rate (1.489% per 6 months)
   trace <- matrix(0, nrow = cycles + 1, ncol = 3)
   trace[1, ] <- c(1, 0, 0)                 # start: 100% Well
   for (t in 2:(cycles + 1)) {
@@ -393,7 +398,7 @@ run_chronic_model <- function(tm, cost_vec, util_vec, cycles = 20, r = 0.03) {
     avg_occ <- (trace[t, ] + trace[t + 1, ]) / 2   # half-cycle correction
     disc <- 1 / (1 + r)^t
     total_cost <- total_cost + sum(avg_occ * cost_vec) * disc
-    total_qaly <- total_qaly + sum(avg_occ * util_vec) * disc
+    total_qaly <- total_qaly + sum(avg_occ * util_vec * cycle_length) * disc  # annual utility x 0.5 yr
   }
   list(trace = trace, cost = total_cost, qaly = total_qaly)
 }
@@ -409,7 +414,7 @@ res_soc <- run_chronic_model(tm_soc, c(500, 8000, 0), c(0.90, 0.60, 0))
 res_dmt <- run_chronic_model(tm_dmt, c(3500, 11000, 0), c(0.90, 0.60, 0))
 ```
 
-Running this trace (independently re-verified during assembly) gives discounted 10-year totals of \$29,317.05 in cost and 5.5522 QALYs under SoC, and \$56,917.97 in cost and 6.6704 QALYs under DMT. The resulting incremental cost is $56917.97 - 29317.05 = 27600.92$, and the incremental QALY gain is $6.6704 - 5.5522 = 1.1181$, giving an ICER of $27600.92 \/ 1.1181 = 24685$ per QALY gained -- below a conventional \$30,000-\$50,000 willingness-to-pay threshold, so DMT would be judged cost-effective against SoC at that threshold under this illustrative parameterisation.
+Running this trace gives discounted 10-year totals of \$33,174.42 in cost and 3.0347 QALYs under SoC, and \$64,668.98 in cost and 3.6953 QALYs under DMT. The resulting incremental cost is $64668.98 - 33174.42 = 31494.56$, and the incremental QALY gain is $3.6953 - 3.0347 = 0.6606$, giving an ICER of $31494.56 \/ 0.6606 approx 47678$ per QALY gained (computed from unrounded totals; dividing the rounded figures gives 47,676). This is above a \$30,000 willingness-to-pay threshold but below \$50,000, so DMT would be judged cost-effective against SoC only at the higher of the two conventional thresholds under this illustrative parameterisation. Note two conventions in the code: the 3% annual rate is converted to a per-cycle rate of $(1.03)^(0.5) - 1 = 0.01489$, as in §19.5, and each cycle's QALYs are the annual utility weight multiplied by the 0.5-year cycle length.
 
 #report-table(
   [Chronic-disease CEA: discounted 10-year results, SoC vs DMT],
@@ -418,10 +423,10 @@ Running this trace (independently re-verified during assembly) gives discounted 
     align: (left, right, right, right, right, right),
     header: ([*Arm*], [*Cost*], [*QALYs*], [*Incr. Cost*], [*Incr. QALYs*], [*ICER*]),
     body: (
-      [Standard care (SoC)], [29,317.05], [5.5522], [--], [--], [--],
-      [Disease-modifying therapy (DMT)], [56,917.97], [6.6704], [27,600.92], [1.1181], [24,685],
+      [Standard care (SoC)], [33,174.42], [3.0347], [--], [--], [--],
+      [Disease-modifying therapy (DMT)], [64,668.98], [3.6953], [31,494.56], [0.6606], [47,678],
     ),
-    footer: (table.cell(colspan: 6)[3% annual discounting; half-cycle correction applied; 20 six-month cycles (10-year horizon). ICER = incremental cost / incremental QALYs = 27,600.92 / 1.1181.],),
+    footer: (table.cell(colspan: 6)[3% annual discounting (1.489% per cycle); half-cycle correction applied; 20 six-month cycles (10-year horizon). ICER = incremental cost / incremental QALYs = 31,494.56 / 0.6606, computed from unrounded totals.],),
   )
 ) <tab-ch19-cea>
 

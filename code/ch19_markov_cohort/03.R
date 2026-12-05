@@ -1,4 +1,4 @@
-# Extracted from ch19_markov_cohort.typ, lines 157-168
+# Extracted from ch19_markov_cohort.typ, lines 160-171
 # Section: == 19.4 Using heemod, hesim and dampack
 # Chapter: 19
 

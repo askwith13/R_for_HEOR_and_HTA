@@ -1,4 +1,4 @@
-# Extracted from ch19_markov_cohort.typ, lines 58-90
+# Extracted from ch19_markov_cohort.typ, lines 60-92
 # Section: == 19.3 Building a Markov model in base R (matrix-based approach)
 # Chapter: 19
 

@@ -2930,11 +2930,11 @@ A complete question bank for a quiz application, drawn from all 27 written chapt
 **Chapter(s):** 19 (Markov Cohort Models)
 **Question:** In the §19.10 worked chronic-disease CEA (DMT vs SoC), what ICER (per QALY) results from the discounted 10-year totals?
 - A) About £7,600 per QALY
-- B) About $24,685 per QALY
-- C) About $56,918 per QALY
+- B) About $47,678 per QALY
+- C) About $64,669 per QALY
 - D) About $1.12 per QALY
 **Answer:** B
-**Explanation:** The worked example computes incremental cost of $27,600.92 divided by incremental QALYs of 1.1181, giving "an ICER of $27600.92 / 1.1181 = 24685$ per QALY gained."
+**Explanation:** The worked example computes incremental cost of $31,494.56 divided by incremental QALYs of 0.6606, giving "an ICER of $31494.56 / 0.6606 approx 47678$ per QALY gained."
 
 ## Chapter 20: Partitioned Survival Models
 
