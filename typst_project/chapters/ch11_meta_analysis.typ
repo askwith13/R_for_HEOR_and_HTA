@@ -198,7 +198,7 @@ Do not apply Egger's test or trim-and-fill mechanically whenever you have a funn
       [Trim-and-fill adjusted (3 imputed studies)], [12], [0.88 [0.76, 1.02]], [41.7%],
     ),
     footer: (
-      table.cell(colspan: 4)[Egger's regression test: intercept $= 1.42$ (SE 0.58), $p = 0.04$, consistent with funnel-plot asymmetry; trim-and-fill shifts the pooled estimate toward the null but does not overturn it — reported as a sensitivity check, not a corrected estimate.],
+      table.cell(colspan: 4)[Egger's regression test: intercept $= 1.42$ (SE 0.58), $p = 0.04$, consistent with funnel-plot asymmetry; trim-and-fill shifts the pooled estimate toward the null but does not overturn it — reported as a sensitivity check, not a corrected estimate. With only nine studies this toy example falls below the conventional ten-study threshold, so it illustrates the layout of the report, not a reliable test.],
     ),
   ),
 ) <tab-ch11-trimfill-sensitivity>
@@ -232,7 +232,7 @@ summary(res_mod)
       [Region: high TB-burden (ref: low)], [0.18], [0.11], [(-0.04, 0.40)], [0.108],
     ),
     footer: (
-      table.cell(colspan: 5)[Test of moderators: $Q_M = 6.8$ (df = 2, $p = 0.033$); residual heterogeneity $tau^2 = 0.009$ (down from $0.015$ in the unadjusted model), residual $I^2 = 22.1%$.],
+      table.cell(colspan: 5)[Test of moderators: $Q_M = 6.8$ (df = 2, $p = 0.033$); residual heterogeneity $tau^2 = 0.009$ (down from $0.015$ in the unadjusted model), residual $I^2 = 22.1%$. Illustrative only: nine studies with two moderators is below the ten-studies-per-moderator rule of thumb, so the coefficients would be unstable in practice.],
     ),
   ),
 ) <tab-ch11-metareg-coefficients>
@@ -293,8 +293,8 @@ desc <- madad(dat)
 print(desc)
 
 # SROC curve with confidence and prediction regions
-plot(fit, sroc.type = "ruttergates")
-points(fpr(desc), sens(desc), pch = 2)
+plot(fit)                                  # SROC curve (Rutter-Gatsonis type by default)
+points(fpr(dat), sens(dat), pch = 2)       # study-level points: sens() and fpr() take the count data frame
 ```
 
 #figure(
@@ -302,10 +302,10 @@ points(fpr(desc), sens(desc), pch = 2)
   caption: [An SROC curve from `mada::reitsma()` fitted to a toy TB rapid-diagnostic-test dataset: study-level sensitivity/false-positive-rate pairs (triangles), the pooled summary point, and the 95% confidence and prediction regions — the bivariate analogue of the pairwise forest plot.],
 ) <fig-ch11-sroc>
 
-`reitsma()` fits the bivariate model (a generalised linear mixed model under the hood, modelling the logit-sensitivity/logit-specificity pair with a bivariate normal random effect) and returns pooled sensitivity and specificity with their joint uncertainty. The SROC curve (summary receiver operating characteristic curve) traces out the implied trade-off between sensitivity and specificity across the range of thresholds/studies, and is the standard visual summary for a diagnostic accuracy review — it plays a role analogous to the forest plot for pairwise meta-analysis, but captures the two correlated axes at once. `metafor::rma.mv()` can also fit an equivalent bivariate model by hand (specifying the sensitivity/specificity logits as a bivariate outcome with a random study effect), which gives more flexibility for complex covariate structures, but `mada::reitsma()` is the more direct and purpose-built route for a standard DTA review.
+`reitsma()` fits the bivariate model (a linear mixed model under the hood, modelling the logit-sensitivity/logit-specificity pair with a bivariate normal random effect and known within-study variances; a binomial generalised linear mixed model, e.g. with `lme4::glmer()`, is a valid alternative) and returns pooled sensitivity and specificity with their joint uncertainty. The SROC curve (summary receiver operating characteristic curve) traces out the implied trade-off between sensitivity and specificity across the range of thresholds/studies, and is the standard visual summary for a diagnostic accuracy review — it plays a role analogous to the forest plot for pairwise meta-analysis, but captures the two correlated axes at once. `metafor::rma.mv()` can also fit an equivalent bivariate model by hand (specifying the sensitivity/specificity logits as a bivariate outcome with a random study effect), which gives more flexibility for complex covariate structures, but `mada::reitsma()` is the more direct and purpose-built route for a standard DTA review.
 
-#difficult-terminology("generalised linear mixed model")[
-A "mixed model" is a regression that mixes two kinds of effects: *fixed* effects, which are shared, overall parameters you want to estimate once for everybody (e.g. "the average sensitivity across all studies"), and *random* effects, which let each individual study (or patient, or site) wobble around that average in its own way, with the size of that wobble itself estimated from the data. "Generalised" means the outcome doesn't have to be a plain continuous, normally-distributed number — here it is a logit-transformed proportion (sensitivity/specificity), so the model works on that transformed, bounded scale, the same trick as the logit link used elsewhere in the book. Picture it as: every study gets to have its own slightly different "true" sensitivity and specificity (the random part), but all of those study-specific values are assumed to be draws clustered around one shared underlying pair of numbers (the fixed part) — that's what lets `reitsma()` borrow strength across studies while still respecting that no two labs read a diagnostic threshold identically.
+#difficult-terminology("linear mixed model")[
+A "mixed model" is a regression that mixes two kinds of effects: *fixed* effects, which are shared, overall parameters you want to estimate once for everybody (e.g. "the average sensitivity across all studies"), and *random* effects, which let each individual study (or patient, or site) wobble around that average in its own way, with the size of that wobble itself estimated from the data. Here the outcome is a logit-transformed proportion (sensitivity/specificity), treated as approximately normal on that transformed scale with a known within-study variance — the same logit trick used elsewhere in the book. (A "generalised" linear mixed model would instead model the raw binomial counts directly; that is the alternative route via `glmer()`.) Picture it as: every study gets to have its own slightly different "true" sensitivity and specificity (the random part), but all of those study-specific values are assumed to be draws clustered around one shared underlying pair of numbers (the fixed part) — that's what lets `reitsma()` borrow strength across studies while still respecting that no two labs read a diagnostic threshold identically.
 ]
 
 #agency-note([
@@ -363,7 +363,7 @@ When some studies have proportions near 0 or 1 (common with rare events, such as
 ```r
 dat_pft <- escalc(measure = "PFT", xi = xi, ni = ni, data = dat)
 res_pft <- rma(yi, vi, data = dat_pft, method = "REML")
-predict(res_pft, transf = transf.ipft.hm, ni = dat_pft$ni)  # back-transform
+predict(res_pft, transf = transf.ipft.hm, targs = list(ni = dat_pft$ni))  # back-transform
 ```
 
 For rates (events per unit person-time, e.g. TB incidence per 100,000 person-years), the log transformation is the natural equivalent, available via `measure = "IRLN"` (incidence rate, log-transformed):
@@ -382,5 +382,5 @@ High heterogeneity ($I^2$ often exceeding 90%) is the norm rather than the excep
 ])
 
 #agency-note([
-CHEERS 2022 (Husereau et al., *Value in Health*, 2022), the reporting checklist already established in Chapter 9, item 15 requires that any pooled clinical input to a cost-effectiveness model — including a pooled prevalence or rate feeding a Markov transition probability in a later chapter — state the synthesis method, the heterogeneity statistics, and the handling of any ties to the decision model explicitly. A pooled proportion quoted in a later chapter's Markov model without a visible trail back to this section's method and heterogeneity reporting does not meet that bar.
+CHEERS 2022 (Husereau et al., *Value in Health*, 2022), the reporting checklist already used in Chapter 9, item 22 (Study parameters) requires that all analytic inputs to a cost-effectiveness model, with their values, ranges, references and uncertainty or distributional assumptions, be reported. For a pooled clinical input — including a pooled prevalence or rate feeding a Markov transition probability in a later chapter — that means stating the synthesis method and the heterogeneity statistics, and showing how the pooled estimate and its uncertainty enter the decision model. A pooled proportion quoted in a later chapter's Markov model without a visible trail back to this section's method and heterogeneity reporting does not meet that bar.
 ])

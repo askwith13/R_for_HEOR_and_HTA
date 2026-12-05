@@ -1,4 +1,4 @@
-# Extracted from ch11_meta_analysis.typ, lines 37-51
+# Extracted from ch11_meta_analysis.typ, lines 39-53
 # Section: == 11.1 Fixed-effect and random-effects models
 # Chapter: 11
 

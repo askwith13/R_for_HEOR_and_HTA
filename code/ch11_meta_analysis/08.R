@@ -1,4 +1,4 @@
-# Extracted from ch11_meta_analysis.typ, lines 280-294
+# Extracted from ch11_meta_analysis.typ, lines 284-298
 # Section: == 11.6 Diagnostic test accuracy meta-analysis
 # Chapter: 11
 
@@ -13,5 +13,5 @@ desc <- madad(dat)
 print(desc)
 
 # SROC curve with confidence and prediction regions
-plot(fit, sroc.type = "ruttergates")
-points(fpr(desc), sens(desc), pch = 2)
+plot(fit)                                  # SROC curve (Rutter-Gatsonis type by default)
+points(fpr(dat), sens(dat), pch = 2)       # study-level points: sens() and fpr() take the count data frame

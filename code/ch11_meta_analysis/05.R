@@ -1,4 +1,4 @@
-# Extracted from ch11_meta_analysis.typ, lines 171-175
+# Extracted from ch11_meta_analysis.typ, lines 175-179
 # Section: == 11.3 Publication bias and small-study effects
 # Chapter: 11
 
