@@ -1,4 +1,4 @@
-# Extracted from ch23_budget_impact.typ, lines 174-189
+# Extracted from ch23_budget_impact.typ, lines 176-191
 # Section: === Eligible population
 # Chapter: 23
 

@@ -1,4 +1,4 @@
-# Extracted from ch23_budget_impact.typ, lines 293-323
+# Extracted from ch23_budget_impact.typ, lines 295-325
 # Section: === Uptake and diffusion over the time horizon
 # Chapter: 23
 

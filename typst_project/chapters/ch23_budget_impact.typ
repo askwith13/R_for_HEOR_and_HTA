@@ -147,9 +147,9 @@ the single most common reason a BIA has to be rebuilt from scratch.
 Every budget impact model, however it is eventually coded, rests on the
 same arithmetic skeleton repeated for each year of the horizon:
 
-$ "Budget impact"_t = ("Eligible population"_t times "Uptake"_t times "Market share"_t times "Cost per patient") $
+$ "Cost"_t = sum_j ("Eligible population"_t times "Share"_(j,t) times "Cost per patient"_j) $
 
-applied separately to the reference scenario (world without the new
+where $"Share"_(j,t)$ is the proportion of the eligible population on treatment $j$ in year $t$. For the new intervention this share is the uptake (diffusion) curve; the shares of the existing treatments are what remain. The budget impact in year $t$ is the difference between this cost under the new scenario and under the reference scenario. The skeleton is applied separately to the reference scenario (world without the new
 intervention) and the new scenario (world with it), with the
 year-by-year *difference* between the two totals being the budget impact
 actually reported to the payer. Section 23.1 established *why* this
@@ -446,8 +446,8 @@ stayed on the new drug, with no allowance for discontinuation or
 non-adherence. If, in reality, 20% of patients who start the new drug
 stop within the first year, the *effective* exposed population
 generating cost (and offsetting hospitalization) is smaller than the raw
-uptake share suggests, and a model that ignores this will overstate the
-new-drug spend and understate any downstream offset actually realised.
+uptake share suggests, and a model that ignores this will overstate
+both the new-drug spend and the downstream offset actually realised.
 ]
 
 == 23.4 Scenario analyses
@@ -575,7 +575,7 @@ ggplot(plot_data, aes(x = year, y = amount, fill = measure)) +
 
 #figure(
   image("../images/r_generated/ch23_annual_cumulative_bi.png", width: 85%),
-  caption: [Annual budget impact (bars, rising from \$600,000 in Year 1 to \$6,600,000 in Year 5) with cumulative budget impact overlaid as a line (climbing to \$18,000,000 by Year 5), base-case uptake scenario from Table 23.1 (`<tab-ch23-bia-result>`), from the `ggplot2` code above.],
+  caption: [Annual budget impact (bars, rising from \$600,000 in Year 1 to \$6,600,000 in Year 5) with cumulative budget impact overlaid as a line (climbing to \$18,000,000 by Year 5), base-case uptake scenario from @tab-ch23-bia-result, from the `ggplot2` code above.],
 ) <fig-ch23-annual-cumulative-bi>
 
 #agency-note[
@@ -593,12 +593,14 @@ their ability to do that.
 ]
 
 Finally, no payer-facing BIA is complete without an explicit statement of
-which input the result is most sensitive to. In this example, that is
-unambiguously the uptake curve: moving from the base case's 55% year-5
-market share to the faster-uptake scenario's 65% increases the year-5
-new-mix spend materially, while the managed-entry-agreement scenario
-shows that a price concession on the same uptake path can claw back
-\$7,500,000 of the cumulative impact. Presenting the base case, the
+which input the result is most sensitive to, and that claim needs a
+one-way comparison behind it. In the scenarios
+run above, moving to the faster-uptake path (65% by year 5) adds
+\$5,400,000 to the cumulative impact (\$23,400,000 versus \$18,000,000),
+while the managed-entry-agreement price cut on the same uptake path
+removes \$7,500,000 (\$10,500,000). Uptake and net price are therefore both
+major drivers here, and a payer-facing report should show a proper one-way
+sensitivity table on each input (uptake, price, offset) before naming the dominant one. Presenting the base case, the
 faster-uptake case, and the MEA case side by side -- rather than a
 single number -- is what lets a budget holder see the realistic range
 they are actually planning against.
