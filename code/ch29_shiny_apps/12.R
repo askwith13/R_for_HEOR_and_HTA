@@ -1,4 +1,4 @@
-# Extracted from ch29_shiny_apps.typ, lines 472-490
+# Extracted from ch29_shiny_apps.typ, lines 474-493
 # Section: == 29.7 Security, validation and agency expectations for web-based models
 # Chapter: 29
 
@@ -14,8 +14,9 @@ output$icer_result <- renderText({
          "Please run at least 100 PSA iterations for a stable estimate.")
   )
 
-  icer <- run_markov_model(wtp = input$wtp,
-                            discount_rate = input$discount_rate,
-                            n_psa = input$n_psa)
+  draws <- run_psa(n_draws = input$n_psa,
+                   wtp = input$wtp,
+                   discount_rate = input$discount_rate)
+  icer <- compute_icer(draws)
   scales::dollar(icer)
 })

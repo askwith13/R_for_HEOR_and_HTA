@@ -1,4 +1,4 @@
-# Extracted from ch29_shiny_apps.typ, lines 547-597
+# Extracted from ch29_shiny_apps.typ, lines 550-603
 # Section: == 29.8 Case study: a transparent, reviewable submission-ready model app
 # Chapter: 29
 
@@ -35,6 +35,9 @@ server <- function(input, output, session) {
   output$download_report <- downloadHandler(
     filename = function() paste0("tb_erg_report_", Sys.Date(), ".docx"),
     content = function(file) {
+      # req() re-uses the validated PSA result, so inputs that failed
+      # validate()/need() above cannot reach the report
+      req(psa_results())
       log_event(session$token, "download_report", "triggered")
       quarto::quarto_render(
         input = "erg_report.qmd",
@@ -42,7 +45,7 @@ server <- function(input, output, session) {
         execute_params = list(
           tx_success_prob = input$tx_success_prob,
           relapse_rate    = input$relapse_rate,
-          discount_rate   = input$discount_rate,
+          discount_rate   = input$discount_rate / 100,  # percent -> fraction
           wtp             = input$wtp,
           n_psa           = input$n_psa
         )

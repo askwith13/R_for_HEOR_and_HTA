@@ -20,7 +20,7 @@ ui <- page_navbar(
       mainPanel(textOutput("icer_summary"))
     )
   ),
-  nav_panel("Cost-effectiveness plane", icon = icon("chart-scatter"),
+  nav_panel("Cost-effectiveness plane", icon = icon("chart-line"),
             plotOutput("ce_plane")),
   nav_panel("CEAC", icon = icon("chart-line"),
             plotOutput("ceac_plot"))

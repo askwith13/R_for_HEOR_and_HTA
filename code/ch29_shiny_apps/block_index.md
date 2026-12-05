@@ -12,7 +12,7 @@
 | 8 | `08.R` | == 29.5 Downloadable reports and audit trails | 326-346 |
 | 9 | `09.R` | == 29.5 Downloadable reports and audit trails | 360-377 |
 | 10 | `10.R` | == 29.6 Deployment: shinyapps.io, Posit Connect, Docker, servers | 399-410 |
-| 11 | `11.Dockerfile` | == 29.6 Deployment: shinyapps.io, Posit Connect, Docker, servers | 420-432 |
-| 12 | `12.R` | == 29.7 Security, validation and agency expectations for web-based models | 472-490 |
-| 13 | `13.R` | == 29.8 Case study: a transparent, reviewable submission-ready model app | 518-543 |
-| 14 | `14.R` | == 29.8 Case study: a transparent, reviewable submission-ready model app | 547-597 |
+| 11 | `11.Dockerfile` | == 29.6 Deployment: shinyapps.io, Posit Connect, Docker, servers | 420-434 |
+| 12 | `12.R` | == 29.7 Security, validation and agency expectations for web-based models | 474-493 |
+| 13 | `13.R` | == 29.8 Case study: a transparent, reviewable submission-ready model app | 521-546 |
+| 14 | `14.R` | == 29.8 Case study: a transparent, reviewable submission-ready model app | 550-603 |

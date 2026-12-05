@@ -64,7 +64,7 @@ The NICE Decision Support Unit's Technical Support Document series is the author
     header: ([TSD], [Subject], [Chapter]),
     body: (
       [TSD 1], [Fixed-effect vs. random-effects model choice in evidence synthesis], [11],
-      [TSD 12], [Probabilistic sensitivity analysis], [25],
+      [TSD 12], [The use of health state utility values in decision models], [8],
       [TSD 14], [Survival analysis for economic evaluation (parametric extrapolation)], [10],
       [TSD 16], [Adjusting survival time estimates in the presence of treatment switching (RPSFTM, IPCW)], [15],
       [TSD 18], [Population-adjusted indirect comparisons (MAIC, STC, ML-NMR)], [13],
