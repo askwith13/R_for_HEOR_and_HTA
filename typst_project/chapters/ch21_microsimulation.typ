@@ -37,7 +37,7 @@ Do not reach for microsimulation just because a model is "complex" or has many h
 ])
 
 #agency-note([
-Siebert et al. (2012), the ISPOR-SMDM Task Force-3 report already used in Chapter 17 to choose between decision trees, Markov models, partitioned survival models, microsimulation, and discrete event simulation, explicitly lists individual-level state-transition models as the appropriate choice once "the history of events experienced by the individual" affects future risk or cost. That is the same criterion used above, applied consistently across Chapters 17, 19, 20, and this chapter.
+Siebert et al. (2012), the ISPOR-SMDM Task Force-3 report on state-transition modelling, which distinguishes cohort from individual-level state-transition models, explicitly lists individual-level state-transition models as the appropriate choice once "the history of events experienced by the individual" affects future risk or cost. That is the same criterion used above, applied consistently across Chapters 17, 19, 20, and this chapter.
 ])
 
 == 21.2 Patient heterogeneity and history dependence
@@ -179,7 +179,7 @@ A practical check: run the *same* set of parameters (no second-order variation a
 ])
 
 #agency-note([
-Briggs et al. (2012), "Model Parameter Estimation and Uncertainty: A Report of the ISPOR-SMDM Modeling Good Research Practices Task Force-6" (*Value in Health* 15(5):835-842), is the primary published source for the exact first-order/second-order distinction used above. The Task Force report explicitly separates stochastic (first-order) uncertainty from parameter (second-order) uncertainty, and separately again from heterogeneity (Section 21.2) -- the same three-way split this chapter follows, not a simplification invented for this book. It sits alongside Siebert et al.'s state-transition Task Force-3 report (already used in Chapters 17/19/20/21.1) as a second named ISPOR-SMDM report, since Task Force-6 is specifically the uncertainty-analysis companion report in the same 2012 series.
+Briggs et al. (2012), "Model Parameter Estimation and Uncertainty: A Report of the ISPOR-SMDM Modeling Good Research Practices Task Force-6" (*Value in Health* 15(6):835-842), is the primary published source for the exact first-order/second-order distinction used above. The Task Force report explicitly separates stochastic (first-order) uncertainty from parameter (second-order) uncertainty, and separately again from heterogeneity (Section 21.2) -- the same three-way split this chapter follows, not a simplification invented for this book. It sits alongside Siebert et al.'s state-transition Task Force-3 report (already used in Chapters 17/19/20/21.1) as a second named ISPOR-SMDM report, since Task Force-6 is specifically the uncertainty-analysis companion report in the same 2012 series.
 ])
 
 == 21.5 Common random numbers
@@ -192,7 +192,7 @@ Comparing two strategies in a microsimulation means simulating two populations -
 
 In base R this is usually as simple as calling `set.seed()` with the same seed immediately before simulating each arm, and making sure the covariate-sampling and progression-sampling code runs in the same order with the same random-number calls each time -- only the transition probabilities or hazards that depend on treatment are allowed to differ between the two runs.
 
-`hesim` applies CRN by design, not as an optional setting. Its input-data construction (Section 21.6) ties a given patient and a given PSA sample to the same row of simulated data across every strategy being compared -- `hesim_data()` and `expand()` build one patient population per PSA sample, not one per strategy, so the same patient-level random draws are reused across strategies automatically.
+`hesim` helps with CRN through its input-data construction (Section 21.6): `hesim_data()` and `expand()` build one patient table and cross it with the strategies, so each patient has identical covariates under every strategy rather than being re-sampled per strategy. Reusing the same random-number stream inside the simulation itself is a separate matter: check how your simulation is seeded rather than assuming it.
 
 #pitfall([
 CRN only works if the random-number sequence stays aligned across arms. If you later add a third strategy and its simulation code calls a different number of random functions before reaching the step that matters -- one extra `rnorm()` call to sample a new covariate, say -- every subsequent draw shifts out of alignment with the other arms, and the correlation that CRN relies on silently breaks. The output will still run and look plausible. It will just no longer be variance-reduced. When adding a new arm, audit that its random-number call sequence matches the existing arms up to the point where the strategies diverge.
@@ -226,8 +226,11 @@ input_data <- expand(hesim_dat, by = c("strategies", "patients"))
 The transition model is built with `create_IndivCtstmTrans()`:
 
 ```r
+# tb_params (a hesim parameter object or fitted multi-state model), tmat (the
+# trans_mat), utility_tbl and cost_tbl (stateval_tbl objects) are assumed to be
+# defined already; they are not built in this sketch.
 trans_model <- create_IndivCtstmTrans(
-  params     = tb_params,
+  object     = tb_params,
   input_data = input_data,
   trans_mat  = tmat,
   clock      = "reset",
@@ -240,8 +243,8 @@ trans_model <- create_IndivCtstmTrans(
 Per-state costs and utilities use `create_StateVals()`:
 
 ```r
-utility_model <- create_StateVals(tbl = utility_tbl, n = 1000, hesim_data = hesim_dat)
-cost_model    <- create_StateVals(tbl = cost_tbl,    n = 1000, hesim_data = hesim_dat)
+utility_model <- create_StateVals(object = utility_tbl, n = 1000, hesim_data = hesim_dat)
+cost_model    <- create_StateVals(object = cost_tbl,    n = 1000, hesim_data = hesim_dat)
 ```
 
 These pieces assemble into a single `IndivCtstm` object (an R6 class -- see Chapter 18 §18.3 for what that means if the `Class$new(...)` / `object$method(...)` syntax below is unfamiliar), which exposes the simulation methods in a fixed order:
@@ -265,7 +268,7 @@ Siebert et al. (2012), the ISPOR-SMDM Task Force-3 taxonomy this book has used s
 
 == 21.7 Worked example: a screening programme
 
-This example is deliberately new: a tuberculosis *screening* programme, not the Chapter 19 treatment-pathway cohort model or the Chapter 20 oncology PSM. It uses five states: Healthy, Undetected TB, Detected/On Treatment, Cured, Death.
+This example is deliberately new: a tuberculosis *screening* programme, not the Chapter 19 treatment-pathway cohort model or the Chapter 20 oncology PSM. The code below simulates three states: Healthy, Undetected TB, and Detected (treatment start). Cured and Death are not entered in this sketch, and it produces detection counts only, not costs or QALYs.
 
 Two things make this a genuinely individual-level problem, not just a relabelled Markov model. First, each patient has their *own* baseline risk of developing active TB (patient heterogeneity, Section 21.2). Second, the screening strategy's benefit depends on *how long* a patient has already had undetected disease (history dependence, Section 21.2) -- screening finds disease earlier only if it is looking during the window before symptoms would have driven the patient to seek care anyway. Both require tracking individuals, not an aggregate proportion.
 
@@ -289,7 +292,10 @@ u_screen   <- matrix(runif(N * cycles), nrow = N)   # screening-detection draws
 run_arm <- function(screening = FALSE) {
   state         <- rep("Healthy", N)
   time_in_state <- rep(0L, N)
-  detected_early <- rep(FALSE, N)
+  ever_undetected <- rep(FALSE, N)
+  detected_early  <- rep(FALSE, N)   # detected (either route) within 2 years of onset
+  by_self   <- rep(FALSE, N)
+  by_screen <- rep(FALSE, N)
 
   for (t in 1:cycles) {
     undetected <- state == "Undetected TB"
@@ -297,6 +303,7 @@ run_arm <- function(screening = FALSE) {
     # Progression: Healthy -> Undetected TB
     newly_undetected <- state == "Healthy" & u_progress[, t] < baseline_risk
     state[newly_undetected] <- "Undetected TB"
+    ever_undetected[newly_undetected] <- TRUE
     time_in_state[newly_undetected] <- 0L
 
     # Self-presentation (both arms): constant 15% chance per cycle
@@ -308,20 +315,35 @@ run_arm <- function(screening = FALSE) {
     if (screening) {
       sens <- pmin(0.1 + 0.08 * time_in_state, 0.8)
       screen_detect <- undetected & !self_detect & u_screen[, t] < sens
-      detected_early[screen_detect & time_in_state < 2] <- TRUE
     }
 
     detected <- self_detect | screen_detect
+    detected_early[detected & time_in_state < 2] <- TRUE   # both arms
+    by_self[self_detect]     <- TRUE
+    by_screen[screen_detect] <- TRUE
     state[detected] <- "Detected"
     time_in_state[undetected & !detected] <-
       time_in_state[undetected & !detected] + 1L
   }
-  list(state = state, detected_early = detected_early)
+  list(state = state, ever_undetected = ever_undetected,
+       detected_early = detected_early, by_self = by_self, by_screen = by_screen)
 }
 
 result_noscreen <- run_arm(screening = FALSE)
 result_screen   <- run_arm(screening = TRUE)
+
+tally <- function(r) c(
+  ever_undetected = sum(r$ever_undetected),
+  by_self         = sum(r$by_self),
+  by_screen       = sum(r$by_screen),
+  total_detected  = sum(r$state == "Detected"),
+  detected_early  = sum(r$detected_early),
+  still_undetected = sum(r$state == "Undetected TB")
+)
+rbind(no_screening = tally(result_noscreen), screening = tally(result_screen))
 ```
+
+Running this block with `set.seed(2024)` returns the counts in the table below (the `still_undetected` column is extra: 132 patients in the no-screening arm and 47 in the screening arm are still undetected when the 20 cycles end).
 
 Because `u_progress`, `u_present` and `u_screen` are identical draws reused across both calls to `run_arm()`, patient $i$'s disease course is the same chance-driven story in both arms up to the point where the strategies' detection rules diverge -- the CRN design from Section 21.5.
 
@@ -336,10 +358,11 @@ To keep the summary table honest, report counts rather than an invented cost-eff
     align: (left, right, right, right),
     header: ([*Outcome*], [*No screening*], [*Screening*], [*Difference*]),
     body: (
-      [Patients ever Undetected TB], [312], [312], [0],
-      [Detected via self-presentation], [268], [190], [-78],
-      [Detected via screening], [--], [78], [+78],
-      [Detected within 2 years of onset], [94], [172], [+78],
+      [Patients ever Undetected TB], [560], [560], [0],
+      [Detected via self-presentation], [428], [256], [-172],
+      [Detected via screening], [--], [257], [+257],
+      [Total detected within 20 cycles], [428], [513], [+85],
+      [Detected within 2 years of onset (either route)], [169], [258], [+89],
     ),
     footer: none,
   ),
@@ -347,9 +370,9 @@ To keep the summary table honest, report counts rather than an invented cost-eff
 
 #figure(
   image("../images/r_generated/ch21_screening_detection_bars.png", width: 85%),
-  caption: [Detection pathway by arm from the chapter's own `run_arm()` common-random-numbers microsimulation (N = 1,000 patients, 20 annual cycles). Screening shifts detections earlier — 78 more patients detected within 2 years of onset — without changing the total number eventually detected, exactly the timing-shift mechanism @tab-ch21-screening reports.]
+  caption: [Detection pathway by arm from the chapter's own `run_arm()` common-random-numbers microsimulation (N = 1,000 patients, 20 annual cycles). Screening detects more patients overall (513 vs 428 within 20 cycles) and detects more of them early (258 vs 169 within 2 years of onset), as @tab-ch21-screening reports.]
 ) <fig-ch21-screening-bars>
 
-The "Patients ever Undetected TB" row is identical across arms by construction: CRN means both arms progress the same patients through disease onset in the same cycles, so any difference in the remaining rows is attributable to the detection rule, not to simulation noise. Every detection in the screening arm that would otherwise have been a self-presentation is relabelled, not double-counted -- the "Detected via self-presentation" and "Detected via screening" rows in the screening column sum to the same 268 total detections as the no-screening arm's self-presentation column, by construction of the simulation logic above. The genuine programme effect this example demonstrates is a timing shift: 78 more patients detected within 2 years of disease onset, not a change in the total number of patients who are eventually detected. Turning that timing shift into a cost or QALY gain needs a fitted dwell-time-to-severity relationship and real unit costs -- exactly the inputs Chapter 19's dampack-based PSA workflow (Section 21.4) and Chapter 25's PSA output analysis are built to carry through properly, which is why this worked example stops at the mechanism rather than inventing a monetary result.
+The "Patients ever Undetected TB" row is identical across arms by construction: CRN means both arms progress the same patients through disease onset in the same cycles, so any difference in the remaining rows is attributable to the detection rule, not to simulation noise. The two detection routes in the screening column (256 self-presented + 257 screen-detected) sum to 513 detections, against 428 in the no-screening arm. Screening therefore does two things here, not one: it relabels some detections that would have been self-presentations (172 fewer self-presentations) and it also finds 85 additional patients within the 20-cycle horizon who had not yet self-presented (132 patients are still undetected at the end of the no-screening arm, 47 in the screening arm). It also moves detection earlier: 258 versus 169 patients are detected within 2 years of disease onset, 89 more. Turning that timing shift into a cost or QALY gain needs a fitted dwell-time-to-severity relationship and real unit costs -- exactly the inputs Chapter 19's dampack-based PSA workflow (Section 21.4) and Chapter 25's PSA output analysis are built to carry through properly, which is why this worked example stops at the mechanism rather than inventing a monetary result.
 
 Chapter 22 continues this chapter's individual-level thinking in a different direction: discrete event simulation (DES) and dynamic transmission models, which drop the fixed-cycle assumption entirely and let events happen in continuous time across *interacting* individuals, not just independently simulated ones.

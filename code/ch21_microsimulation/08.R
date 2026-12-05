@@ -1,4 +1,4 @@
-# Extracted from ch21_microsimulation.typ, lines 245-254
+# Extracted from ch21_microsimulation.typ, lines 252-261
 # Section: == 21.6 Using `hesim` for individual-level models
 # Chapter: 21
 
