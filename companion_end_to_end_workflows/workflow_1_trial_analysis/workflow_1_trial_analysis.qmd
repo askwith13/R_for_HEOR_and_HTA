@@ -216,10 +216,14 @@ cat("\nPropensity-score-matched HR:\n")
 print(summary(matched_cox)$conf.int)
 ```
 
-The matched estimate moves away from the naive estimate and back
-toward the RCT's own effect size — demonstrating exactly why
-propensity-score adjustment matters when treatment assignment isn't
-randomised.
+Note the orientation: `coxph()` reports Standard of Care relative to the
+reference level New Treatment, so the printed HRs (naive 2.04, matched
+2.70) are reciprocals of the New-Treatment-vs-Standard-of-Care HRs
+(0.49 and 0.37). The RCT's adjusted HR is 0.589. Here matching does
+*not* move the estimate toward the RCT value — a reminder that
+propensity-score matching balances only measured covariates and that
+estimates from non-randomised data should be compared with, not assumed
+to equal, trial evidence.
 
 ## Summary of findings
 

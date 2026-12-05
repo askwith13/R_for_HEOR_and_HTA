@@ -46,7 +46,7 @@ Follow-up data carries genuine, severity-dependent missingness -- 6.1% of `utili
   caption: [Progression-free and overall survival, Kaplan-Meier, by arm -- this chapter's trial dataset, both endpoints.],
 ) <fig-ch36-km>
 
-On the non-randomised 300-patient extension, where younger/milder/less-comorbid patients were preferentially assigned New Treatment, a naive comparison gives HR 2.04 -- propensity-score matching on age, severity and comorbidity brings this to HR 1.79, visibly closer to the randomised trial's own effect. This is Chapter 15's central lesson, demonstrated on data built specifically to need it.
+On the non-randomised 300-patient extension, where younger/milder/less-comorbid patients were preferentially assigned New Treatment, a naive comparison gives HR 0.49 for New Treatment vs. Standard of Care (95% CI 0.37 to 0.65; the notebook prints the reciprocal, 2.04, because R's `coxph()` reports Standard of Care relative to the reference level New Treatment). One-to-one nearest-neighbour propensity-score matching on age, severity and comorbidity gives HR 0.37 (95% CI 0.27 to 0.51; printed as 2.70), which is not closer to the randomised trial's 0.589 -- it is further away. Matching only balances the measured covariates (and with fewer controls than treated patients, not every treated patient finds a match), so it cannot be expected to recover the randomised effect by itself; the point of this section is Chapter 15's cautionary lesson that a propensity-score estimate from non-randomised data should be compared against, and not assumed to equal, trial evidence. Always check the orientation of a printed hazard ratio before comparing estimates.
 
 == 36.4 Workflow 2: the decision model, calibrated against real trial data
 
@@ -92,7 +92,7 @@ Each script in the sequence genuinely depends on the previous ones' actual outpu
   academic-table(
     columns: (2.6fr, 1.4fr),
     align: (left, right),
-    header: ([Estimate of New Treatment's effect vs. Standard of Care], [Hazard ratio]),
+    header: ([Estimate of New Treatment's effect vs. Standard of Care], [Estimate (hazard ratio, or ICER in currency per QALY)]),
     body: (
       [Trial-level Cox model (Workflow 1 / CORE-1 alone)], [0.589],
       [Network meta-analysis (Workflow 3 / CORE-3, 10 trials)], [0.618],
