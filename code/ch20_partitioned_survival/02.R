@@ -1,4 +1,4 @@
-# Extracted from ch20_partitioned_survival.typ, lines 50-62
+# Extracted from ch20_partitioned_survival.typ, lines 52-64
 # Section: == 20.2 Building PSMs from survival extrapolations
 # Chapter: 20
 

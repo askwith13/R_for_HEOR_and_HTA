@@ -1,4 +1,4 @@
-# Extracted from ch20_partitioned_survival.typ, lines 145-171
+# Extracted from ch20_partitioned_survival.typ, lines 154-181
 # Section: == 20.6 Worked example: an oncology CEA
 # Chapter: 20
 
@@ -8,7 +8,8 @@ run_arm <- function(a, n_cycles = 20, cycle_len = 0.5, r = 0.035) {
   s_os  <- weib_S(t, a$os["shape"],  a$os["scale"])
   p_pfs  <- s_pfs
   p_dead <- 1 - s_os
-  p_prog <- pmax(0, s_os - s_pfs)
+  p_prog <- s_os - s_pfs                      # raw difference, no flooring
+  stopifnot(min(p_prog) >= -1e-12)            # curve-crossing check
 
   total_cost <- 0; total_qaly <- 0
   for (i in 2:length(t)) {

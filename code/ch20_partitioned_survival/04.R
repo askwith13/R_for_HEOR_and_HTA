@@ -1,4 +1,4 @@
-# Extracted from ch20_partitioned_survival.typ, lines 128-141
+# Extracted from ch20_partitioned_survival.typ, lines 137-150
 # Section: == 20.6 Worked example: an oncology CEA
 # Chapter: 20
 

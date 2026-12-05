@@ -4,7 +4,7 @@
 
 Chapter 19 built a Markov cohort model from a transition matrix. It let the cohort trace evolve one cycle at a time. This chapter builds a different, equally common engine: the Partitioned Survival Model (PSM). A Markov model estimates transition probabilities between states. A PSM skips that step entirely. It reads state occupancy directly off two survival curves that are already fitted independently: progression-free survival (PFS) and overall survival (OS).
 
-PSMs dominate oncology health technology assessment for a simple reason. PFS and OS are exactly the co-primary endpoints most oncology trials already report as Kaplan-Meier curves. Chapter 17's §17.2 model-type framework (Siebert et al., 2012, ISPOR-SMDM Task Force-3) backs this choice: when your data are two survival curves rather than a transition matrix, a PSM is the natural fit.
+PSMs dominate oncology health technology assessment for a simple reason. PFS and OS are exactly the co-primary endpoints most oncology trials already report as Kaplan-Meier curves. Chapter 17's §17.2 model-type framework points to this choice: when your data are two survival curves rather than a transition matrix, a PSM is the natural fit. NICE DSU TSD 19 (Woods et al., 2017) describes the approach and critiques it in detail.
 
 #learning-objectives((
   [Describe the three-state PSM structure and derive state occupancy directly from the PFS and OS survival functions, and recognise the curve-crossing structural flaw this introduces (20.1).],
@@ -12,7 +12,7 @@ PSMs dominate oncology health technology assessment for a simple reason. PFS and
   [Explain treatment waning and relative-effect extrapolation as an explicit structural assumption requiring justification, grounded in NICE DSU TSD 14 (20.3).],
   [Situate `hesim`'s dedicated PSM architecture alongside a transparent custom-code alternative built from `flexsurv`'s own `summary()` method (20.4).],
   [Compare a PSM's limitations against the Chapter 19 Markov cohort model: curve crossing, fixed three-state structure, and compounding independent extrapolation uncertainty (20.5).],
-  [Work a complete, independently-verified oncology cost-effectiveness analysis end-to-end using a partitioned survival structure (20.6).],
+  [Work a complete oncology cost-effectiveness analysis end-to-end using a partitioned survival structure (20.6).],
 ))
 
 == 20.1 Structure and when it is appropriate
@@ -94,20 +94,23 @@ The safest habit when a package's API for a specific feature is a moving target:
 For transparency -- and because a regulatory submission often wants the state-occupancy arithmetic shown in the open, not hidden inside a package's internals -- it is just as common to write the partitioned survival calculation yourself. `flexsurv` gives you the one function you need for this. `summary()` on a fitted `flexsurvreg` object, with `type = "survival"`, returns fitted survival probabilities at any vector of times.
 
 ```r
-# fit_pfs, fit_os are flexsurvreg objects (Section 20.1)
+# fit_pfs, fit_os are flexsurvreg objects (Section 20.2)
 psm_occupancy <- function(fit_pfs, fit_os, times) {
   s_pfs <- summary(fit_pfs, t = times, type = "survival")[[1]]$est
   s_os  <- summary(fit_os,  t = times, type = "survival")[[1]]$est
+  p_progressed <- s_os - s_pfs
+  # Do not floor at 0: a negative value is a curve crossing (see 20.1, 20.5)
+  stopifnot("OS and PFS curves cross: p_progressed < 0" = min(p_progressed) >= -1e-12)
   data.frame(
     time         = times,
     p_pfs        = s_pfs,
     p_dead       = 1 - s_os,
-    p_progressed = pmax(0, s_os - s_pfs)  # floor at 0: see 20.5
+    p_progressed = p_progressed
   )
 }
 ```
 
-That `pmax(0, ...)` is doing real work: it is the first line of defence against the curve-crossing problem flagged in Section 20.1, and it is the same guard you'll want inside any custom PSM code regardless of which package handles the rest.
+Note what this function deliberately does not do. Wrapping the difference in `pmax(0, ...)` would silence a negative occupancy but leave PFS + Progressed + Dead no longer summing to 1, hiding exactly the structural flaw flagged in Section 20.1. The `stopifnot()` check (with a tolerance for floating-point rounding at $t = 0$, where the two curves coincide) makes a crossing stop the run so it can be reported and addressed, for example by re-fitting or constraining the curves, rather than patched around.
 
 == 20.5 Limitations compared with state-transition models
 
@@ -123,7 +126,7 @@ Curve crossing usually shows up far out in the extrapolated tail, long after the
 
 *Weaker mechanistic link between arms.* A Markov model shares one transition structure. Treatment effect enters through hazard ratios on specific transitions. A PSM is different: it fits each arm's PFS and OS curves completely independently. Nothing in the model enforces consistency between arms, beyond whatever the analyst imposes -- a shared shape parameter, say, or treatment waning per NICE DSU TSD 14/21. Two separate extrapolations also means two separate sources of extrapolation uncertainty. They compound rather than cancel.
 
-These are reasons for caution, not reasons to avoid PSMs. Oncology submissions use them constantly, because trial endpoints (PFS, OS) map directly onto the model states. But Chapter 19's §19.9 distinction between internal validation and external calibration applies here with extra force. A PSM's extrapolated tails need checking against external registry or long-term follow-up data -- a good fit to the trial's own Kaplan-Meier curve is not enough on its own. Chapter 27 returns to this validation workflow in full.
+These are reasons for caution, not reasons to avoid PSMs. Oncology submissions use them constantly, because trial endpoints (PFS, OS) map directly onto the model states. But Chapter 19's §19.9 distinction between calibration and validation (internal and external) applies here with extra force. A PSM's extrapolated tails need checking against external registry or long-term follow-up data -- a good fit to the trial's own Kaplan-Meier curve is not enough on its own. Chapter 27 returns to this validation workflow in full.
 
 == 20.6 Worked example: an oncology CEA
 
@@ -155,7 +158,8 @@ run_arm <- function(a, n_cycles = 20, cycle_len = 0.5, r = 0.035) {
   s_os  <- weib_S(t, a$os["shape"],  a$os["scale"])
   p_pfs  <- s_pfs
   p_dead <- 1 - s_os
-  p_prog <- pmax(0, s_os - s_pfs)
+  p_prog <- s_os - s_pfs                      # raw difference, no flooring
+  stopifnot(min(p_prog) >= -1e-12)            # curve-crossing check
 
   total_cost <- 0; total_qaly <- 0
   for (i in 2:length(t)) {
@@ -176,7 +180,7 @@ res <- sapply(arms, run_arm)
 res
 ```
 
-Running this gives discounted lifetime cost and QALYs of £10,077.03 / 1.1875 QALYs for SOC and £18,013.61 / 1.5003 QALYs for the new drug (both independently recomputed in Python during drafting, confirming neither arm's PFS/OS extrapolation crosses over the 10-year horizon). The incremental cost is £18,013.61 minus £10,077.03 = £7,936.57, and the incremental QALY gain is 1.5003 minus 1.1875 = 0.3128, so:
+Running this gives discounted lifetime cost and QALYs of £10,077.03 / 1.1875 QALYs for SOC and £18,013.61 / 1.5003 QALYs for the new drug (the crossing check in the code passes: neither arm's PFS/OS extrapolation crosses over the 10-year horizon). The incremental cost is £18,013.61 minus £10,077.03 = £7,936.57, and the incremental QALY gain is 1.5003 minus 1.1875 = 0.3128, so:
 
 $ "ICER" = 7936.57 / 0.3128 approx 25371 "£/QALY" $
 
