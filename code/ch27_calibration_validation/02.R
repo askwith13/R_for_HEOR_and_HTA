@@ -1,4 +1,4 @@
-# Extracted from ch27_calibration_validation.typ, lines 63-80
+# Extracted from ch27_calibration_validation.typ, lines 70-87
 # Section: === Nelder-Mead optimization
 # Chapter: 27
 

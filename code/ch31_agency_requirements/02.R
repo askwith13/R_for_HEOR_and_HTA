@@ -1,4 +1,4 @@
-# Extracted from ch31_agency_requirements.typ, lines 177-205
+# Extracted from ch31_agency_requirements.typ, lines 179-207
 # Section: == 31.6 Responding to technical engagement and evidence review group critiques with R
 # Chapter: 31
 
@@ -13,7 +13,7 @@ base_case <- run_tb_model(
   disc_qalys = 0.035
 )
 # base_case$icer gives the committee's reference ICER,
-# built on incr_cost = -844.14, incr_qaly = 0.1440
+# built on incr_cost = -844.14, incr_qaly = 0.0720
 
 # ERG technical-engagement request: "please rerun at 6% discounting"
 erg_scenario <- run_tb_model(

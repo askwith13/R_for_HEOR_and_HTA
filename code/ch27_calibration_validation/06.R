@@ -1,4 +1,4 @@
-# Extracted from ch27_calibration_validation.typ, lines 217-240
+# Extracted from ch27_calibration_validation.typ, lines 226-249
 # Section: === Replication
 # Chapter: 27
 
@@ -11,8 +11,8 @@ set.seed(20240101)
 saveRDS(
   list(
     incr_cost  = incr_cost_base_case,   # expect -844.14
-    incr_qaly  = incr_qaly_base_case,   # expect 0.1440
-    incr_nmb   = incr_nmb_wtp_50k       # expect 8044
+    incr_qaly  = incr_qaly_base_case,   # expect 0.0720
+    incr_nmb   = incr_nmb_wtp_50k       # expect 4444
   ),
   file = "replication_reference_outputs.rds"
 )

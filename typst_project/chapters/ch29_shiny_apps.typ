@@ -236,7 +236,7 @@ For the TB model app specifically, the right level of investment depends on audi
 
 == 29.4 Linking Shiny to the model engine and PSA outputs
 
-Everything in Sections 29.1-29.3 has been about the app's surface. This section connects that surface to the actual TB Markov model and its PSA output — the same base-case results carried through Chapters 17-27: an incremental cost of approximately -\$844.14 (the new regimen is cost-saving), an incremental QALY gain of approximately 0.1440, and, at a willingness-to-pay threshold of \$50,000 per QALY, an incremental net monetary benefit of approximately \$8,044 (NMB = \$50,000 x 0.1440 - (-\$844.14) = \$7,200 + \$844.14 = \$8,044.14).
+Everything in Sections 29.1-29.3 has been about the app's surface. This section connects that surface to the actual TB Markov model and its PSA output — the same base-case results carried through Chapters 17-27: an incremental cost of approximately -\$844.14 (the new regimen is cost-saving), an incremental QALY gain of approximately 0.0720, and, at a willingness-to-pay threshold of \$50,000 per QALY, an incremental net monetary benefit of approximately \$4,444 (NMB = \$50,000 x 0.0720 - (-\$844.14) = \$3,600 + \$844.14 = \$4,444.14).
 
 The guiding principle is the one flagged at the end of Section 29.3: the model engine is a set of plain R functions, independently unit-tested with `testthat` as in Chapter 27, and Shiny's job is only to call those functions in response to user input and display what comes back. Two reactive patterns handle the "when does it recompute" question differently depending on cost.
 

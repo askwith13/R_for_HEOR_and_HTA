@@ -5,5 +5,5 @@
 #| label: calc-nmb
 
 inc_cost <- -844.14 * params$drug_price_multiplier
-inc_qaly <- 0.1440
+inc_qaly <- 0.0720
 nmb <- inc_qaly * params$wtp_threshold - inc_cost

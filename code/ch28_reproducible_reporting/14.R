@@ -3,11 +3,11 @@
 # Chapter: 28
 
 inc_cost <- -844.14
-inc_qaly <- 0.1440
+inc_qaly <- 0.0720
 wtp      <- 50000
 
-icer <- inc_cost / inc_qaly          # -844.14 / 0.1440
-nmb  <- inc_qaly * wtp - inc_cost    # (0.1440 * 50000) - (-844.14)
+icer <- inc_cost / inc_qaly          # -844.14 / 0.0720
+nmb  <- inc_qaly * wtp - inc_cost    # (0.0720 * 50000) - (-844.14)
 
-icer   # -5862.083...
-nmb    # 8044.14
+icer   # -11724.17
+nmb    # 4444.14

@@ -107,7 +107,7 @@ $ "EVPI" = EE_theta [ max_d "NB"(d, theta) ] - max_d EE_theta ["NB"(d, theta)] $
 The second term is just the net benefit of the strategy that would
 actually be picked today -- whichever one has the higher *average* NMB
 across the PSA draws, which is exactly the base-case comparison
-Chapter 25 already made (\$8,044.05 in New's favour at $lambda =
+Chapter 25 already made (\$4,444.10 in New's favour at $lambda =
 \$50,000$ per QALY). The first term is the net benefit of an oracle
 who, for *each* PSA draw, always picks whichever strategy that
 specific draw favours, then averages across draws. Because the oracle
@@ -123,8 +123,9 @@ iteration:
 ```r
 # Continuing directly from Chapter 25 §25.4's psa_results structure.
 # Here psa_results carries both regimens' per-iteration total cost and
-# QALYs (columns cost_new, qaly_new, cost_soc, qaly_soc), built the same
-# way as §25.4's single-arm loop, just run for both arms per iteration.
+# QALYs (columns cost_new, qaly_new, cost_soc, qaly_soc), obtained by
+# combining §25.4's two-arm loop outputs (psa_results = SoC arm, psa_new =
+# New arm) into one matrix.
 
 wtp <- 50000  # same WTP threshold as Chapter 25's base case
 
@@ -792,7 +793,7 @@ a second, quite different question that VOI thinking can also answer, and it
 is one that is easy to overlook precisely because it has nothing to do with
 uncertainty at all: suppose the TB model's New regimen is, in fact, already
 known to be cost-effective -- the base-case incremental net monetary benefit
-from Chapter 25 is a clearly positive \$8,044.05 per patient at a
+from Chapter 25 is a clearly positive \$4,444.10 per patient at a
 willingness-to-pay of \$50,000 per QALY, and nothing in §26.2's EVPI
 exploration suggests that remaining parameter uncertainty is large enough to
 overturn that decision. The decision, in other words, is already settled.
@@ -846,7 +847,7 @@ switch within the horizon modelled), and suppose the eligible population
 entering TB treatment is approximately 10,000 patients per year. In any given
 year $y$, the number of patients who *should* be receiving New but are still
 on SoC is $10000 times (1 - "uptake"_y)$, and each of those patients forgoes
-the \$8,044.05 incremental net monetary benefit the decision model attributes
+the \$4,444.10 incremental net monetary benefit the decision model attributes
 to the New regimen.
 
 ```r
@@ -854,7 +855,7 @@ to the New regimen.
 years          <- 1:5
 terminal_uptake <- 0.80
 eligible_per_yr <- 10000
-inmb_per_patient <- 8044.05
+inmb_per_patient <- 4444.10
 
 uptake_y <- terminal_uptake * (years / 5)        # linear ramp, 16/32/48/64/80%
 gap_y    <- 1 - uptake_y
@@ -868,12 +869,12 @@ total_value_of_implementation
 Running this arithmetic through (independently re-verified): the
 implementation gap is 84%, 68%, 52%, 36% and 20% of the eligible population
 in years 1 through 5 respectively, i.e. 8,400, 6,800, 5,200, 3,600 and 2,000
-un-switched patients per year. Multiplying each by the \$8,044.05
+un-switched patients per year. Multiplying each by the \$4,444.10
 per-patient incremental net benefit and summing across the five years gives
-a total value-of-implementation figure of *\$209,145,300* over the ramp-up
+a total value-of-implementation figure of *\$115,546,600* over the ramp-up
 horizon -- undiscounted, and before accounting for the fact that a 20%
 residual gap persists indefinitely after year 5 (worth a further roughly
-\$16.09 million per year at the same per-patient value, for as long as that
+\$8.89 million per year at the same per-patient value, for as long as that
 20% plateau remains unaddressed).
 
 #report-table([Illustrative value-of-implementation by year of a 5-year uptake ramp (undiscounted)], academic-table(
@@ -881,13 +882,13 @@ residual gap persists indefinitely after year 5 (worth a further roughly
   align: (center, center, center, center, right),
   header: ([*Year*], [*Uptake share*], [*Implementation gap*], [*Patients un-switched*], [*Value lost (\$)*]),
   body: (
-    [1], [16%], [84%], [8,400], [67,570,020],
-    [2], [32%], [68%], [6,800], [54,699,540],
-    [3], [48%], [52%], [5,200], [41,829,060],
-    [4], [64%], [36%], [3,600], [28,958,580],
-    [5], [80%], [20%], [2,000], [16,088,100],
+    [1], [16%], [84%], [8,400], [37,330,440],
+    [2], [32%], [68%], [6,800], [30,219,880],
+    [3], [48%], [52%], [5,200], [23,109,320],
+    [4], [64%], [36%], [3,600], [15,998,760],
+    [5], [80%], [20%], [2,000], [8,888,200],
   ),
-  footer: (table.cell(colspan: 5)[Illustrative, independently re-verified figures using a linear 5-year ramp to 80% terminal uptake, an assumed eligible population of 10,000 patients/year, and the Chapter 25 base-case incremental NMB of \$8,044.05/patient. Undiscounted; total across the five years is \$209,145,300. A residual 20% gap persists beyond year 5 unless separately addressed.],),
+  footer: (table.cell(colspan: 5)[Illustrative, independently re-verified figures using a linear 5-year ramp to 80% terminal uptake, an assumed eligible population of 10,000 patients/year, and the Chapter 25 base-case incremental NMB of \$4,444.10/patient. Undiscounted; total across the five years is \$115,546,600. A residual 20% gap persists beyond year 5 unless separately addressed.],),
 ))
 
 The policy implication is genuinely counter-intuitive to anyone trained to

@@ -1,4 +1,4 @@
-# Extracted from ch26_voi.typ, lines 503-535
+# Extracted from ch26_voi.typ, lines 508-540
 # Section: == 26.3 Efficient EVPPI via regression and GAM approximations
 # Chapter: 26
 

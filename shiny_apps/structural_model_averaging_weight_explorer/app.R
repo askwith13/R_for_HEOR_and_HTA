@@ -12,7 +12,7 @@ ui <- fluidPage(
   p("Companion app for Chapter 25, \u00a725.7 (Handling Uncertainty). Two ",
     "competing model STRUCTURES (a simpler 3-state Markov model and a ",
     "more detailed 4-state model) give different NMB estimates for the ",
-    "same treatment comparison: $8,044.05 (4-state) and $5,357.89 ",
+    "same treatment comparison: $4,444.10 (4-state) and $3,017.30 ",
     "(3-state). Drag a single weight for how much you trust the 4-state ",
     "structure (the 3-state weight auto-completes to 1 minus that value) ",
     "and watch the model-averaged NMB move between the two endpoints."),
@@ -33,8 +33,8 @@ ui <- fluidPage(
         "to say '4-state deserves exactly 65% trust.' The model-averaged NMB moves smoothly ",
         "and substantially between the two structure-specific values as this largely ",
         "subjective weight changes, which means the FINAL reported number can be quietly ",
-        "shaped by whoever chooses the weighting, even though both input NMB values ($8,044 ",
-        "and $5,358) were computed with equal rigor. Any model-averaged result should report ",
+        "shaped by whoever chooses the weighting, even though both input NMB values ($4,444 ",
+        "and $3,017) were computed with equal rigor. Any model-averaged result should report ",
         "both structure-specific values alongside the weighting rationale, not just the ",
         "single blended number.")
     )
@@ -43,8 +43,8 @@ ui <- fluidPage(
 
 server <- function(input, output, session) {
 
-  nmb_4state <- 8044.05
-  nmb_3state <- 5357.89
+  nmb_4state <- 4444.10
+  nmb_3state <- 3017.30
 
   averaged_nmb <- reactive({
     w4 <- input$weight_4state
@@ -63,8 +63,8 @@ server <- function(input, output, session) {
       geom_point(aes(x = w4, y = averaged_nmb()), data.frame(w4 = input$weight_4state),
                  color = "#d6604d", size = 6) +
       geom_hline(yintercept = c(nmb_3state, nmb_4state), linetype = "dotted", color = "grey50") +
-      annotate("text", x = 0.02, y = nmb_3state, label = "3-state: $5,357.89", hjust = 0, vjust = -0.5, size = 3.5) +
-      annotate("text", x = 0.02, y = nmb_4state, label = "4-state: $8,044.05", hjust = 0, vjust = -0.5, size = 3.5) +
+      annotate("text", x = 0.02, y = nmb_3state, label = "3-state: $3,017.30", hjust = 0, vjust = -0.5, size = 3.5) +
+      annotate("text", x = 0.02, y = nmb_4state, label = "4-state: $4,444.10", hjust = 0, vjust = -0.5, size = 3.5) +
       labs(x = "Weight on 4-state structure", y = "Model-averaged NMB ($)",
            title = "Model-averaged NMB as the structural weight moves") +
       theme_minimal(base_size = 13)
@@ -74,8 +74,8 @@ server <- function(input, output, session) {
     nmb_avg <- averaged_nmb()
     w4 <- input$weight_4state
     sprintf(paste0("At weight = %.2f on the 4-state structure (%.2f on 3-state): model-averaged ",
-                   "NMB = $%.2f. This sits %.1f%% of the way from the 3-state value ($5,357.89) ",
-                   "to the 4-state value ($8,044.05) -- purely a linear interpolation driven by ",
+                   "NMB = $%.2f. This sits %.1f%% of the way from the 3-state value ($3,017.30) ",
+                   "to the 4-state value ($4,444.10) -- purely a linear interpolation driven by ",
                    "the weight you chose, with neither input NMB value itself changing."),
             w4, 1 - w4, nmb_avg, w4 * 100)
   })

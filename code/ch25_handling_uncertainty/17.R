@@ -1,4 +1,4 @@
-# Extracted from ch25_handling_uncertainty.typ, lines 845-875
+# Extracted from ch25_handling_uncertainty.typ, lines 888-918
 # Section: === The non-parametric bootstrap
 # Chapter: 25
 

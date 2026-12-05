@@ -31,7 +31,7 @@ parameters.
 
 == 25.1 Types of uncertainty: parameter, structural, methodological and heterogeneity
 
-Chapter 19's §19.8 flagged that whole transition-matrix rows need a Dirichlet distribution rather than independent Betas per cell, and promised that "Chapter 25 covers the general conventions for choosing PSA distributions for different parameter types." Before getting there (§25.3-§25.4), this section draws the conceptual map those conventions sit inside. "Uncertainty" in a HEOR model is not one thing -- treating all of it the same way is a common and consequential error, because the four kinds below call for genuinely different handling, and conflating them produces either wasted analytical effort or, worse, a misleading answer presented with false confidence.
+Chapter 19's §19.8 flagged that whole transition-matrix rows need a Dirichlet distribution rather than independent Betas per cell, and promised that "Chapter 25 covers the general conventions for choosing PSA distributions for different parameter types." Before getting there (§25.4), this section draws the conceptual map those conventions sit inside. "Uncertainty" in a HEOR model is not one thing -- treating all of it the same way is a common and consequential error, because the four kinds below call for genuinely different handling, and conflating them produces either wasted analytical effort or, worse, a misleading answer presented with false confidence.
 
 The standard reference for this taxonomy is Briggs, Weinstein, Fenwick, Karnon, Sculpher and Paltiel's "Model Parameter Estimation and Uncertainty Analysis: A Report of the ISPOR-SMDM Modeling Good Research Practices Task Force-6" (*Value in Health*, 2012, and *Medical Decision Making*, 2012) -- the sixth instalment of the same ISPOR-SMDM Task Force series already relied on in this book for state-transition modelling (Chapter 19) and model transparency (§19.9). Task Force-6's Table 1 distinguishes stochastic (first-order) uncertainty, parameter (second-order) uncertainty, heterogeneity, and structural uncertainty, and separately flags methodological uncertainty as "a specific type that can be as important as parameter uncertainty." This section works through parameter, structural and methodological uncertainty, then heterogeneity -- deliberately last, because it is the one that is *not* uncertainty at all, and the contrast lands better once the other three are fresh.
 
@@ -39,7 +39,7 @@ The standard reference for this taxonomy is Briggs, Weinstein, Fenwick, Karnon, 
 
 *Parameter uncertainty* is imprecision in the estimate of a single input value -- a transition probability, a unit cost, a utility weight, a hazard ratio -- arising because that estimate was derived from a finite, noisy sample rather than observed with certainty on the whole population of interest. Task Force-6's own illustration is almost comically simple and exactly transferable to our running example: if you estimate the probability of "heads" from 100 coin flips, your estimate carries a standard error, and a different 100 flips would have given a slightly different number. The transition probability $p("OnTx" -> "Fail") = 0.08$ used throughout Chapter 19 is exactly this kind of quantity -- estimated from some finite number of trial or cohort patients, carrying a standard error (or, in the Dirichlet framing of §19.8, a pseudo-count strength) that a properly conducted sensitivity analysis must propagate.
 
-Parameter uncertainty is the uncertainty type PSA is built to address, and the one that occupies the bulk of this chapter: §25.3 covers choosing a distribution family per parameter type, and §25.5 onward runs full probabilistic analysis over all of them jointly. It is also, not coincidentally, the uncertainty type with the cleanest and most mechanical fix -- more data narrows a standard error, in a way that no amount of additional data can resolve a *structural* disagreement about what the model should even look like.
+Parameter uncertainty is the uncertainty type PSA is built to address, and the one that occupies the bulk of this chapter: §25.4 covers choosing a distribution family per parameter type, and §25.4-§25.5 run full probabilistic analysis over all of them jointly. It is also, not coincidentally, the uncertainty type with the cleanest and most mechanical fix -- more data narrows a standard error, in a way that no amount of additional data can resolve a *structural* disagreement about what the model should even look like.
 
 #difficult-terminology("stochastic (first-order) uncertainty")[
 Task Force-6 is careful to separate parameter uncertainty from a related but distinct idea: *stochastic* or *first-order* uncertainty, which is the randomness in what happens to one simulated patient (or one simulated run) even when every input parameter is held at a single, perfectly known value. Flip a fair coin whose true probability of heads you know exactly to be 0.5 -- the *outcome* of any one flip is still random; that randomness is stochastic uncertainty, not parameter uncertainty (there is nothing uncertain about the 0.5). A cohort Markov model like Chapter 19's, which moves a whole proportion of the cohort deterministically each cycle, has essentially no first-order uncertainty to speak of -- it only ever has one "run" for a given set of parameters. The individual-level microsimulation model of Chapter 21, by contrast, simulates one patient's random path through the model at a time, so re-running it with *identical* parameters still gives a slightly different cost and QALY total purely from random patient-path noise -- first-order uncertainty baked into the simulation mechanics, on top of (and conceptually separate from) whatever parameter uncertainty is layered over it. The practical consequence: assessing parameter uncertainty cleanly in a microsimulation requires enough replications (or enough simulated patients per PSA draw) that stochastic noise is averaged out before parameter uncertainty is read off the results -- otherwise the two sources of spread get tangled together in the output.
@@ -84,7 +84,7 @@ Table @tab-ch25-uncertainty-taxonomy summarises the four-way (really three-plus-
     align: (left, left, left),
     header: ([*Type*], [*What varies, and why*], [*Standard handling*]),
     body: (
-      [Parameter], [Imprecision in a single input estimate (e.g. $p("OnTx"->"Fail") = 0.08 plus.minus "SE"$) from finite-sample estimation], [One-way/two-way DSA (§25.2) and probabilistic sensitivity analysis with a distribution per parameter type (§25.3-§25.6)],
+      [Parameter], [Imprecision in a single input estimate (e.g. $p("OnTx"->"Fail") = 0.08 plus.minus "SE"$) from finite-sample estimation], [One-way/two-way DSA (§25.2) and probabilistic sensitivity analysis with a distribution per parameter type (§25.4-§25.5)],
       [Structural], [Which model shape or assumption set is correct (Markov vs partitioned survival, which survival distribution, which comparator set, how many health states)], [Structural sensitivity analysis: build and compare genuine alternative model structures, report whether conclusions are robust across them],
       [Methodological], [Which analytic convention governs (discount rate, perspective, utility value set, half-cycle method)], [Adopt the target HTA agency's reference case as base case; present departures as separate scenario analyses],
       [Heterogeneity], [Real, explainable variation across patient subgroups (e.g. by HIV status, disease severity) -- not an estimation problem at all], [Stratified subgroup analysis: run and report the model separately per subgroup, never pool into a single PSA distribution],
@@ -97,7 +97,7 @@ With the taxonomy in place, the rest of this chapter works through how each unce
 
 == 25.2 Deterministic sensitivity analysis: one-way, two-way, tornado plots
 
-*Deterministic sensitivity analysis* (DSA) is the simplest family of techniques for exploring parameter uncertainty (§25.1): vary one input at a time (or two, jointly) across a plausible range, re-run the model at each value, and see how much the output -- typically the ICER or the net monetary benefit (NMB) -- moves. "Deterministic" here means each run uses a single fixed value per varied parameter, in contrast to the *probabilistic* sensitivity analysis of §25.5 onward, which draws many parameter values at once from a full joint distribution. DSA is less statistically complete than PSA -- it cannot, by construction, explore combinations of extreme values across many parameters at once, nor attach a probability to any particular outcome -- but it remains the standard first step in almost every HEOR model build, precisely because it is cheap to run, easy to communicate to a non-technical audience, and directly answers the question "which inputs actually matter to this decision?" before committing to the heavier probabilistic machinery.
+*Deterministic sensitivity analysis* (DSA) is the simplest family of techniques for exploring parameter uncertainty (§25.1): vary one input at a time (or two, jointly) across a plausible range, re-run the model at each value, and see how much the output -- typically the ICER or the net monetary benefit (NMB) -- moves. "Deterministic" here means each run uses a single fixed value per varied parameter, in contrast to the *probabilistic* sensitivity analysis of §25.4-§25.5, which draws many parameter values at once from a full joint distribution. DSA is less statistically complete than PSA -- it cannot, by construction, explore combinations of extreme values across many parameters at once, nor attach a probability to any particular outcome -- but it remains the standard first step in almost every HEOR model build, precisely because it is cheap to run, easy to communicate to a non-technical audience, and directly answers the question "which inputs actually matter to this decision?" before committing to the heavier probabilistic machinery.
 
 #shiny-app-box("tornado_diagram_parameter_range_explorer", [Drag each parameter's low/high bounds and watch the tornado diagram's bars re-sort by swing width live.])
 
@@ -118,7 +118,7 @@ A *two-way sensitivity analysis* varies two parameters *jointly*, across a grid 
 A *tornado diagram* is the standard way of visualising and ranking a full set of one-way sensitivity results at once: one horizontal bar per parameter, each bar spanning from the output value at that parameter's low bound to its value at the high bound, all bars centred on (or anchored against) the base-case output, and the bars sorted from widest (top) to narrowest (bottom) -- the sorted order gives the characteristic funnel/tornado silhouette the name describes, and lets a reader see at a glance which handful of parameters actually drive the result, out of what might be a model with dozens of inputs.
 
 #heor-practice[
-A tornado diagram ranks parameters by the *width* of the swing they cause in the chosen output, not by how uncertain the parameter "feels" intuitively or by how precisely it happens to have been measured. A parameter with a narrow plausible range but a very steep effect on NMB per unit change can out-rank a parameter with a wide plausible range but a shallow effect -- the diagram is answering "how much does this input matter to the decision," not "how uncertain is this input," and the two questions have different answers. This is also exactly why a tornado diagram is a *screening* tool for PSA, not a substitute for it: a parameter that ranks low in a one-way tornado can still contribute materially to the overall decision uncertainty quantified later by PSA (§25.5) and VOI (Chapter 26), if several merely-moderate parameters move unfavourably together -- a joint effect no one-at-a-time ranking can show.
+A tornado diagram ranks parameters by the *width* of the swing they cause in the chosen output, not by how uncertain the parameter "feels" intuitively or by how precisely it happens to have been measured. A parameter with a narrow plausible range but a very steep effect on NMB per unit change can out-rank a parameter with a wide plausible range but a shallow effect -- the diagram is answering "how much does this input matter to the decision," not "how uncertain is this input," and the two questions have different answers. This is also exactly why a tornado diagram is a *screening* tool for PSA, not a substitute for it: a parameter that ranks low in a one-way tornado can still contribute materially to the overall decision uncertainty quantified later by PSA (§25.4-§25.5) and VOI (Chapter 26), if several merely-moderate parameters move unfavourably together -- a joint effect no one-at-a-time ranking can show.
 ]
 
 === Worked example: one-way sensitivity analysis on the TB regimen-choice model
@@ -135,7 +135,7 @@ run_tb_model <- function(p_ontx_fail, p_ontx_cured,
                           cost_ontx, cost_cured = 50, cost_fail = 4000,
                           util_ontx, util_cured = 0.90, util_fail = 0.40,
                           p_fail_retx = 0.60, p_fail_die = 0.15, p_cured_die = 0.01,
-                          r = 0.01735, cycles = 20) {
+                          r = 0.01735, cycles = 20, cycle_len = 0.5) {
   p_ontx_die  <- 0.02
   p_ontx_stay <- 1 - p_ontx_cured - p_ontx_fail - p_ontx_die
   stopifnot(p_ontx_stay >= 0)
@@ -159,7 +159,7 @@ run_tb_model <- function(p_ontx_fail, p_ontx_cured,
     avg_occ <- (trace[t, ] + trace[t + 1, ]) / 2       # half-cycle correction
     disc <- 1 / (1 + r)^t
     total_cost <- total_cost + sum(avg_occ * cost_vec) * disc
-    total_qaly <- total_qaly + sum(avg_occ * util_vec) * disc
+    total_qaly <- total_qaly + sum(avg_occ * util_vec) * cycle_len * disc   # utility x 0.5 years per cycle
   }
   list(cost = total_cost, qaly = total_qaly)
 }
@@ -175,10 +175,10 @@ incremental_nmb <- function(soc_args, new_args) {
   WTP * (new$qaly - soc$qaly) - (new$cost - soc$cost)
 }
 
-base_nmb <- incremental_nmb(soc_base, new_base)   # $8,044 (independently verified in Python)
+base_nmb <- incremental_nmb(soc_base, new_base)   # $4,444.10
 ```
 
-Running this base case (independently re-verified in Python) gives incremental cost $\$2{,}259.79 - \$3{,}103.93 = -\$844.14$ (New is *cheaper*) and incremental QALYs $13.2491 - 13.1051 = 0.1440$ (New is also more effective), so incremental NMB at $lambda = \$50{,}000$/QALY is $50000 times 0.1440 - (-844.14) = \$8{,}044$ -- New dominates SoC in the base case (cheaper *and* more effective), a reassuring but not yet uncertainty-tested starting point.
+Each cycle lasts six months, so a patient spending a whole cycle in a state with utility $u$ earns $0.5 u$ QALYs in that cycle (the `cycle_len = 0.5` factor above); costs, by contrast, are already per cycle. Running this base case in R gives discounted costs of \$2,259.79 (New) and \$3,103.93 (SoC), so incremental cost is $-\$844.14$ (New is *cheaper*), and discounted QALYs of 6.6245 (New) and 6.5525 (SoC), so incremental QALYs are $0.0720$ (New is also more effective). Incremental NMB at $lambda = \$50{,}000$/QALY is therefore $50000 times 0.0720 - (-844.14) = \$4{,}444$ (\$4,444.10 before rounding the QALY difference) -- New dominates SoC in the base case (cheaper *and* more effective), a reassuring but not yet uncertainty-tested starting point.
 
 One-way sensitivity analysis then re-runs this same calculation five times, each time moving a single parameter to its low and high bound while holding everything else (including the other arm's parameters, where the varied input is arm-specific) at base case:
 
@@ -216,26 +216,26 @@ owsa_ontx_util <- sapply(owsa_bounds$ontx_util, function(v)
 Notice that three of these five parameters -- $p("Fail"->"Death")$, the discount rate, and on-treatment utility -- are varied *in both arms simultaneously*, while cure probability and drug cost are varied *only in the New arm*. This is not an arbitrary coding shortcut: it reflects which parameters are genuinely shared biological/convention quantities (a patient's risk of dying once in treatment failure, or the discount rate, does not plausibly differ by which regimen they are on) versus which are specific to the regimen being evaluated (the New regimen's own cure rate and drug cost are properties of that regimen, not of SoC). Varying a shared parameter in only one arm during a one-way sensitivity analysis is a genuine and easy-to-miss bug -- it manufactures an artificial incremental difference between the arms that has nothing to do with the parameter actually being tested, and can make a structurally irrelevant parameter look far more influential (or far less) than it really is.
 ]
 
-Running this (independently re-verified in Python, not just described) gives the swings in Table @tab-ch25-owsa below, each row showing the incremental NMB at the parameter's low bound, its high bound, and the resulting swing width -- the quantity the tornado diagram ranks on.
+Running this in R gives the swings in Table @tab-ch25-owsa below, each row showing the incremental NMB at the parameter's low bound, its high bound, and the resulting swing width -- the quantity the tornado diagram ranks on.
 
 #report-table(
-  [One-way sensitivity analysis: incremental net monetary benefit (New regimen vs SoC) at low and high bounds per parameter, $lambda = \$50,000$/QALY, base-case incremental NMB = \$8,044],
+  [One-way sensitivity analysis: incremental net monetary benefit (New regimen vs SoC) at low and high bounds per parameter, $lambda = \$50,000$/QALY, base-case incremental NMB = \$4,444],
   academic-table(
     columns: (1.6fr, auto, auto, auto, auto),
     align: (left, right, right, right, right),
     header: ([*Parameter*], [*Low bound*], [*NMB at low*], [*NMB at high*], [*Swing*]),
     body: (
-      [New-regimen cure probability $p("OnTx"->"Cured")$ \[0.70, 0.90\]], [0.70], [3,615], [11,560], [7,945],
-      [$p("Fail"->"Death")$, shared \[0.10, 0.20\]], [0.10], [6,780], [9,148], [2,368],
-      [Annual discount rate \[1.5%, 5%\]], [1.5%], [8,690], [7,615], [1,076],
-      [New-regimen cost per cycle \[\$1,200, \$2,400\]], [\$1,200], [8,458], [7,631], [827],
-      [On-treatment utility, shared \[0.55, 0.75\]], [0.55], [8,365], [7,723], [642],
+      [New-regimen cure probability $p("OnTx"->"Cured")$ \[0.70, 0.90\]], [0.70], [2,071], [6,327], [4,256],
+      [$p("Fail"->"Death")$, shared \[0.10, 0.20\]], [0.10], [3,826], [4,984], [1,158],
+      [Annual discount rate \[1.5%, 5%\]], [1.5%], [4,775], [4,224], [551],
+      [New-regimen cost per cycle \[\$1,200, \$2,400\]], [\$1,200], [4,858], [4,031], [827],
+      [On-treatment utility, shared \[0.55, 0.75\]], [0.55], [4,605], [4,284], [321],
     ),
     footer: (table.cell(colspan: 5)[All figures in US dollars of incremental net monetary benefit; positive throughout this range, so the New regimen remains favoured across every one-way scenario tested. Swing = |NMB at high bound - NMB at low bound|.],),
   )
 ) <tab-ch25-owsa>
 
-The cure-probability swing (\$7,945) dwarfs every other parameter's swing by a factor of three or more -- unsurprising given that cure probability drives both the Cured-state QALY accrual *and* how much Fail/Death-state cost and QALY loss is avoided, a double lever that a single cost or utility parameter does not have. The discount rate, drug cost and on-treatment utility all cluster in a much narrower \$600-\$1,100 band, confirming the base-case conclusion (New dominates SoC) is not knife-edge sensitive to any of those three individually. Reassuringly, incremental NMB stays positive at *every* bound tested here -- the decision to prefer the New regimen does not flip within any of these one-way ranges, though the two-way analysis below checks whether a *joint* pessimistic scenario can still flip it, and full PSA (§25.5) is needed to attach an actual probability to "New remains preferred" once every parameter moves at once.
+The cure-probability swing (\$4,256) dwarfs every other parameter's swing by a factor of three or more -- unsurprising given that cure probability drives both the Cured-state QALY accrual *and* how much Fail/Death-state cost and QALY loss is avoided, a double lever that a single cost or utility parameter does not have. The discount rate, drug cost and on-treatment utility all cluster in a much narrower \$300-\$850 band, confirming the base-case conclusion (New dominates SoC) is not knife-edge sensitive to any of those three individually. Reassuringly, incremental NMB stays positive at *every* bound tested here -- the decision to prefer the New regimen does not flip within any of these one-way ranges, though the two-way analysis below checks whether a *joint* pessimistic scenario can still flip it, and full PSA (§25.4-§25.5) is needed to attach an actual probability to "New remains preferred" once every parameter moves at once.
 
 === Worked example: two-way sensitivity analysis
 
@@ -260,15 +260,15 @@ dimnames(twsa_grid) <- list(cure = cure_grid, cost = cost_grid)
     align: (left, right, right, right),
     header: ([*Cure probability*], [*Cost \$1,200/cycle*], [*Cost \$1,800/cycle (base)*], [*Cost \$2,400/cycle*]),
     body: (
-      [0.70 (low)], [4,124], [3,615], [3,106],
-      [0.80 (base)], [8,458], [8,044], [7,631],
-      [0.90 (high)], [11,898], [11,560], [11,222],
+      [0.70 (low)], [2,580], [2,071], [1,562],
+      [0.80 (base)], [4,858], [4,444], [4,031],
+      [0.90 (high)], [6,665], [6,327], [5,989],
     ),
-    footer: (table.cell(colspan: 4)[Every combination tested keeps incremental NMB positive (New regimen preferred); independently re-verified in Python alongside the one-way results above.],),
+    footer: (table.cell(colspan: 4)[Every combination tested keeps incremental NMB positive (New regimen preferred); computed in R alongside the one-way results above.],),
   )
 ) <tab-ch25-twsa>
 
-Even in the worst joint corner tested -- low cure probability *and* high cost -- incremental NMB stays at \$3,106, comfortably positive. This is the genuine value a two-way analysis adds over two separate one-way analyses: it confirms directly that the two most influential parameters do not interact to flip the decision even at their *combined* pessimistic extreme, something the one-way table alone (which never varies them together) cannot show.
+Even in the worst joint corner tested -- low cure probability *and* high cost -- incremental NMB stays at \$1,562, still positive. This is the genuine value a two-way analysis adds over two separate one-way analyses: it confirms directly that the two most influential parameters do not interact to flip the decision even at their *combined* pessimistic extreme, something the one-way table alone (which never varies them together) cannot show.
 
 === Constructing the tornado diagram
 
@@ -280,18 +280,18 @@ library(dplyr)
 
 owsa_results <- tibble::tribble(
   ~parameter,                              ~low,  ~high,
-  "New-regimen cure probability",          3615,  11560,
-  "p(Fail -> Death), shared",              6780,   9148,
-  "Annual discount rate",                  8690,   7615,   # note: low bound gives HIGHER NMB here
-  "New-regimen cost per cycle",            8458,   7631,
-  "On-treatment utility, shared",          8365,   7723
+  "New-regimen cure probability",          2071,   6327,
+  "p(Fail -> Death), shared",              3826,   4984,
+  "Annual discount rate",                  4775,   4224,   # note: low bound gives HIGHER NMB here
+  "New-regimen cost per cycle",            4858,   4031,
+  "On-treatment utility, shared",          4605,   4284
 ) %>%
   mutate(
     swing = abs(high - low),
     parameter = forcats::fct_reorder(parameter, swing)   # sort by swing for the funnel shape
   )
 
-base_nmb <- 8044
+base_nmb <- 4444
 
 ggplot(owsa_results, aes(y = parameter)) +
   geom_segment(aes(x = pmin(low, high), xend = pmax(low, high), yend = parameter),
@@ -305,11 +305,11 @@ ggplot(owsa_results, aes(y = parameter)) +
 
 #figure(
   image("../images/r_generated/ch25_tornado_diagram.png", width: 90%),
-  caption: [Tornado diagram: one-way sensitivity analysis on incremental net monetary benefit (New TB regimen vs SoC), WTP = \$50,000/QALY. Bars sorted by swing width descending; the dashed vertical line marks the base-case NMB of \$8,044.05.]
+  caption: [Tornado diagram: one-way sensitivity analysis on incremental net monetary benefit (New TB regimen vs SoC), WTP = \$50,000/QALY. Bars sorted by swing width descending; the dashed vertical line marks the base-case NMB of \$4,444.10.]
 ) <fig-ch25-tornado>
 
 #pitfall[
-Two bars in the code above are built from `low`/`high` columns that are *not* consistently ordered -- the discount rate's "low" bound (1.5% annually) gives the *higher* NMB (\$8,690), because a lower discount rate means future QALY gains (which accrue mostly in the Cured state, reached mainly in later cycles) are discounted less, boosting their value disproportionately relative to up-front costs. A tornado-plotting script that blindly assumes "low parameter value always gives the low bar end" will silently mis-draw this bar backwards. The `pmin()`/`pmax()` wrapping in the `geom_segment()` call above is the fix -- it draws the bar between whichever end is numerically smaller and whichever is larger, regardless of which one came from the parameter's *low* versus *high* bound, and is standard defensive practice for any tornado-plotting code, not just this example.
+Two bars in the code above are built from `low`/`high` columns that are *not* consistently ordered -- the discount rate's "low" bound (1.5% annually) gives the *higher* NMB (\$4,775), because a lower discount rate means future QALY gains (which accrue mostly in the Cured state, reached mainly in later cycles) are discounted less, boosting their value disproportionately relative to up-front costs. A tornado-plotting script that blindly assumes "low parameter value always gives the low bar end" will silently mis-draw this bar backwards. The `pmin()`/`pmax()` wrapping in the `geom_segment()` call above is the fix -- it draws the bar between whichever end is numerically smaller and whichever is larger, regardless of which one came from the parameter's *low* versus *high* bound, and is standard defensive practice for any tornado-plotting code, not just this example.
 ]
 
 This chapter's deterministic sensitivity analysis -- one-way (§25.2's five-parameter sweep), two-way (the cure-probability/cost grid), and the tornado diagram that ranks and visualises the one-way results -- is the standard first pass at parameter uncertainty (§25.1) before committing to full probabilistic sensitivity analysis. The next sections take up exactly that upgrade: §25.4 covers the conventions for choosing a PSA distribution per parameter type -- Beta for probabilities, gamma or lognormal for costs, Beta for utilities, lognormal or normal-on-the-log-scale for relative-effect estimates -- extending, rather than re-deriving, the Dirichlet and Cholesky machinery Chapter 19 §19.8 already built for whole transition-matrix rows and correlated parameters.
@@ -324,7 +324,7 @@ Scenario analysis is close kin to, but not identical to, the one-way and multi-w
 
 A reusable scenario-analysis script needs exactly three pieces: (1) a model function that takes one named list of parameters and returns the results of interest, (2) a named list of override lists -- one entry per scenario, each only specifying the parameters that scenario changes, leaving everything else at the base case -- and (3) a thin wrapper that loops over the scenarios, merges each override onto the base-case parameter list, runs the model, and stacks the results into one table. The merge step is the one piece of machinery worth getting right: R's built-in `modifyList()` does exactly this, replacing only the named elements present in the override and leaving every other base-case value untouched, which is both the mechanism that makes "specify only what changed" ergonomic and the thing that prevents a scenario accidentally reverting an unrelated parameter to some stale default.
 
-We reuse Chapter 19's four-state TB Markov model (On Treatment, Cured, Treatment Failure, Death) as the model function, wrapped so it accepts a single parameter list rather than hard-coded literals:
+We reuse the four-state structure of Chapter 19's TB Markov model (On Treatment, Cured, Treatment Failure, Death) as the model function, wrapped so it accepts a single parameter list rather than hard-coded literals. The parameter values below (a single illustrative arm with lower, simpler costs than the New-versus-SoC comparison of §25.2) are chosen for this section and the PSA of §25.4 only, so its totals are not comparable with §25.2's, and it applies no half-cycle correction:
 
 ```r
 state_names <- c("OnTx", "Cured", "Fail", "Death")
@@ -395,7 +395,7 @@ scenario_results <- run_scenarios(base_params, scenarios, run_tb_model)
 print(scenario_results)
 ```
 
-Running this (independently re-verified in both R and a parallel Python re-implementation of the same matrix arithmetic, both agreeing to four decimal places) gives:
+Running this in R gives:
 
 #report-table(
   [Scenario analysis: discounted total cost and QALYs, four-state TB Markov model, optimistic/base/pessimistic parameter bundles],
@@ -412,7 +412,7 @@ Running this (independently re-verified in both R and a parallel Python re-imple
   )
 ) <tab-ch25-scenarios>
 
-The pattern is exactly what §19.1's intuition predicts: the optimistic bundle (higher cure probability, lower failure and death probabilities, cheaper failure management) produces both lower cost and higher QALYs than base case, while the pessimistic bundle moves both in the unfavourable direction -- cost up, QALYs down. Note the base-case row reproduces §19.3-19.5's own figures to within the rounding already used there, which is itself a useful sanity check that the wrapped, parameterised model function has not silently changed the underlying arithmetic.
+The pattern is exactly what §19.1's intuition predicts: the optimistic bundle (higher cure probability, lower failure and death probabilities, cheaper failure management) produces both lower cost and higher QALYs than base case, while the pessimistic bundle moves both in the unfavourable direction -- cost up, QALYs down. These totals belong to this section's own illustrative parameter set (they are the figures reused for the PSA of §25.4 and the threshold analysis of §25.6) and are not Chapter 19's worked-example totals; the useful sanity check when wrapping a model in a function this way is to confirm that the base-case row reproduces the unwrapped code's result for the same inputs.
 
 #heor-practice[
 Keep the override list for each scenario as small as possible -- specify *only* the parameters that scenario's narrative actually changes, and let `modifyList()` carry every other value forward from the base case untouched. A common and hard-to-spot error is copy-pasting an entire parameter list for each scenario and hand-editing a few values: it is easy to miss updating one shared value when the base case itself is later revised, silently leaving an old, stale parameter baked into a scenario that should have inherited the update. The override-list-plus-`modifyList()` pattern makes "what did this scenario actually change" visible at a glance in the code, and guarantees every scenario automatically tracks any later base-case revision for everything it did not explicitly override.
@@ -508,13 +508,26 @@ set.seed(123)
 psa_p_fail    <- rbeta(n_psa, shape1 = 8, shape2 = 92)
 psa_cost_fail <- rgamma(n_psa, shape = shape, rate = rate)   # shape/rate from the hand-check above
 
-psa_results <- matrix(NA_real_, n_psa, 2, dimnames = list(NULL, c("cost", "qaly")))
+# New-regimen arm (illustrative): higher cure probability, Beta(5, 95) failure probability
+# (mean 0.05) and a lower on-treatment cost, with the SAME cost_fail draw as SoC in each iteration
+psa_p_fail_new <- rbeta(n_psa, shape1 = 5, shape2 = 95)
+new_params <- modifyList(base_params, list(p_ontx_cure = 0.80, cost_ontx = 360))
+
+psa_results <- psa_new <- matrix(NA_real_, n_psa, 2, dimnames = list(NULL, c("cost", "qaly")))
 for (i in seq_len(n_psa)) {
-  p <- base_params                          # from §25.3
+  p <- base_params                          # SoC arm, from §25.3
   p$p_ontx_fail <- psa_p_fail[i]
   p$cost_fail   <- psa_cost_fail[i]
   psa_results[i, ] <- run_tb_model(p)
+
+  q <- new_params                           # New arm
+  q$p_ontx_fail <- psa_p_fail_new[i]
+  q$cost_fail   <- psa_cost_fail[i]         # shared parameter: same draw in both arms
+  psa_new[i, ] <- run_tb_model(q)
 }
+
+psa_df <- data.frame(delta_cost = psa_new[, "cost"] - psa_results[, "cost"],
+                     delta_qaly = psa_new[, "qaly"] - psa_results[, "qaly"])
 
 cat("Mean cost:", mean(psa_results[, "cost"]), " Mean QALY:", mean(psa_results[, "qaly"]), "\n")
 # Mean cost: 956.17   Mean QALY: 6.5779 -- matches §25.3's base case (955.34 / 6.5795) to
@@ -533,6 +546,8 @@ for (n in c(100, 500, 1000, 1500, 2000)) {
 # N= 2000  mean cost= 956.17  mean qaly= 6.5779
 ```
 
+The two-arm loop leaves `psa_results` (the SoC arm) exactly as in the single-arm version, so the means above are unchanged, and it produces the `psa_df` of incremental cost and QALY per draw that §25.5 plots. Across the 2,000 draws the New arm's mean incremental cost is -\$92.53, its mean incremental QALY gain is 0.0729, and the mean incremental NMB at \$50,000/QALY is \$3,738 (standard deviation \$3,031), with positive incremental NMB in 89.85% of draws. (The New-arm parameters here -- cure probability 0.80, Beta(5, 95) failure probability, \$360 per cycle on treatment, about 0.72 of SoC's \$500 as in §25.2 -- are illustrative choices for this section's cheaper cost scale.)
+
 The running mean has essentially stopped moving by $N=1000$-$1500$ (cost fluctuating by under \$1 and QALYs by under 0.002 per 500 additional iterations) -- a textbook example of the diminishing-returns convergence pattern: 2,000 iterations is comfortably past the point where more draws materially change this particular model's headline summary statistics, for this particular pair of sampled parameters.
 
 #heor-practice[
@@ -547,13 +562,13 @@ A PSA built by copy-pasting the deterministic base-case model code and replacing
 
 A PSA produces one row per iteration -- incremental cost and incremental QALY (or total cost/QALY per strategy) for every one of the (say) 2,000 draws -- and four standard plots are the conventional way to communicate what that spread means for the decision. `dampack` and BCEA are the two CRAN packages purpose-built for exactly this (BCEA's real, CRAN-verified functions include `bcea()` to build the core analysis object, `ceac.plot()`, and `multi.ce()`/`ceaf.plot()` for the acceptability-frontier case with more than two strategies), but since neither package is installed in this environment, the code below builds each plot directly in `ggplot2` from a plain PSA results data frame -- the same underlying logic either package's convenience functions would compute internally, made explicit here so every number plotted is traceable back to the data frame feeding it.
 
-Assume a PSA data frame `psa_df` with one row per iteration and columns `delta_cost` (incremental cost of the new strategy versus the comparator) and `delta_qaly` (incremental QALYs), built by running both strategies through §25.4's PSA loop and differencing:
+Assume a PSA data frame `psa_df` with one row per iteration and columns `delta_cost` (incremental cost of the new strategy versus the comparator) and `delta_qaly` (incremental QALYs), built by the two-arm PSA loop of §25.4, which differences the New-arm and SoC-arm results of each draw:
 
 ```r
 library(ggplot2)
 
-# psa_df: one row per PSA iteration, columns delta_cost and delta_qaly
-# (incremental cost/QALY of the new regimen minus the standard-regimen comparator)
+# psa_df: one row per PSA iteration, columns delta_cost and delta_qaly, as built at the
+# end of the §25.4 PSA loop (New regimen minus the standard-regimen comparator)
 ```
 
 *The cost-effectiveness (CE) plane.* Each PSA draw's incremental cost and incremental QALY is one point on a scatter plot, cost on the vertical axis and QALY gain on the horizontal axis. A willingness-to-pay (WTP) line through the origin with slope equal to the threshold divides the plane into "cost-effective" (below the line) and "not cost-effective" (above it) regions for every draw simultaneously.
@@ -573,11 +588,11 @@ ggplot(psa_df, aes(x = delta_qaly, y = delta_cost)) +
 
 #figure(
   image("../images/r_generated/ch25_ce_plane.png", width: 85%),
-  caption: [Cost-effectiveness plane: 2,000 PSA draws (incremental QALY on x, incremental cost on y). The dotted line marks the WTP = \$50,000/QALY threshold; most draws fall below it, consistent with New's favourable base case.]
+  caption: [Cost-effectiveness plane: 2,000 PSA draws (incremental QALY on x, incremental cost on y). The dotted line marks the WTP = \$50,000/QALY threshold; about 90% of draws fall below it (cost-effective), consistent with New's favourable base case.]
 ) <fig-ch25-ce-plane>
 
 #difficult-terminology("cost-effectiveness acceptability curve (CEAC)")[
-A single CE-plane scatter shows every PSA draw at once but does not directly answer the most common practical question: "for a given willingness-to-pay threshold, what fraction of the time does this intervention come out cost-effective?" The CEAC answers exactly that, as a curve: for each candidate WTP value $k$ along the horizontal axis, it plots the *proportion* of PSA draws for which that draw's own incremental net monetary benefit is positive (equivalently, for which $k times "incremental QALY" - "incremental cost" > 0$) on the vertical axis. A CEAC near 1 at a given $k$ means the intervention is cost-effective in nearly every simulated parameter combination at that threshold; a CEAC near 0 means it almost never is. The curve typically rises from near 0 (at very low WTP, few draws favour spending more for a QALY gain) toward 1 (at very high WTP, almost any QALY gain looks worthwhile) as $k$ increases, though the exact shape depends entirely on the joint distribution of the PSA draws.
+A single CE-plane scatter shows every PSA draw at once but does not directly answer the most common practical question: "for a given willingness-to-pay threshold, what fraction of the time does this intervention come out cost-effective?" The CEAC answers exactly that, as a curve: for each candidate WTP value $k$ along the horizontal axis, it plots the *proportion* of PSA draws for which that draw's own incremental net monetary benefit is positive (equivalently, for which $k times "incremental QALY" - "incremental cost" > 0$) on the vertical axis. A CEAC near 1 at a given $k$ means the intervention is cost-effective in nearly every simulated parameter combination at that threshold; a CEAC near 0 means it almost never is. The curve typically rises from near 0 (at very low WTP, few draws favour spending more for a QALY gain) toward 1 (at very high WTP, almost any QALY gain looks worthwhile) as $k$ increases, though the exact shape depends entirely on the joint distribution of the PSA draws. In the PSA above it does the opposite: New is cheaper in 99.65% of draws, so the curve starts near 1 at $k = 0$, and falls to about 0.90 as the roughly 10% of draws with a *negative* incremental QALY gain are counted against New at higher thresholds -- a reminder that the CEAC need not be monotonic.
 ]
 
 ```r
@@ -604,20 +619,30 @@ ggplot(ceac_df, aes(x = wtp, y = prob_ce)) +
 ) <fig-ch25-ceac>
 
 #difficult-terminology("cost-effectiveness acceptability frontier (CEAF)")[
-A CEAC as defined above is built for a *single* pairwise comparison (new intervention versus one comparator). With three or more competing strategies, each pair has its own CEAC, and a decision-maker's actual question shifts from "is this specific intervention cost-effective against this specific comparator" to "which of *all* the available strategies is most likely to be cost-effective, at this WTP threshold" -- the answer can switch from one strategy to another as the threshold itself moves. The CEAF traces, for every WTP value along the horizontal axis, the acceptability-curve *value of whichever strategy currently has the highest probability of being optimal* at that threshold -- it is therefore not one continuous strategy's curve throughout, but a composite built by taking, at each threshold, the upper envelope across every strategy's own curve. BCEA's `multi.ce()` computes exactly this for a `bcea` object with more than two strategies, feeding `ceaf.plot()`.
+A CEAC as defined above is built for a *single* pairwise comparison (new intervention versus one comparator). With three or more competing strategies, each pair has its own CEAC, and a decision-maker's actual question shifts from "is this specific intervention cost-effective against this specific comparator" to "which of *all* the available strategies is most likely to be cost-effective, at this WTP threshold" -- the answer can switch from one strategy to another as the threshold itself moves. The CEAF traces, for every WTP value along the horizontal axis, the acceptability-curve value (the probability of being cost-effective) of *the strategy with the highest expected net benefit* at that threshold (Fenwick, Claxton and Sculpher, 2001; Barton, Briggs and Fenwick, 2008). That is the strategy a decision-maker maximising expected health gain would choose, and it is not always the strategy with the highest probability of being cost-effective: a strategy can win slightly in most draws while another wins by large margins in fewer, so the highest curve and the optimal choice can differ, which is why a CEAC alone should not be used to pick the optimal strategy. The CEAF is therefore not one continuous strategy's curve throughout, but a composite of the curve of whichever strategy is optimal at each threshold, and it can jump at the thresholds where the optimal strategy changes. BCEA's `multi.ce()` computes the underlying quantities for a `bcea` object with more than two strategies, feeding `ceaf.plot()`.
 ]
 
 ```r
-# Illustrative 3-strategy CEAF sketch: psa_wide has one row per PSA iteration and
-# one delta_qaly_X/delta_cost_X pair of columns per strategy X (vs a common reference)
-strategies <- c("StandardRegimen", "ShortRegimen", "NewRegimenB")
+# Illustrative 3-strategy CEAF: SoC is the reference (zero increments); New uses the PSA
+# draws above; "NewB" is a HYPOTHETICAL third strategy: 1.5x New's QALY gain, costing
+# about $1,500 more, plus independent noise
+set.seed(2024)
+psa_wide <- data.frame(
+  delta_cost_SoC  = 0,                           delta_qaly_SoC  = 0,
+  delta_cost_New  = psa_df$delta_cost,           delta_qaly_New  = psa_df$delta_qaly,
+  delta_cost_NewB = psa_df$delta_cost + 1500 + rnorm(n_psa, 0, 150),
+  delta_qaly_NewB = 1.5 * psa_df$delta_qaly + rnorm(n_psa, 0, 0.01))
+strategies <- c("SoC", "New", "NewB")
 
 ceaf_long <- do.call(rbind, lapply(wtp_grid, function(k) {
-  nmb <- sapply(strategies, function(s) {
-    mean(k * psa_wide[[paste0("delta_qaly_", s)]] - psa_wide[[paste0("delta_cost_", s)]] > 0)
-  })
-  data.frame(wtp = k, strategy = strategies, prob_best = nmb,
-             is_frontier = nmb == max(nmb))
+  # net monetary benefit of every strategy in every draw (rows = draws)
+  nmb <- sapply(strategies, function(s)
+    k * psa_wide[[paste0("delta_qaly_", s)]] - psa_wide[[paste0("delta_cost_", s)]])
+  best      <- strategies[max.col(nmb, ties.method = "first")]       # winner of each draw
+  prob_best <- sapply(strategies, function(s) mean(best == s))       # share of draws won
+  frontier  <- strategies[which.max(colMeans(nmb))]                  # highest EXPECTED NMB
+  data.frame(wtp = k, strategy = strategies, prob_best = prob_best,
+             is_frontier = strategies == frontier)
 }))
 
 ggplot(ceaf_long, aes(x = wtp, y = prob_best, colour = strategy)) +
@@ -631,7 +656,7 @@ ggplot(ceaf_long, aes(x = wtp, y = prob_best, colour = strategy)) +
 
 #figure(
   image("../images/r_generated/ch25_ceaf.png", width: 85%),
-  caption: [Cost-effectiveness acceptability frontier (CEAF): illustrative 3-strategy sketch extending the New-vs-SoC PSA draws with a hypothetical third strategy. Faint lines are each strategy's own CEAC; the bold line traces the upper envelope -- the strategy most likely to be optimal at each WTP threshold.]
+  caption: [Cost-effectiveness acceptability frontier (CEAF): illustrative 3-strategy example extending the New-vs-SoC PSA draws with a hypothetical third strategy (NewB). Faint lines are each strategy's own CEAC (probability of being the highest-NMB strategy); the bold line is the CEAF, the curve of the strategy with the highest expected NMB at each threshold. Note the jump near \$41,000/QALY where the optimal strategy switches from New to NewB; because the frontier follows expected NMB, it sits below NewB's own curve for a few thresholds just before it switches (the two differ at 4 of the 101 grid points).]
 ) <fig-ch25-ceaf>
 
 *Net monetary benefit (NMB) distribution.* Net monetary benefit converts a strategy's cost and QALY outcome into a single monetary figure at a chosen WTP threshold, $"NMB" = k times "QALY" - "cost"$, so that two strategies can be ranked by a single number instead of a cost/QALY pair. Because each PSA draw yields its own NMB value, the *distribution* of incremental NMB across all draws -- not just its mean -- is itself informative: a histogram shows at a glance both the central tendency (does the new strategy look favourable on average at this threshold) and the spread (how much of the distribution sits on the unfavourable side of zero).
@@ -728,16 +753,16 @@ Section 25.1 already introduced *structural uncertainty* conceptually -- the unc
 
 === Two structures for the same decision problem
 
-The running model (Chapters 19, 25.2-25.3) has four states: On Treatment, Cured, Fail, and Death, with a distinct retreatment pathway in which a patient who fails treatment moves back into On Treatment ($p("Fail"->"OnTx") = 0.60$) rather than being absorbed directly. A modeller with a different clinical view of the care pathway might reasonably argue that this retreatment detail is not worth modelling explicitly, and collapse Fail straight back into a single death-or-stay transition -- removing the intermediate Fail-state cost and utility entirely. This gives a simpler *3-state* structure: On Treatment, Cured, Death, with the failure probability folded directly into an increased risk of death from On Treatment rather than routed through its own state.
+The running model (Chapter 19 and §25.2) has four states: On Treatment, Cured, Fail, and Death, with a distinct retreatment pathway in which a patient who fails treatment moves back into On Treatment ($p("Fail"->"OnTx") = 0.60$) rather than being absorbed directly. A modeller with a different clinical view of the care pathway might reasonably argue that this retreatment detail is not worth modelling explicitly, and collapse Fail straight back into a single death-or-stay transition -- removing the intermediate Fail-state cost and utility entirely. This gives a simpler *3-state* structure: On Treatment, Cured, Death, with the failure probability folded directly into an increased risk of death from On Treatment rather than routed through its own state.
 
 #difficult-terminology("structural uncertainty vs. parameter uncertainty")[
-Parameter uncertainty asks "given this model's shape, how sure am I of the numbers that go into it?" -- that is what PSA (§25.2-25.5) quantifies. Structural uncertainty asks a prior, harder question: "is this even the right shape of model?" Two analysts with identical, perfectly precise parameter estimates can still disagree about whether failed treatment should route through a separate Fail state or be folded directly into an increased mortality risk -- that disagreement cannot be resolved by running more PSA draws; it requires building and comparing genuinely different model structures.
+Parameter uncertainty asks "given this model's shape, how sure am I of the numbers that go into it?" -- that is what PSA (§25.4-25.5) quantifies. Structural uncertainty asks a prior, harder question: "is this even the right shape of model?" Two analysts with identical, perfectly precise parameter estimates can still disagree about whether failed treatment should route through a separate Fail state or be folded directly into an increased mortality risk -- that disagreement cannot be resolved by running more PSA draws; it requires building and comparing genuinely different model structures.
 ]
 
 Both structures answer the same decision question (New regimen vs SoC, the same 20 six-month cycles, the same discount rate, the same WTP threshold) -- which is exactly what licenses comparing, and later averaging, their results.
 
 ```r
-# ---- Structure A: the book's running 4-state model (recap, §25.2-25.3) ----
+# ---- Structure A: the book's running 4-state model (recap, §25.2) ----
 # States, in order: OnTx, Cured, Fail, Death
 build_trans_4state <- function(cure, fail, cost_ontx) {
   p_fail_death  <- 0.15
@@ -769,7 +794,7 @@ build_trans_3state <- function(cure, fail, cost_ontx) {
 }
 ```
 
-Working through the 3-state structure's discounted cohort trace by hand (20 cycles, cycle length 0.5 years, discount rate $approx 0.01735$/cycle, half-cycle correction, On-Treatment cost \$2,500/cycle for SoC and \$1,800/cycle for New, Cured-state cost \$50/cycle, utility 0.65 on treatment and 0.90 cured) and independently re-verifying it in Python gives:
+Working through the 3-state structure's discounted cohort trace by hand (20 cycles, cycle length 0.5 years, discount rate $approx 0.01735$/cycle, half-cycle correction, On-Treatment cost \$2,500/cycle for SoC and \$1,800/cycle for New, Cured-state cost \$50/cycle, utility 0.65 on treatment and 0.90 cured) and re-running it in R gives (QALYs again include the 0.5-year cycle length):
 
 #report-table(
   [Headline result under the 3-state collapsed structure vs. the book's 4-state base case, New regimen vs SoC],
@@ -778,10 +803,10 @@ Working through the 3-state structure's discounted cohort trace by hand (20 cycl
     align: (left, right, right, right),
     header: ([*Structure*], [*Inc. cost*], [*Inc. QALY*], [*Inc. NMB @ \$50,000*]),
     body: (
-      [4-state (base case, §25.2-25.3)], [-\$844.14], [0.1440], [\$8,044.05],
-      [3-state collapsed (this section)], [-\$676.70], [0.0936], [\$5,357.89],
+      [4-state (base case, §25.2)], [-\$844.14], [0.0720], [\$4,444.10],
+      [3-state collapsed (this section)], [-\$676.70], [0.0468], [\$3,017.30],
     ),
-    footer: (table.cell(colspan: 4)[Figures for the 4-state structure are the book's established base case. Figures for the 3-state structure were independently computed for this section by discounted cohort trace arithmetic, applying the same discount rate, half-cycle correction and 20-cycle horizon.],),
+    footer: (table.cell(colspan: 4)[Figures for the 4-state structure are the book's established base case. Figures for the 3-state structure were computed in R for this section by discounted cohort trace arithmetic, applying the same discount rate, half-cycle correction and 20-cycle horizon.],),
   )
 ) <tab-ch25-structural>
 
@@ -810,12 +835,12 @@ Suppose, following expert judgement that the 4-state structure is clinically mor
 w_4state <- 0.6
 w_3state <- 0.4
 
-nmb_4state <- 8044.05    # book's base case, §25.2-25.3
-nmb_3state <- 5357.89    # worked in this section
+nmb_4state <- 4444.10    # book's base case, §25.2
+nmb_3state <- 3017.30    # worked in this section
 
 nmb_averaged <- w_4state * nmb_4state + w_3state * nmb_3state
 nmb_averaged
-# 0.6 * 8044.05 + 0.4 * 5357.89 = 4826.43 + 2143.16 = 6969.59
+# 0.6 * 4444.10 + 0.4 * 3017.30 = 2666.46 + 1206.92 = 3873.38
 ```
 
 #report-table(
@@ -825,14 +850,14 @@ nmb_averaged
     align: (left, right, right),
     header: ([*Structure*], [*Weight*], [*Contribution to averaged NMB*]),
     body: (
-      [4-state (clinically detailed)], [0.6], [\$4,826.43],
-      [3-state (collapsed)], [0.4], [\$2,143.16],
+      [4-state (clinically detailed)], [0.6], [\$2,666.46],
+      [3-state (collapsed)], [0.4], [\$1,206.92],
     ),
-    footer: (table.cell(colspan: 3)[Model-averaged NMB = \$4,826.43 + \$2,143.16 = \$6,969.59. Weights are illustrative expert judgements for this worked example, not an empirically elicited set.],),
+    footer: (table.cell(colspan: 3)[Model-averaged NMB = \$2,666.46 + \$1,206.92 = \$3,873.38. Weights are illustrative expert judgements for this worked example, not an empirically elicited set.],),
   )
 ) <tab-ch25-averaging>
 
-The model-averaged NMB of \$6,969.59 sits, as it must, between the two structure-specific values -- it is a single number a decision-maker could act on, already discounted for the possibility that the simpler structure is the more correct one.
+The model-averaged NMB of \$3,873.38 sits, as it must, between the two structure-specific values -- it is a single number a decision-maker could act on, already discounted for the possibility that the simpler structure is the more correct one.
 
 #pitfall[
 Model averaging only makes sense when the structures being averaged are answering the *same* decision question with genuinely comparable outputs. If one structure uses a 10-year horizon and another uses a lifetime horizon, or one reports QALYs and another reports life-years, a weighted average of their results is not a defensible blended estimate -- it is an average of two different questions dressed up as an average of one. Always check that the candidate structures share the comparators, the time horizon, the outcome definition and the discount rate before combining their results; if they do not, scenario analysis (reporting them side by side) is the honest choice, not model averaging. Bojke et al. (2009) go further still, noting that model averaging and model selection are each, for different reasons, "neither appropriate nor desirable" as a universal default -- their own preferred alternative, for cases where it is feasible, is to parameterise the structural choice itself as an explicit uncertain input inside a single unified model, so that structural and parameter uncertainty are propagated together rather than handled as two separate exercises bolted together after the fact. That more advanced approach is beyond this chapter's scope, but the caution behind it is not: treat model averaging as one option among several, not as the automatically "more sophisticated, therefore better" choice.
@@ -892,7 +917,7 @@ icer_obs <- inc_cost_obs / inc_qaly_obs
 nmb_obs  <- inc_qaly_obs * 50000 - inc_cost_obs
 ```
 
-Independently reproducing this generating process (same structure, same seeded randomness) gives within-patient correlations of 0.42 (New arm) and 0.53 (SoC arm) -- genuinely correlated, not independent -- observed mean cost/QALY of \$3,082.13/0.7138 for New and \$3,007.59/0.6727 for SoC, an observed incremental cost of \$74.53 and incremental QALY of 0.0411, giving a naive ICER of \$1,812.91/QALY and incremental NMB at WTP \$50,000 of \$1,981.11 -- New costs very slightly more on average in this particular simulated sample but buys enough extra QALYs to be comfortably cost-effective at the threshold.
+Running this code in R with `set.seed(321)` gives within-patient correlations of 0.44 (New arm) and 0.39 (SoC arm) -- genuinely correlated, not independent -- observed mean cost/QALY of \$3,268.00/0.7271 for New and \$3,091.97/0.6877 for SoC, an observed incremental cost of \$176.03 and incremental QALY of 0.0395, giving a naive ICER of \$4,460.37/QALY and incremental NMB at WTP \$50,000 of \$1,797.26 -- New costs somewhat more on average in this particular simulated sample but buys enough extra QALYs to be cost-effective at the threshold.
 
 ```r
 # ---- Step 2: non-parametric bootstrap, B = 2000 replicates ----
@@ -929,10 +954,10 @@ mean(boot_nmb > 0)   # bootstrap estimate of P(New is cost-effective at this WTP
 
 #figure(
   image("../images/r_generated/ch25_bootstrap_ce_plane.png", width: 85%),
-  caption: [Cost-effectiveness plane built from 2,000 non-parametric bootstrap replicates of the simulated trial dataset (incremental QALY on x, incremental cost on y). The dotted line marks WTP = \$50,000/QALY; nearly all replicates fall below it, matching the 100%-positive-NMB result reported in @tab-ch25-bootstrap.]
+  caption: [Cost-effectiveness plane built from 2,000 non-parametric bootstrap replicates of the simulated trial dataset (incremental QALY on x, incremental cost on y). The dotted line marks WTP = \$50,000/QALY; nearly all replicates fall below it, matching the 99.95%-positive-NMB result reported in @tab-ch25-bootstrap.]
 ) <fig-ch25-bootstrap-ce-plane>
 
-Independently re-running this exact bootstrap procedure gives:
+Running this bootstrap procedure in R (continuing the same seeded random-number stream) gives:
 
 #report-table(
   [Bootstrap summary of incremental cost-effectiveness from the simulated trial dataset, $B = 2000$ replicates],
@@ -941,11 +966,11 @@ Independently re-running this exact bootstrap procedure gives:
     align: (left, right, right),
     header: ([*Quantity*], [*Bootstrap mean*], [*95% percentile CI*]),
     body: (
-      [Incremental cost], [\$69.90], [(-\$261.61, \$412.28)],
-      [Incremental QALY], [0.0406], [(0.0179, 0.0639)],
-      [Incremental NMB @ \$50,000/QALY], [\$1,961.22], [(\$945.52, \$3,042.30)],
+      [Incremental cost], [\$176.06], [(-\$136.83, \$482.30)],
+      [Incremental QALY], [0.0396], [(0.0171, 0.0626)],
+      [Incremental NMB @ \$50,000/QALY], [\$1,803.06], [(\$784.24, \$2,914.91)],
     ),
-    footer: (table.cell(colspan: 3)[Computed by simulating patient-level trial data and running a row-preserving non-parametric bootstrap, as described in the main text; 100% of bootstrap replicates had positive incremental NMB -- i.e. this simulated trial indicates New is cost-effective at this threshold with high bootstrap-estimated confidence, matching the observed-sample ICER of \$1,812.91/QALY comfortably below the \$50,000 threshold.],),
+    footer: (table.cell(colspan: 3)[Computed by simulating patient-level trial data and running a row-preserving non-parametric bootstrap, as described in the main text; 99.95% of bootstrap replicates had positive incremental NMB -- i.e. this simulated trial indicates New is cost-effective at this threshold with high bootstrap-estimated confidence, matching the observed-sample ICER of \$4,460.37/QALY comfortably below the \$50,000 threshold.],),
   )
 ) <tab-ch25-bootstrap>
 
@@ -954,11 +979,11 @@ Writing the bootstrap loop by hand is not strictly necessary every time -- estab
 ]
 
 #pitfall[
-It is tempting, and surprisingly easy to do by accident, to resample the cost column and the QALY column *independently* -- for instance, calling `sample()` twice with two different random index vectors instead of one shared index vector per arm. Doing this breaks the within-patient pairing: a bootstrap replicate can end up combining the cost of one patient with the QALY of an entirely different patient, destroying the real within-patient correlation the correct procedure preserves. Re-running the exact simulation above with cost and QALY columns resampled independently rather than row-wise inflated the standard deviation of the bootstrap NMB distribution by roughly *17%* (from \$530.72 to \$619.18) and widened the 95% percentile interval outward on both sides (to roughly (\$783.80, \$3,174.88)) -- an artificially wider, wrong sampling distribution that overstates genuine uncertainty. The fix is mechanical and easy to check: always resample row *indices*, and use that same index vector to pull both the cost and the QALY for a given patient in a given replicate.
+It is tempting, and surprisingly easy to do by accident, to resample the cost column and the QALY column *independently* -- for instance, calling `sample()` twice with two different random index vectors instead of one shared index vector per arm. Doing this breaks the within-patient pairing: a bootstrap replicate can end up combining the cost of one patient with the QALY of an entirely different patient, destroying the real within-patient correlation the correct procedure preserves. Re-running the simulation above in R with cost and QALY columns resampled independently rather than row-wise inflated the standard deviation of the bootstrap NMB distribution by roughly *14%* (from \$542.05 to \$619.19) and widened the 95% percentile interval outward on both sides (from (\$784.24, \$2,914.91) to roughly (\$641.04, \$3,035.50)) -- an artificially wider, wrong sampling distribution that overstates genuine uncertainty. The fix is mechanical and easy to check: always resample row *indices*, and use that same index vector to pull both the cost and the QALY for a given patient in a given replicate.
 ]
 
 === A parametric alternative, briefly
 
 The non-parametric bootstrap is not the only way to analyse trial-level cost-effectiveness data. A parametric alternative models cost and QALY jointly -- for example with a seemingly-unrelated-regression approach that explicitly estimates the correlation between the two outcomes -- or uses *net-benefit regression*, the approach introduced by Hoch, Briggs and Willan ("Something Old, Something New, Something Borrowed, Something Blue: A Framework for the Marriage of Health Econometrics and Cost-Effectiveness Analysis", *Health Economics*, 2002), which reframes the whole problem as a single linear regression of net monetary benefit (computed per patient at a chosen WTP threshold) on a treatment-arm indicator: the regression coefficient on treatment arm *is* the incremental NMB estimate, with the convenient side benefit that other covariates (baseline severity, site, age) can be added to the same regression to adjust for imbalances between arms. This chapter does not develop net-benefit regression further, but it is worth knowing it exists as the natural next step once resampling alone no longer feels like enough.
 
-This chapter's PSA machinery (§25.2-25.6) and this section's bootstrap machinery solve the same underlying problem from two different data sources -- a simulated model and a real trial -- but produce the same kind of output: a distribution of plausible incremental results from which a CEAC can be built. Chapter 26 picks up exactly where that distribution leaves off: Value of Information analysis (EVPI, EVPPI) is built directly on top of the PSA or bootstrap draws already generated here, asking not just "how uncertain are we?" but "how much would it be worth to reduce that uncertainty with more research?"
+This chapter's PSA machinery (§25.4-§25.5) and this section's bootstrap machinery solve the same underlying problem from two different data sources -- a simulated model and a real trial -- but produce the same kind of output: a distribution of plausible incremental results from which a CEAC can be built. Chapter 26 picks up exactly where that distribution leaves off: Value of Information analysis (EVPI, EVPPI) is built directly on top of the PSA or bootstrap draws already generated here, asking not just "how uncertain are we?" but "how much would it be worth to reduce that uncertainty with more research?"

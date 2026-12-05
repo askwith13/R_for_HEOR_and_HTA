@@ -1,4 +1,4 @@
-# Extracted from ch27_calibration_validation.typ, lines 28-47
+# Extracted from ch27_calibration_validation.typ, lines 30-49
 # Section: === Random search
 # Chapter: 27
 

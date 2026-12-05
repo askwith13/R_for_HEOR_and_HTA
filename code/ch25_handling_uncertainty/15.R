@@ -1,8 +1,8 @@
-# Extracted from ch25_handling_uncertainty.typ, lines 728-759
+# Extracted from ch25_handling_uncertainty.typ, lines 764-795
 # Section: === Two structures for the same decision problem
 # Chapter: 25
 
-# ---- Structure A: the book's running 4-state model (recap, §25.2-25.3) ----
+# ---- Structure A: the book's running 4-state model (recap, §25.2) ----
 # States, in order: OnTx, Cured, Fail, Death
 build_trans_4state <- function(cure, fail, cost_ontx) {
   p_fail_death  <- 0.15

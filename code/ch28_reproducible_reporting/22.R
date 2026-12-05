@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 536-560
+# Extracted from ch28_reproducible_reporting.typ, lines 541-565
 # Section: === Building a checklist-tracking table in R
 # Chapter: 28
 

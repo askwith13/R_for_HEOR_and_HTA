@@ -1,4 +1,4 @@
-# Extracted from ch27_calibration_validation.typ, lines 165-179
+# Extracted from ch27_calibration_validation.typ, lines 174-188
 # Section: === Unit test: transition matrix row-sums equal 1
 # Chapter: 27
 

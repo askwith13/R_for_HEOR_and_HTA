@@ -174,7 +174,7 @@ Submitting a model is rarely the end of the process. At NICE, the submitted evid
 
 A typical ERG critique is not a vague objection; it is usually a precise, actionable instruction: "please rerun the base case using a 6% discount rate instead of 3.5%," or "please provide results using an alternative survival extrapolation to the one used in the base case," or "please explore the ICER under a wider set of PSA iterations with correlated parameter draws." Each of these is, computationally, a request to call your existing model function with different arguments -- _provided_ the model was built the parameterised way this book has argued for throughout Chapters 17-27, and packaged and tested the way Chapter 30 described. If discount rate, extrapolation choice, or correlation structure were hardcoded into the model's internals rather than passed in as arguments, satisfying this kind of request means re-engineering the model under deadline pressure, exactly when you can least afford to introduce an error. If they were parameterised from the start, it means changing one function argument and re-running.
 
-The TB Markov model developed earlier in this book had a base-case incremental cost of -\$844.14 and incremental QALY gain of 0.1440 at its original discount rate. Suppose an ERG query asks for the ICER recalculated at a different discount rate. The workflow -- not the specific new numbers, which genuinely would differ and cannot be derived without rerunning the full model -- looks like this:
+The TB Markov model developed earlier in this book had a base-case incremental cost of -\$844.14 and incremental QALY gain of 0.0720 at its original discount rate. Suppose an ERG query asks for the ICER recalculated at a different discount rate. The workflow -- not the specific new numbers, which genuinely would differ and cannot be derived without rerunning the full model -- looks like this:
 
 ```r
 # Base-case PSA/ICER run (original discount rate, e.g. 3.5%)
@@ -188,7 +188,7 @@ base_case <- run_tb_model(
   disc_qalys = 0.035
 )
 # base_case$icer gives the committee's reference ICER,
-# built on incr_cost = -844.14, incr_qaly = 0.1440
+# built on incr_cost = -844.14, incr_qaly = 0.0720
 
 # ERG technical-engagement request: "please rerun at 6% discounting"
 erg_scenario <- run_tb_model(

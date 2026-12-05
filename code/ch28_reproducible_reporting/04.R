@@ -9,8 +9,8 @@ library(gt)
 
 base_case <- data.frame(
   Arm = c("SoC", "New-regimen", "Incremental"),
-  Cost = c(5000.00, 4155.86, -844.14),
-  QALY = c(3.210, 3.354, 0.1440)
+  Cost = c(3103.93, 2259.79, -844.14),
+  QALY = c(6.5525, 6.6245, 0.0720)
 )
 
 gt(base_case) |>

@@ -1,4 +1,4 @@
-# Extracted from ch25_handling_uncertainty.typ, lines 669-684
+# Extracted from ch25_handling_uncertainty.typ, lines 703-718
 # Section: == 25.6 Threshold analysis
 # Chapter: 25
 

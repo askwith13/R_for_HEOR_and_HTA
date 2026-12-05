@@ -221,7 +221,7 @@ test_that("certain mortality (p = 1) drives survivors to zero after cycle 1", {
 
 Replication, in the verification sense used here, means confirming that running the _identical_ model code, with the _identical_ random seed and inputs, on a different machine or in a different R session produces _identical_ numeric output -- not merely "similar" output. This catches a different class of error than unit tests: platform-dependent behavior (e.g. an R package version difference changing a default argument), uncontrolled randomness (a random number generator seed that was not actually fixed everywhere it needed to be), or silent dependency on the state of a previous script run rather than a clean session.
 
-The practical check is straightforward: set the random seed explicitly at the top of the script (as the PSA code in Chapter 25 already does with `set.seed()` before drawing the 2000 parameter sets), run the full model end-to-end in a fresh R session, and save the key numeric outputs -- for example the base-case incremental cost of -dollar 844.14 and incremental QALY of 0.1440 from Chapter 25 -- to a file. Then run the same script again, either in a new session on the same machine after restarting R, or ideally on a colleague's separate machine with the same package versions installed, and confirm the newly produced numbers match the saved ones exactly (or within an extremely tight numeric tolerance consistent with floating-point arithmetic, not within a clinically-motivated tolerance band).
+The practical check is straightforward: set the random seed explicitly at the top of the script (as the PSA code in Chapter 25 already does with `set.seed()` before drawing the 2000 parameter sets), run the full model end-to-end in a fresh R session, and save the key numeric outputs -- for example the base-case incremental cost of -dollar 844.14 and incremental QALY of 0.0720 from Chapter 25 -- to a file. Then run the same script again, either in a new session on the same machine after restarting R, or ideally on a colleague's separate machine with the same package versions installed, and confirm the newly produced numbers match the saved ones exactly (or within an extremely tight numeric tolerance consistent with floating-point arithmetic, not within a clinically-motivated tolerance band).
 
 ```r
 # At the top of the master analysis script, before any random draws:
@@ -233,8 +233,8 @@ set.seed(20240101)
 saveRDS(
   list(
     incr_cost  = incr_cost_base_case,   # expect -844.14
-    incr_qaly  = incr_qaly_base_case,   # expect 0.1440
-    incr_nmb   = incr_nmb_wtp_50k       # expect 8044
+    incr_qaly  = incr_qaly_base_case,   # expect 0.0720
+    incr_nmb   = incr_nmb_wtp_50k       # expect 4444
   ),
   file = "replication_reference_outputs.rds"
 )

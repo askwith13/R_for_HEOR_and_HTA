@@ -108,8 +108,8 @@ library(gt)
 
 base_case <- data.frame(
   Arm = c("SoC", "New-regimen", "Incremental"),
-  Cost = c(5000.00, 4155.86, -844.14),
-  QALY = c(3.210, 3.354, 0.1440)
+  Cost = c(3103.93, 2259.79, -844.14),
+  QALY = c(6.5525, 6.6245, 0.0720)
 )
 
 gt(base_case) |>
@@ -117,7 +117,7 @@ gt(base_case) |>
   fmt_number(columns = QALY, decimals = 4)
 ```
 
-The incremental net monetary benefit at a willingness-to-pay of \$50,000 per QALY is computed inline from the same two numbers (`` `r format(0.1440 * 50000 - (-844.14), big.mark = ",")` ``), confirming that the New-regimen strategy dominates standard of care -- it is both cheaper and more effective.
+The incremental net monetary benefit at a willingness-to-pay of \$50,000 per QALY is computed inline from the same two numbers (`` `r format(0.0720 * 50000 - (-844.14), big.mark = ",")` ``), confirming that the New-regimen strategy dominates standard of care -- it is both cheaper and more effective.
 
 Running `quarto render tb_summary.qmd` from the project directory (with both `html` and `docx` listed in the YAML `format:` key) produces `tb_summary.html` and `tb_summary.docx` from this single source file -- one source of truth, two deliverables, no manual re-typing of numbers into a Word document.
 
@@ -156,7 +156,7 @@ Inside the document, those values are used directly in R code:
 #| label: calc-nmb
 
 inc_cost <- -844.14 * params$drug_price_multiplier
-inc_qaly <- 0.1440
+inc_qaly <- 0.0720
 nmb <- inc_qaly * params$wtp_threshold - inc_cost
 ```
 
@@ -322,29 +322,29 @@ A model can be perfectly validated and a report perfectly parameterised, and sti
 
 === Worked example: an ICER summary table
 
-Using the TB 4-state Markov model's base-case results from Chapters 25 and 27 -- incremental cost −\$844.14, incremental QALY 0.1440 -- the incremental cost-effectiveness ratio and incremental net monetary benefit at a willingness-to-pay of \$50,000 per QALY gained are computed directly, showing the arithmetic rather than asserting a pre-formatted number:
+Using the TB 4-state Markov model's base-case results from Chapters 25 and 27 -- incremental cost −\$844.14, incremental QALY 0.0720 -- the incremental cost-effectiveness ratio and incremental net monetary benefit at a willingness-to-pay of \$50,000 per QALY gained are computed directly, showing the arithmetic rather than asserting a pre-formatted number:
 
 ```r
 inc_cost <- -844.14
-inc_qaly <- 0.1440
+inc_qaly <- 0.0720
 wtp      <- 50000
 
-icer <- inc_cost / inc_qaly          # -844.14 / 0.1440
-nmb  <- inc_qaly * wtp - inc_cost    # (0.1440 * 50000) - (-844.14)
+icer <- inc_cost / inc_qaly          # -844.14 / 0.0720
+nmb  <- inc_qaly * wtp - inc_cost    # (0.0720 * 50000) - (-844.14)
 
-icer   # -5862.083...
-nmb    # 8044.14
+icer   # -11724.17
+nmb    # 4444.14
 ```
 
-$ "ICER" = (-844.14) / 0.1440 approx -5862.08 $ dollars per QALY gained -- a negative ICER here signals that New-regimen is _dominant_ (cheaper and more effective), so the conventional "cost per QALY gained" framing is reported alongside the dominance conclusion rather than in place of it. The incremental net monetary benefit, $ "NMB" = (0.1440 times 50000) - (-844.14) = 8044.14 $ dollars, matches the Chapter 25/27 figure of \$8,044 and confirms internal consistency.
+$ "ICER" = (-844.14) / 0.0720 approx -11724.17 $ dollars per QALY gained -- a negative ICER here signals that New-regimen is _dominant_ (cheaper and more effective), so the conventional "cost per QALY gained" framing is reported alongside the dominance conclusion rather than in place of it. The incremental net monetary benefit, $ "NMB" = (0.0720 times 50000) - (-844.14) = 4444.14 $ dollars, matches the Chapter 25/27 figure of \$4,444 (\$4,444.10 before rounding the QALY difference) and confirms internal consistency.
 
 ```r
 library(gt)
 
 icer_table <- data.frame(
   Arm = c("SoC", "New-regimen", "Incremental"),
-  Cost = c(5000.00, 4155.86, -844.14),
-  QALY = c(3.2100, 3.3540, 0.1440),
+  Cost = c(3103.93, 2259.79, -844.14),
+  QALY = c(6.5525, 6.6245, 0.0720),
   check.names = FALSE
 )
 
@@ -361,11 +361,11 @@ gt(icer_table) |>
     align: (left, right, right),
     header: ([*Arm*], [*Cost (USD)*], [*QALY*]),
     body: (
-      [SoC], [\$5,000.00], [3.2100],
-      [New-regimen], [\$4,155.86], [3.3540],
-      [Incremental], [-\$844.14], [0.1440],
+      [SoC], [\$3,103.93], [6.5525],
+      [New-regimen], [\$2,259.79], [6.6245],
+      [Incremental], [-\$844.14], [0.0720],
     ),
-    footer: (table.cell(colspan: 3)[ICER = -844.14 / 0.1440 ≈ -\$5,862 per QALY gained (New-regimen dominant: cheaper and more effective). Incremental NMB at WTP = \$50,000/QALY = (0.1440 × 50,000) − (−844.14) = \$8,044.],),
+    footer: (table.cell(colspan: 3)[ICER = -844.14 / 0.0720 ≈ -\$11,724 per QALY gained (New-regimen dominant: cheaper and more effective). Incremental NMB at WTP = \$50,000/QALY = (0.0720 × 50,000) − (−844.14) = \$4,444.],),
   ),
 ) <tab-ch28-icer>
 
@@ -401,7 +401,7 @@ kbl(icer_table, caption = "TB model: incremental cost-effectiveness results",
 ]
 
 #difficult-terminology("dominant / dominance (health economics)")[
-  In cost-effectiveness analysis, a strategy is said to "dominate" its comparator when it is both less costly _and_ at least as effective -- there is no trade-off to weigh, so it is preferred regardless of the willingness-to-pay threshold. This is why the negative ICER in the worked example above is not reported as a literal "cost saving of \$5,862 per QALY" in the usual ICER sense; a negative ICER arising from dominance needs the dominance relationship stated explicitly, because the same negative number could instead (in a different scenario) signal the opposite situation -- a strategy that is more costly and less effective -- where the correct habit is to always check which quadrant of the cost-effectiveness plane the incremental results fall into before quoting an ICER at all.
+  In cost-effectiveness analysis, a strategy is said to "dominate" its comparator when it is both less costly _and_ at least as effective -- there is no trade-off to weigh, so it is preferred regardless of the willingness-to-pay threshold. This is why the negative ICER in the worked example above is not reported as a literal "cost saving of \$11,724 per QALY" in the usual ICER sense; a negative ICER arising from dominance needs the dominance relationship stated explicitly, because the same negative number could instead (in a different scenario) signal the opposite situation -- a strategy that is more costly and less effective -- where the correct habit is to always check which quadrant of the cost-effectiveness plane the incremental results fall into before quoting an ICER at all.
 ]
 
 == 28.5 Publication-ready graphics (ggplot2 themes, colour-blind-safe palettes)

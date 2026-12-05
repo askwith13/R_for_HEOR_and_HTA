@@ -6,8 +6,8 @@ library(gt)
 
 icer_table <- data.frame(
   Arm = c("SoC", "New-regimen", "Incremental"),
-  Cost = c(5000.00, 4155.86, -844.14),
-  QALY = c(3.2100, 3.3540, 0.1440),
+  Cost = c(3103.93, 2259.79, -844.14),
+  QALY = c(6.5525, 6.6245, 0.0720),
   check.names = FALSE
 )
 

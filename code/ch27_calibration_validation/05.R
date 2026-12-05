@@ -1,4 +1,4 @@
-# Extracted from ch27_calibration_validation.typ, lines 187-205
+# Extracted from ch27_calibration_validation.typ, lines 196-214
 # Section: === Extreme-value test
 # Chapter: 27
 

@@ -1,11 +1,12 @@
-# Extracted from ch26_voi.typ, lines 121-143
+# Extracted from ch26_voi.typ, lines 123-146
 # Section: == 26.1 Concepts: EVPI, EVPPI, EVSI and ENBS
 # Chapter: 26
 
 # Continuing directly from Chapter 25 §25.4's psa_results structure.
 # Here psa_results carries both regimens' per-iteration total cost and
-# QALYs (columns cost_new, qaly_new, cost_soc, qaly_soc), built the same
-# way as §25.4's single-arm loop, just run for both arms per iteration.
+# QALYs (columns cost_new, qaly_new, cost_soc, qaly_soc), obtained by
+# combining §25.4's two-arm loop outputs (psa_results = SoC arm, psa_new =
+# New arm) into one matrix.
 
 wtp <- 50000  # same WTP threshold as Chapter 25's base case
 

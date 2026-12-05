@@ -1,4 +1,4 @@
-# Extracted from ch28_reproducible_reporting.typ, lines 489-500
+# Extracted from ch28_reproducible_reporting.typ, lines 494-505
 # Section: === Saving at print resolution
 # Chapter: 28
 

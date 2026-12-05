@@ -1,4 +1,4 @@
-# Extracted from ch26_voi.typ, lines 847-861
+# Extracted from ch26_voi.typ, lines 853-867
 # Section: == 26.5 Value of implementation
 # Chapter: 26
 
@@ -6,7 +6,7 @@
 years          <- 1:5
 terminal_uptake <- 0.80
 eligible_per_yr <- 10000
-inmb_per_patient <- 8044.05
+inmb_per_patient <- 4444.10
 
 uptake_y <- terminal_uptake * (years / 5)        # linear ramp, 16/32/48/64/80%
 gap_y    <- 1 - uptake_y

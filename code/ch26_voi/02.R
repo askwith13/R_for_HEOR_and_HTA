@@ -1,4 +1,4 @@
-# Extracted from ch26_voi.typ, lines 280-295
+# Extracted from ch26_voi.typ, lines 283-298
 # Section: == 26.2 Computing EVPI and EVPPI (BCEA, voi)
 # Chapter: 26
 

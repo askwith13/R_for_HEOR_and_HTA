@@ -1,4 +1,4 @@
-# Extracted from ch27_calibration_validation.typ, lines 131-143
+# Extracted from ch27_calibration_validation.typ, lines 138-150
 # Section: == 27.2 Cross-validation of model structure
 # Chapter: 27
 
