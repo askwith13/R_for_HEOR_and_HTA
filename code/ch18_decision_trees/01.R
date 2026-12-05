@@ -1,4 +1,4 @@
-# Extracted from ch18_decision_trees.typ, lines 64-90
+# Extracted from ch18_decision_trees.typ, lines 66-92
 # Section: == 18.2 Building decision trees from scratch in R
 # Chapter: 18
 

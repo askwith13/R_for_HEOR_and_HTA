@@ -16,7 +16,7 @@ The running example for this chapter is deliberately *different* from Chapter 17
 
 == 18.1 Structure and expected-value calculations
 
-A decision tree is the short-horizon cousin of the Markov model you built in Chapter 17: instead of cycling through states over years, it plays out a single episode of care as a branching sequence of chance events, then stops. Every tree has three kinds of nodes. A *decision node* (drawn as a square) is the strategy choice itself -- the thing you, the analyst, are being asked to recommend. A *chance node* (a circle) is a point where nature decides the outcome, with branch probabilities that must sum to 1 across all branches leaving that node. A *terminal node* (a triangle, or just the end of a branch) carries the *payoffs* -- here, a cost and a QALY value -- accumulated by the time that path is reached. Trees are the right tool exactly when §17.2's criteria point to a short, non-recurring decision problem with no need to track disease progression over multiple cycles -- which is why this chapter switches to a different slice of the TB pathway than Chapter 17's regimen choice.
+A decision tree is the short-horizon cousin of the Markov model built in Chapter 19: instead of cycling through states over years, it plays out a single episode of care as a branching sequence of chance events, then stops. Every tree has three kinds of nodes. A *decision node* (drawn as a square) is the strategy choice itself -- the thing you, the analyst, are being asked to recommend. A *chance node* (a circle) is a point where nature decides the outcome, with branch probabilities that must sum to 1 across all branches leaving that node. A *terminal node* (a triangle, or just the end of a branch) carries the *payoffs* -- here, a cost and a QALY value -- accumulated by the time that path is reached. Trees are the right tool exactly when §17.2's criteria point to a short, non-recurring decision problem with no need to track disease progression over multiple cycles -- which is why this chapter switches to a different slice of the TB pathway than Chapter 17's regimen choice.
 
 #shiny-app-box("diagnostic_tree_icer_dashboard", [Drag disease prevalence, test sensitivity/specificity, and cost sliders and watch the roll-back expected cost/QALYs and ICER update live for both diagnostic strategies.])
 
@@ -29,7 +29,7 @@ Branch probabilities (disease status $times$ conditional test-result probability
 
 Terminal payoffs are the test's own cost plus whatever downstream cost and QALY the outcome triggers over the episode: TP costs the test plus \$100 treatment, QALY $0.95$; FN costs the test plus \$300 (later, more severe re-presentation), QALY $0.70$; FP costs the test plus \$100 unnecessary treatment, QALY $0.90$; TN costs only the test, QALY $0.97$. Smear costs \$5 per patient tested; Xpert costs \$25.
 
-The *rollback* (or "folding back") algorithm works from the terminal nodes backward: at each chance node, replace the branches below it with their probability-weighted average payoff, repeating until only the decision node remains with one EV per strategy. For a tree this shallow, rollback collapses to a single weighted sum per strategy -- exactly the $"EV" = sum_i p_i times "payoff"_i$ logic from §4.4, just applied twice (once for cost, once for QALYs).
+The *rollback* (or "folding back") algorithm works from the terminal nodes backward: at each chance node, replace the branches below it with their probability-weighted average payoff, repeating until only the decision node remains with one EV per strategy. For a tree this shallow, rollback collapses to a single weighted sum per strategy -- exactly the $"EV" = sum_i p_i times "payoff"_i$ logic of probability-weighted averaging, just applied twice (once for cost, once for QALYs).
 
 *Smear -- expected cost:*
 $ 0.18 times 105 + 0.12 times 305 + 0.014 times 105 + 0.686 times 5 $
@@ -192,11 +192,16 @@ c_xpert_disease <- ChanceNode$new("xpert: disease status")
 c_xpert_tb_test  <- ChanceNode$new("xpert: test | TB")
 c_xpert_notb_test <- ChanceNode$new("xpert: test | no TB")
 
-# Leaves carry the incremental utility (QALY-equivalent) for the outcome
-t_smear_tp <- LeafNode$new("Smear:TP"); t_smear_fn <- LeafNode$new("Smear:FN")
-t_smear_fp <- LeafNode$new("Smear:FP"); t_smear_tn <- LeafNode$new("Smear:TN")
-t_xpert_tp <- LeafNode$new("Xpert:TP"); t_xpert_fn <- LeafNode$new("Xpert:FN")
-t_xpert_fp <- LeafNode$new("Xpert:FP"); t_xpert_tn <- LeafNode$new("Xpert:TN")
+# Leaves carry the utility for the outcome; with the default interval of
+# one year, utility x interval gives the QALY for that leaf
+t_smear_tp <- LeafNode$new("Smear:TP", utility = qaly_tp)
+t_smear_fn <- LeafNode$new("Smear:FN", utility = qaly_fn)
+t_smear_fp <- LeafNode$new("Smear:FP", utility = qaly_fp)
+t_smear_tn <- LeafNode$new("Smear:TN", utility = qaly_tn)
+t_xpert_tp <- LeafNode$new("Xpert:TP", utility = qaly_tp)
+t_xpert_fn <- LeafNode$new("Xpert:FN", utility = qaly_fn)
+t_xpert_fp <- LeafNode$new("Xpert:FP", utility = qaly_fp)
+t_xpert_tn <- LeafNode$new("Xpert:TN", utility = qaly_tn)
 
 # Actions carry the per-test cost; Reactions carry branch probability + cost
 a_smear <- Action$new(d1, c_smear_disease, cost = cost_smear_test, label = "Smear")
@@ -253,6 +258,6 @@ The handoff between the two model types is a well-established HTA pattern, and i
 
 Concretely, for the TB tree: a patient who is a true positive under whichever algorithm was chosen enters the Markov model's "On Treatment" state at time 0; a false negative enters "Undiagnosed Active TB" (continuing to accrue transmission risk and mortality hazard before any future re-presentation); a true negative enters a "Well/No TB" state; and a false positive enters "On Treatment" too -- despite not having TB -- carrying the model's treatment-related costs and disutilities without the corresponding disease-free benefit a true positive would eventually realise. The decision tree's four terminal leaves per strategy collapse into (at least) three or four Markov starting states, and the tree's job is simply to produce the correctly weighted probability of starting in each one, per strategy.
 
-This is why it matters that §18.1--18.3's leaf probabilities are kept as an explicit, inspectable vector rather than folded away inside an aggregate expected-cost number: Chapter 19 will read that vector directly as its `t=0` cohort distribution, in the same `inputs/` → `engine/` → `results/` → `reporting/` project layout established in Chapter 17 §17.6 -- the tree's `results/` output becomes (part of) the Markov engine's `inputs/`. No Markov transition matrix, cycle length, or half-cycle correction is introduced here; building that model, and running the resulting hybrid tree-plus-Markov analysis end to end for the TB regimen-choice question, is Chapter 19's task in full.
+This is why it matters that §18.1--18.3's leaf probabilities are kept as an explicit, inspectable vector rather than folded away inside an aggregate expected-cost number: a Markov model can read that vector directly as its `t=0` cohort distribution, in the same `inputs/` → `engine/` → `results/` → `reporting/` project layout established in Chapter 17 §17.6 -- the tree's `results/` output becomes (part of) the Markov engine's `inputs/`. No Markov transition matrix, cycle length, or half-cycle correction is introduced here; building the Markov engine itself is Chapter 19's task. Note that Chapter 19 builds a stand-alone TB treatment cohort model (its cohort starts in On Treatment); wiring the tree's leaf probabilities into it, with the Undiagnosed and Well states sketched above, is left as an extension exercise rather than worked end to end there.
 
-Chapter 19 picks up exactly here: the same TB programme, now asking what happens over years to patients who entered treatment (correctly or not) via this chapter's diagnostic tree, modelled as a Markov cohort moving between On Treatment, Cured, Treatment Failure, and Death -- the structure Chapter 17 §17.3 already diagrammed with `DiagrammeR::grViz()`.
+Chapter 19 picks up from here: the same TB programme, now asking what happens over years to patients who are on treatment, modelled as a Markov cohort moving between On Treatment, Cured, Treatment Failure, and Death -- the structure Chapter 17 §17.3 already diagrammed with `DiagrammeR::grViz()`.

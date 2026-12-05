@@ -1,4 +1,4 @@
-# Extracted from ch18_decision_trees.typ, lines 169-223
+# Extracted from ch18_decision_trees.typ, lines 171-230
 # Section: == 18.3 Using `rdecision`
 # Chapter: 18
 
@@ -25,11 +25,16 @@ c_xpert_disease <- ChanceNode$new("xpert: disease status")
 c_xpert_tb_test  <- ChanceNode$new("xpert: test | TB")
 c_xpert_notb_test <- ChanceNode$new("xpert: test | no TB")
 
-# Leaves carry the incremental utility (QALY-equivalent) for the outcome
-t_smear_tp <- LeafNode$new("Smear:TP"); t_smear_fn <- LeafNode$new("Smear:FN")
-t_smear_fp <- LeafNode$new("Smear:FP"); t_smear_tn <- LeafNode$new("Smear:TN")
-t_xpert_tp <- LeafNode$new("Xpert:TP"); t_xpert_fn <- LeafNode$new("Xpert:FN")
-t_xpert_fp <- LeafNode$new("Xpert:FP"); t_xpert_tn <- LeafNode$new("Xpert:TN")
+# Leaves carry the utility for the outcome; with the default interval of
+# one year, utility x interval gives the QALY for that leaf
+t_smear_tp <- LeafNode$new("Smear:TP", utility = qaly_tp)
+t_smear_fn <- LeafNode$new("Smear:FN", utility = qaly_fn)
+t_smear_fp <- LeafNode$new("Smear:FP", utility = qaly_fp)
+t_smear_tn <- LeafNode$new("Smear:TN", utility = qaly_tn)
+t_xpert_tp <- LeafNode$new("Xpert:TP", utility = qaly_tp)
+t_xpert_fn <- LeafNode$new("Xpert:FN", utility = qaly_fn)
+t_xpert_fp <- LeafNode$new("Xpert:FP", utility = qaly_fp)
+t_xpert_tn <- LeafNode$new("Xpert:TN", utility = qaly_tn)
 
 # Actions carry the per-test cost; Reactions carry branch probability + cost
 a_smear <- Action$new(d1, c_smear_disease, cost = cost_smear_test, label = "Smear")
