@@ -27,7 +27,7 @@ event_ind <- as.numeric(event_time <= followup_end)
 
 onc_data <- data.frame(time = obs_time, status = event_ind)
 
-# A standard (non-cure) Weibull fit, as covered conceptually in Chapter 12,
+# A standard (non-cure) Weibull fit, as covered conceptually in Chapter 10,
 # forces a single monotonic hazard through the whole curve:
 fit_weibull <- flexsurvreg(
   Surv(time, status) ~ 1,

@@ -1,4 +1,4 @@
-# Extracted from ch32_special_topics.typ, lines 260-296
+# Extracted from ch32_special_topics.typ, lines 262-298
 # Section: == 32.6 Gene and cell therapies and outcome-based agreements
 # Chapter: 32
 

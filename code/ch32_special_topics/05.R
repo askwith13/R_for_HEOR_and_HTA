@@ -1,4 +1,4 @@
-# Extracted from ch32_special_topics.typ, lines 324-347
+# Extracted from ch32_special_topics.typ, lines 328-351
 # Section: == 32.7 Infectious diseases and TB: programmatic and cascade-of-care models
 # Chapter: 32
 
