@@ -338,7 +338,7 @@ logic (and the EVPPI/EVSI calculations that follow in §26.3-26.4) into
 a tested, documented interface: `BCEA` (Baio, Berardi, Heath and
 colleagues), already introduced in Chapter 25 §25.5 for the CE
 plane/CEAC/CEAF, has its own longstanding EVPI/EVPPI functions built
-on a `bcea()` analysis object; and `voi` (Heath, Kunst, Baio and
+on a `bcea()` analysis object; and `voi` (Jackson, Heath and
 colleagues), a newer package purpose-built around VOI methods
 specifically, is generally considered the more actively maintained,
 modern home for EVPI/EVPPI/EVSI calculations in R, including the
@@ -542,8 +542,8 @@ cat("Illustrative EVPPI for p_ontx_fail:", evppi_fail, "\n")
 Working through this logic on a small illustrative set of fitted
 values consistent with the EVPI order of magnitude already found in
 §26.1-§26.2 (a few hundred dollars per patient), an EVPPI for
-`p_ontx_fail` alone of roughly \$300-\$900 is a plausible illustrative
-result -- noticeably below the full EVPI of \$858.33, since `cost_fail`
+`p_ontx_fail` alone of roughly \$300-\$800 is a plausible illustrative
+result -- noticeably below the full EVPI of \$858.33 (EVPPI can never exceed EVPI), since `cost_fail`
 and every other parameter are still left uncertain in this
 calculation; this code has not been executed on the real Chapter 25
 PSA array and the illustrative number stated is a sense check (EVPPI
@@ -576,7 +576,7 @@ specific, stated reason tied to what the residual plot actually shows.
 
 #figure(
   image("../images/r_generated/ch26_gam_evppi_diagnostic.png", width: 85%),
-  caption: [GAM fit diagnostic: raw PSA draws (scatter) with the `mgcv::gam()` fitted smooth (red curve) overlaid. A genuinely strong, near-linear relationship between `p_ontx_fail` and incremental NMB -- the fitted curve tracks the scatter closely with no visible under- or over-fitting, consistent with the `method = "REML"` default. Running this fit on the actual PSA draws gives an EVPPI for `p_ontx_fail` of \$847.01 -- close to, and independently confirming, the \$900 illustrative figure used in the worked examples throughout this section and §26.4-26.6.]
+  caption: [GAM fit diagnostic: raw PSA draws (scatter) with the `mgcv::gam()` fitted smooth (red curve) overlaid. A genuinely strong, near-linear relationship between `p_ontx_fail` and incremental NMB -- the fitted curve tracks the scatter closely with no visible under- or over-fitting, consistent with the `method = "REML"` default. This figure illustrates how to read the diagnostic; it is not an executed result from the Chapter 25 PSA array, so no EVPPI value is claimed from it. The \$900 figure used in the worked examples throughout this section and §26.4-26.6 is likewise illustrative.]
 ) <fig-ch26-gam-diagnostic>
 
 This same regression trick generalises in an obvious way to EVPPI for
@@ -625,18 +625,21 @@ model's cohort trace is cheap in isolation, but multiplied by (say) 1,000
 simulated future datasets, each needing its own posterior update and its own
 full model re-run, naive EVSI estimation can require millions of model
 evaluations. This is strictly harder than the naive EVPPI problem from
-§26.1-26.3, because EVPPI only has to re-run the model once per *existing*
+§26.1-26.3, because regression-based EVPPI only has to re-run the model once per *existing*
 PSA draw -- it never has to simulate what a future dataset would look like.
 For this reason, applied VOI work leans on one of three approximation
 families to make EVSI tractable: moment-matching, importance sampling, and
 Gaussian approximation. These efficient approaches sit in the same
-methodological lineage as §26.3's regression-based EVPPI. Strong,
-Oakley, Brennan and Breeze's follow-on paper, "Estimating the Expected
+methodological lineage as §26.3's regression-based EVPPI. Heath, Manolopoulou and Baio's "Efficient Monte Carlo
+Estimation of the Expected Value of Sample Information Using Moment
+Matching" (*Medical Decision Making*, 2018, 38(2):163-173) is the
+moment-matching reference. Strong,
+Oakley, Brennan and Breeze's regression-based follow-on paper, "Estimating the Expected
 Value of Sample Information Using the Probabilistic Sensitivity
 Analysis Sample: A Fast, Nonparametric Regression-Based Method"
 (*Medical Decision Making*, 2015, 35(5):570-583), extends the same
 PSA-sample-reuse logic from EVPPI to EVSI directly. Jalal and
-Alarid-Escudero's "A General Gaussian Approximation Approach for
+Alarid-Escudero's "A Gaussian Approximation Approach for
 Value of Information Analysis" (*Medical Decision Making*, 2018,
 38(2):174-188) develops the closed-form Gaussian route described
 below.
@@ -695,9 +698,10 @@ EVSI itself.
 
 *Worked illustration (self-derived, illustrative numbers only).* Suppose the
 regression-based EVPPI for `p_ontx_fail` computed in §26.3 came out at
-roughly \$900 per patient affected by the decision (an illustrative figure
-for this worked example, not a value actually computed from executed §26.2-
-26.3 code). Scaling that full-information value down by the ~66.4% variance
+roughly \$900 per patient affected by the decision (a round illustrative
+placeholder for this worked example, not a value computed from executed §26.2-
+26.3 code; a real EVPPI could not exceed the §26.1 EVPI of \$858.33, so read
+\$900 as a scaling device only). Scaling that full-information value down by the ~66.4% variance
 reduction a 200-patient trial is expected to achieve gives an illustrative
 EVSI of approximately $900 times 0.6645 approx \$598$ per patient --
 independently re-verified -- smaller than the full EVPPI, exactly as the
@@ -783,7 +787,7 @@ with a visual check of the PSA sample before relying on it.
     [Importance sampling], [Moderate -- reuses existing PSA draws but still simulates many hypothetical datasets and computes reweighting], [Importance weights well-behaved (no extreme weight concentration / effective sample size collapse)], [Generally robust and flexible, but weight degeneracy can silently inflate variance of the EVSI estimate itself],
     [Gaussian approximation], [Very low -- near closed-form, minimal simulation], [Net benefit (or the regression surface from §26.3) approximately normally distributed], [Fast and convenient, but can be materially wrong when net benefit is skewed or multimodal],
   ),
-  footer: (table.cell(colspan: 4)[Moment-matching and Gaussian-approximation citations given in the main text (Strong, Oakley, Brennan and Breeze 2015; Jalal and Alarid-Escudero 2018); the importance-sampling citation (associated with Menzies' efficient-EVSI work) needs verification before final typesetting.],),
+  footer: (table.cell(colspan: 4)[Moment-matching and Gaussian-approximation citations given in the main text (Heath, Manolopoulou and Baio 2018; Jalal and Alarid-Escudero 2018; the regression-based EVSI method is Strong, Oakley, Brennan and Breeze 2015); the importance-sampling citation (associated with Menzies' efficient-EVSI work) needs verification before final typesetting.],),
 ))
 
 == 26.5 Value of implementation

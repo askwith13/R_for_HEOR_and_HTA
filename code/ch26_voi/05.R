@@ -1,4 +1,4 @@
-# Extracted from ch26_voi.typ, lines 853-867
+# Extracted from ch26_voi.typ, lines 857-871
 # Section: == 26.5 Value of implementation
 # Chapter: 26
 

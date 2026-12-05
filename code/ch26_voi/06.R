@@ -1,4 +1,4 @@
-# Extracted from ch26_voi.typ, lines 1002-1019
+# Extracted from ch26_voi.typ, lines 1006-1023
 # Section: == 26.6 Using VOI to design research and prioritise data collection
 # Chapter: 26
 

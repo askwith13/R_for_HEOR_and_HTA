@@ -1,4 +1,4 @@
-# Extracted from ch26_voi.typ, lines 707-724
+# Extracted from ch26_voi.typ, lines 711-728
 # Section: === Moment-matching
 # Chapter: 26
 
