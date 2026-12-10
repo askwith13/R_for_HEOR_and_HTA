@@ -30,7 +30,7 @@ occasional option, not the default — propensity scores, DR estimators,
 IV/RD, DiD/ITS are all introduced frequentist-first.
 
 ## Key claims and notation established (binding for later chapters)
-- **§15.1**: FDA's 2023 RWD/EHR-and-claims guidance two-part
+- **§15.1**: FDA's 2024 final (2021 draft) RWD EHR-and-claims guidance two-part
   relevance/reliability test named as the de facto global RWE-fitness
   standard; EMA's DARWIN EU named as the parallel European framework.
   "Data provenance and fitness memo" introduced as a pre-analysis
