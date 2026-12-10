@@ -1,6 +1,6 @@
 # Quiz images that no longer match the corrected chapters
 
-Text of the questions was patched; these PNGs still show old content and need redrawing.
+Text of the questions was patched; these PNGs still show old content and need redrawing. **All 12 were redrawn on 2026-12-10** (old versions are not kept in the repo).
 
 - **Q052** (`images/Q052.png`): Image labels the bottom-right (ΔC<0, ΔE>0) point as 'NW point' and the stem put dominance in the wrong quadrant; chapter figure now: NW = dominated, SE = dominant. Relabel the ΔC<0, ΔE>0 point as 'SE point'.
 - **Q081** (`images/Q081.png`): Shows 'Records excluded at title/abstract (n = 2,238)'; chapter now says 3,156 (3,198 − 42).
