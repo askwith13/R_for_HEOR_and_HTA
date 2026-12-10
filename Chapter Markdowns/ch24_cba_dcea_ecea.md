@@ -38,7 +38,9 @@ lenses on the existing CEA machinery, not replacements for it.
   weighting defined as an explicit value judgement, not a technical
   correction. Toy 2-subgroup R worked example: Q1 (most deprived, 1000 pts,
   0.12 QALY gain, equity weight 1.5) vs Q5 (least deprived, 1000 pts, 0.08
-  QALY gain, weight 1.0), both \$2,000/pt cost — **unweighted ICER
+  QALY gain, weight 1.0; weights >= 1 mean the weighted ICER can never be
+  worse than the unweighted — the unfavourable signal sits on the equity
+  axis), both \$2,000/pt cost — **unweighted ICER
   \$20,000/QALY, equity-weighted ICER \$15,384.62/QALY**, independently
   re-verified exact in this session. `report-table` used correctly (chapter's
   own computed result). Agency-note: **NICE does NOT apply formal equity
@@ -67,12 +69,14 @@ lenses on the existing CEA machinery, not replacements for it.
   4-criteria worked example (efficacy 0.35, safety 0.25, severity 0.20,
   economic 0.20) — independently re-verified exact: weighted sum Drug
   A=67.5, Drug B=69.5 (winner), Drug C=68.0; weighted product Drug A=66.49,
-  Drug B=68.48 (still winner), Drug C=64.53. `report-table` with all 3 drugs
+  Drug B=68.48 (still winner), Drug C=64.53 — product ranking B > A > C
+  differs from the sum ranking B > C > A (Drug C drops to third). `report-table` with all 3 drugs
   x 4 criteria x 2 scores. EVIDEM explained as the real, named health-sector
   MCDA framework (Goetghebeur et al. ~2008, MCDA Core Model ~14-15 criteria +
   Contextual Tool ~6 qualitative considerations).
-- **§24.5**: NICE severity modifier explained (Jan 2022, replaced end-of-life
-  modifier); absolute/proportional QALY shortfall defined with Table 6.1
+- **§24.5**: Intro lists four methods (CBA, DCEA, ECEA, MCDA). NICE severity
+  modifier explained (Jan 2022, replaced end-of-life modifier; QALY weights
+  1.2/1.7, threshold unchanged); absolute/proportional QALY shortfall defined with Table 6.1
   PMG36 weight bands (1/1.2/1.7, whichever measure implies the HIGHER
   weight). R worked example (qale_general=20.4, qale_condition=4.2) —
   independently re-verified exact: absolute shortfall=16.2, proportional
@@ -95,7 +99,9 @@ standing lesson):
 - §24.2 toy DCEA example: unweighted ICER \$20,000/QALY, equity-weighted
   ICER \$15,384.615.../QALY (matches stated \$15,384.62 rounded) — exact.
 - §24.3 ECEA worked example: CHE cases averted 53,333.33 total, poverty cases
-  averted 6,500 — both exact, including the Q3 fractional-band calculation.
+  averted 6,500 — both exact, including the Q3 fractional-band calculation (new-policy $200
+  cutoff lies below every quintile's floor; Q1's is $300; `frac_in_interval()`
+  uses pmax()/pmin()).
 - §24.4 MCDA worked example: all 3 drugs' weighted-sum and weighted-product
   scores — exact match to 2 decimal places.
 - §24.5 severity modifier: absolute shortfall 16.2, proportional shortfall

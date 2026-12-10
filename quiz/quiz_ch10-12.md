@@ -419,7 +419,7 @@
 
 ### Q177 [Hard] [MCQ]
 **Chapter(s):** 12 — Indirect Treatment Comparisons and Network Meta-Analysis
-**Question:** What does the chapter's pitfall in §12.7 state about implementing the full Jansen (2011) / TSD 18 fractional polynomial NMA of survival curves in R?
+**Question:** What does the chapter's pitfall in §12.7 state about implementing the full Jansen (2011) fractional polynomial NMA of survival curves in R?
 - A) It is fully implemented as a single function in the `flexsurv` package
 - B) There is no widely adopted, actively maintained CRAN package implementing the full method end-to-end; it is genuinely bespoke analysis typically built in a Bayesian framework (WinBUGS/JAGS/Stan)
 - C) It is implemented identically in both `gemtc` and `netmeta`

@@ -74,7 +74,8 @@ Markov model for the regimen-choice question.
   example) and reusing Ch.17 §17.6's inputs→engine→results→reporting
   architecture by name. No Markov mechanics (transition matrix, cycle
   length, half-cycle correction) introduced here — explicitly
-  deferred to Chapter 19.
+  deferred to Chapter 19. Chapter 19 is a stand-alone treatment cohort (starts in On
+  Treatment); wiring the tree's leaf vector into it is an extension exercise.
 
 ## Package/function-name verification (continuing Ch.6-17's lesson)
 `rdecision`'s `DecisionNode`, `ChanceNode`, `LeafNode`, `Action`,
@@ -123,14 +124,11 @@ agency_grounding 7.01, internal_consistency 8.22. All six dimensions
 now pass; no second revision needed.
 
 ## Open items / things later chapters should not contradict
-- Chapter 19 (Markov Cohort Models) must pick up the TB regimen-choice
+- Chapter 19 (Markov Cohort Models) picks up the TB regimen-choice
   running example from Chapter 17 (NOT the diagnostic-strategy example
-  used in this chapter) and should explicitly show how a decision
-  tree's terminal-leaf occupancy vector (the §18.5 handoff pattern)
-  would seed a Markov model's time-0 cohort, even though Chapter 19's
-  own worked example may start from a simpler initial distribution
-  (e.g. 100% "On Treatment" at diagnosis) if a full tree-to-Markov
-  integration is out of scope for that chapter's own worked example.
+  used in this chapter) as a stand-alone cohort starting 100% "On
+  Treatment"; the full tree-to-Markov handoff (§18.5 pattern) is left as
+  an extension exercise, not worked end to end there.
 - `rdecision`'s real, verified constructor signatures (Action, Reaction,
   LeafNode, DecisionTree, evaluate) are now book-wide references —
   Chapter 19/20 should verify `heemod`/`hesim` signatures with the same

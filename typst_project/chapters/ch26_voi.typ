@@ -576,7 +576,7 @@ specific, stated reason tied to what the residual plot actually shows.
 
 #figure(
   image("../images/r_generated/ch26_gam_evppi_diagnostic.png", width: 85%),
-  caption: [GAM fit diagnostic: raw PSA draws (scatter) with the `mgcv::gam()` fitted smooth (red curve) overlaid. A genuinely strong, near-linear relationship between `p_ontx_fail` and incremental NMB -- the fitted curve tracks the scatter closely with no visible under- or over-fitting, consistent with the `method = "REML"` default. This figure illustrates how to read the diagnostic; it is not an executed result from the Chapter 25 PSA array, so no EVPPI value is claimed from it. The \$900 figure used in the worked examples throughout this section and §26.4-26.6 is likewise illustrative.]
+  caption: [GAM fit diagnostic: raw PSA draws (scatter) with the `mgcv::gam()` fitted smooth (red curve) overlaid. A genuinely strong, near-linear relationship between `p_ontx_fail` and incremental NMB -- the fitted curve tracks the scatter closely with no visible under- or over-fitting, consistent with the `method = "REML"` default. This figure illustrates how to read the diagnostic; it is not an executed result from the Chapter 25 PSA array, so no EVPPI value is claimed from it. The \$700 EVPPI used in the worked examples in §26.4-26.6 is likewise an assumed illustrative value (below the EVPI of \$858.33), not derived from this figure.]
 ) <fig-ch26-gam-diagnostic>
 
 This same regression trick generalises in an obvious way to EVPPI for
@@ -698,12 +698,12 @@ EVSI itself.
 
 *Worked illustration (self-derived, illustrative numbers only).* Suppose the
 regression-based EVPPI for `p_ontx_fail` computed in §26.3 came out at
-roughly \$900 per patient affected by the decision (a round illustrative
-placeholder for this worked example, not a value computed from executed §26.2-
-26.3 code; a real EVPPI could not exceed the §26.1 EVPI of \$858.33, so read
-\$900 as a scaling device only). Scaling that full-information value down by the ~66.4% variance
+roughly \$700 per patient affected by the decision (an assumed illustrative
+value within §26.3's \$300-\$800 range and below the §26.1 EVPI of \$858.33, as
+any EVPPI must be; it is not computed from executed §26.2-26.3 code, so read it
+as a scaling device only). Scaling that full-information value down by the ~66.4% variance
 reduction a 200-patient trial is expected to achieve gives an illustrative
-EVSI of approximately $900 times 0.6645 approx \$598$ per patient --
+EVSI of approximately $700 times 0.6645 approx \$465$ per patient --
 independently re-verified -- smaller than the full EVPPI, exactly as the
 theory requires, because a finite trial can never deliver as much value as
 resolving the parameter completely.
@@ -723,7 +723,7 @@ var_post <- (a_post * b_post) /
   ((a_post + b_post)^2 * (a_post + b_post + 1))
 
 frac_reduced <- 1 - var_post / var_prior
-evppi_full   <- 900     # illustrative, from the §26.3 GAM regression
+evppi_full   <- 700     # illustrative, from the §26.3 GAM regression
 evsi_n200    <- evppi_full * frac_reduced
 ```
 
@@ -969,7 +969,7 @@ values to each, purely to demonstrate how a funder would use such a ranking
   align: (left, right, left),
   header: ([*Parameter*], [*EVPPI (\$/patient)*], [*Research priority*]),
   body: (
-    [`p_ontx_fail` (on-treatment failure probability)], [900], [High -- strong candidate for a dedicated trial],
+    [`p_ontx_fail` (on-treatment failure probability)], [700], [High -- strong candidate for a dedicated trial],
     [On-treatment health-state utility], [340], [Moderate -- worth a smaller, targeted utility-elicitation study],
     [`cost_fail` (cost of a failure event)], [120], [Low-to-moderate -- may not justify a standalone study],
     [Discount rate], [4], [Negligible -- not worth researching further; typically fixed by HTA-agency reference-case convention anyway],
@@ -994,21 +994,21 @@ outperform an ambitious, expensive one.
 
 *Worked illustration: ENBS for two proposed trials of `p_ontx_fail`
 (self-derived, illustrative numbers only).* Building on §26.4's
-moment-matching EVSI of roughly \$598 per patient for a 200-patient trial,
+moment-matching EVSI of roughly \$465 per patient for a 200-patient trial,
 consider a second, much larger proposed trial of 2,000 patients. Using the
 same effective-sample-size heuristic, the expected fraction of prior variance
 resolved rises from about 66.4% ($n=200$) to about 95.2% ($n=2000$, since
 $1 - 100\/2100 approx 0.952$), so the per-patient EVSI for the larger trial
-is roughly $900 times 0.952 approx \$857$ -- only a modest gain over the
-smaller trial's \$598-600, because of the diminishing returns built into the
+is roughly $700 times 0.952 approx \$667$ -- only a modest gain over the
+smaller trial's \$465, because of the diminishing returns built into the
 variance-reduction mathematics.
 
 ```r
 # Illustrative ENBS comparison: small vs. large trial of p_ontx_fail
 decision_population <- 50000   # patients affected before next policy review
 
-evsi_per_patient_small <- 600    # n = 200, from the §26.4 moment-matching calc
-evsi_per_patient_large <- 857    # n = 2000, same effective-sample-size logic
+evsi_per_patient_small <- 465    # n = 200, from the §26.4 moment-matching calc
+evsi_per_patient_large <- 667    # n = 2000, same effective-sample-size logic
 
 evsi_total_small <- evsi_per_patient_small * decision_population
 evsi_total_large <- evsi_per_patient_large * decision_population
@@ -1023,13 +1023,13 @@ enbs_small; enbs_large
 ```
 
 Scaling both EVSI figures up to an illustrative decision-relevant population
-of 50,000 patients gives a total EVSI of \$30.0 million for the small trial
-and \$42.85 million for the large trial. Against trial costs of \$50,000 (a
+of 50,000 patients gives a total EVSI of \$23.25 million for the small trial
+and \$33.35 million for the large trial. Against trial costs of \$50,000 (a
 modest single-site study) and \$45 million (a large multi-country trial with
-long follow-up) respectively, the ENBS works out to *\$29,950,000* for the
-small trial and *-\$2,150,000* for the large one (both independently
+long follow-up) respectively, the ENBS works out to *\$23,200,000* for the
+small trial and *-\$11,650,000* for the large one (both independently
 re-verified) -- the large trial's EVSI gain over the small trial
-(\$12.85 million) does not come close to covering its \$44.95 million cost
+(\$10.1 million) does not come close to covering its \$44.95 million cost
 premium.
 
 #report-table([Illustrative ENBS comparison of two proposed trials targeting the same parameter], academic-table(
@@ -1037,8 +1037,8 @@ premium.
   align: (left, right, right, right, right),
   header: ([*Proposed trial*], [*EVSI/patient*], [*Population EVSI*], [*Trial cost*], [*ENBS*]),
   body: (
-    [Small (n = 200, single site)], [\$600], [\$30,000,000], [\$50,000], [*\$29,950,000*],
-    [Large (n = 2,000, multi-country)], [\$857], [\$42,850,000], [\$45,000,000], [*-\$2,150,000*],
+    [Small (n = 200, single site)], [\$465], [\$23,250,000], [\$50,000], [*\$23,200,000*],
+    [Large (n = 2,000, multi-country)], [\$667], [\$33,350,000], [\$45,000,000], [*-\$11,650,000*],
   ),
   footer: (table.cell(colspan: 5)[Illustrative, independently re-verified figures built on the §26.4 moment-matching EVSI approximations and an assumed decision-relevant population of 50,000 patients; not drawn from executed study-specific data. The result that a larger, more expensive study can have a lower -- even negative -- ENBS than a smaller, cheaper one targeting the same parameter is a genuine and non-obvious output of VOI reasoning, not an artefact of these particular illustrative numbers.],),
 ))

@@ -236,13 +236,13 @@
 
 ### Q294 [Medium] [MCQ]
 **Chapter(s):** 20 (Partitioned Survival Models)
-**Question:** In the custom `psm_occupancy()` function shown in §20.4, what does the `pmax(0, s_os - s_pfs)` expression accomplish?
+**Question:** In the custom `psm_occupancy()` function shown in §20.4, what does the `stopifnot(... min(p_progressed) >= -1e-12)` check accomplish?
 - A) It applies half-cycle correction
-- B) It floors the progressed-state probability at zero, serving as a first line of defence against curve crossing
+- B) It stops the run if the OS and PFS curves cross (negative progressed-state probability) instead of silently flooring the value at zero
 - C) It discounts the progressed-state probability
 - D) It converts probabilities into hazards
 **Answer:** B
-**Explanation:** The chapter states: "That `pmax(0, ...)` is doing real work: it is the first line of defence against the curve-crossing problem flagged in Section 20.1."
+**Explanation:** The chapter deliberately does not wrap the difference in `pmax(0, ...)`, because flooring would leave PFS + Progressed + Dead no longer summing to 1 and hide the structural flaw from Section 20.1. The `stopifnot()` check (with a 1e-12 tolerance for rounding at t = 0) makes a crossing halt the run so it can be reported and addressed.
 
 ### Q295 [Easy] [MCQ]
 **Chapter(s):** 20 (Partitioned Survival Models)
@@ -419,19 +419,19 @@
 ### Q312 [Medium] [Image]
 **Chapter(s):** 21 (Microsimulation)
 **Question:** IMAGE PLACEHOLDER: a bar chart titled "Detection pathway by arm" comparing No screening vs Screening arms across categories (self-presentation, screening detection, detected within 2 years), from the §21.7 common-random-numbers microsimulation of a TB screening programme (N=1,000 patients, 20 annual cycles). What is the correct interpretation of this chart per the chapter text?
-- A) Screening increases the total number of patients eventually detected
-- B) Screening shifts detections earlier -- 78 more patients detected within 2 years of onset -- without changing the total number eventually detected
+- A) Screening reduces the number of patients who ever develop undetected TB
+- B) Screening detects more patients overall (513 vs 428 within 20 cycles) and more of them early (258 vs 169 within 2 years of onset)
 - C) Screening has no effect on detection timing or totals
 - D) Self-presentation detections increase under screening
 **Answer:** B
-**Explanation:** The figure caption states screening "shifts detections earlier — 78 more patients detected within 2 years of onset — without changing the total number eventually detected, exactly the timing-shift mechanism."
+**Explanation:** The figure caption states screening "detects more patients overall (513 vs 428 within 20 cycles) and detects more of them early (258 vs 169 within 2 years of onset)." The number ever undetected is identical (560) in both arms, and self-presentation detections fall (428 to 256) rather than rise.
 
 ### Q313 [Hard] [MCQ]
 **Chapter(s):** 21 (Microsimulation)
-**Question:** In the §21.7 worked TB screening example, why does the "Patients ever Undetected TB" count (312) come out identical across both arms?
+**Question:** In the §21.7 worked TB screening example, why does the "Patients ever Undetected TB" count (560) come out identical across both arms?
 - A) Because screening prevents TB onset entirely
 - B) Because CRN means both arms progress the same patients through disease onset using the same random draws in the same cycles, so onset itself does not differ between arms
-- C) Because the model caps undetected TB cases at 312 by design
+- C) Because the model caps undetected TB cases at 560 by design
 - D) Because self-presentation and screening detection are mutually exclusive by definition
 **Answer:** B
 **Explanation:** The chapter states: "The 'Patients ever Undetected TB' row is identical across arms by construction: CRN means both arms progress the same patients through disease onset in the same cycles, so any difference in the remaining rows is attributable to the detection rule, not to simulation noise."

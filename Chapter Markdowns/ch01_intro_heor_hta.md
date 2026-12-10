@@ -45,7 +45,9 @@
 
 ## Notation / terminology introduced (binding for later chapters)
 - ICER = ΔC / ΔE (consistent with the front-matter Conventions chapter's
-  notation: discount rate *r*, time horizon *T*, ΔC, ΔE).
+  notation: discount rate *r*, time horizon *T*, ΔC, ΔE). Defined in
+  §1.4 (Economic models bullet), with a note that the abbreviation also
+  names the Institute for Clinical and Economic Review.
 - Three recurring callout types used exactly as defined in `common.typ`
   and the Conventions front-matter section: "HEOR in practice", "Common
   pitfall", "Agency perspective", plus a "Learning objectives" block at

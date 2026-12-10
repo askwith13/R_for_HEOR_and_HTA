@@ -5,8 +5,8 @@
 # Illustrative ENBS comparison: small vs. large trial of p_ontx_fail
 decision_population <- 50000   # patients affected before next policy review
 
-evsi_per_patient_small <- 600    # n = 200, from the §26.4 moment-matching calc
-evsi_per_patient_large <- 857    # n = 2000, same effective-sample-size logic
+evsi_per_patient_small <- 465    # n = 200, from the §26.4 moment-matching calc
+evsi_per_patient_large <- 667    # n = 2000, same effective-sample-size logic
 
 evsi_total_small <- evsi_per_patient_small * decision_population
 evsi_total_large <- evsi_per_patient_large * decision_population

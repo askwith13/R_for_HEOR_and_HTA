@@ -42,9 +42,15 @@ in the prose as a payoff after three chapters of foundation-building.
   threshold, distinct from the superseded WHO rule.
 - **Perspective** (payer vs societal), **time horizon** (lifetime for
   chronic disease), **discounting** (value/(1+r)^t, NICE 3.5% equal
-  rate for costs+effects, differential-discounting debate noted),
+  rate for costs+effects, differential-discounting debate noted; differential rates attributed to
+  Netherlands/Belgium guidelines),
   **half-cycle correction** (conceptual only, full mechanics deferred to
   Ch.19 as promised).
+- **Dominance quadrants (CE plane, ΔE on x, ΔC on y)**: south-east = dominant
+  (more effective, less costly); north-west = dominated (less effective,
+  more costly); both give a negative ICER. `check_extended_dominance()`
+  drops the option BEFORE the ICER drop (`violation - 1`), re-run in R.
+  §4.4 states Chapter 1 introduced the ICER.
 - **Simple dominance** (worse on both axes → delete) and **extended
   dominance** (dominated by a mix of two frontier points; geometric
   "above the line" test ≡ numerical "ICER not rising monotonically"

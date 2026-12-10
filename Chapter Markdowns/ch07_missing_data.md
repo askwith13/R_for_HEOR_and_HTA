@@ -23,7 +23,7 @@ cost-effectiveness conclusion as much as any later modelling choice.
   flagged as UNVERIFIABLE from observed data alone — the same missing
   pattern is consistent with all three mechanisms. One EQ-5D
   non-response example carried through all three. Complete-case
-  unbiased only under MCAR; MI (mice/missForest) justified under MAR;
+  unbiased only under MCAR; MI (`mice`) justified under MAR (missForest does not qualify; see §7.4);
   MNAR needs selection models, pattern-mixture models, or sensitivity
   analysis.
 - **§7.2 exploring missingness**: real `naniar` functions `vis_miss()`
@@ -40,7 +40,7 @@ cost-effectiveness conclusion as much as any later modelling choice.
   imputation and LOCF both understate uncertainty because standard
   errors are computed as if fabricated values were observed. Worked R
   comparison: naive mean-imputation SE vs. `mice`-pooled SE on
-  identical simulated MAR-ish data, pooled SE visibly larger.
+  identical simulated MAR-ish data (seed 2024, 6 of 20 missing): naive SE 0.0137, pooled MI SE 0.0181, complete-case SE 0.0198.
 - **§7.4 multiple imputation**: `mice()` with `m`, `method` (`"pmm"`,
   `"logreg"`, `"polyreg"`), `complete()`, and `with()`+`pool()` per
   Rubin's rules (within + between-imputation variance). `Amelia`

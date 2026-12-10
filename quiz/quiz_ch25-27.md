@@ -24,7 +24,7 @@
 
 ### Q363 [Hard] [MCQ]
 **Chapter(s):** 25 — Handling Uncertainty
-**Question:** In the worked tornado diagram example, the discount rate's "low" bound (1.5%) produces a *higher* incremental NMB (\$8,690) than its "high" bound (5%, \$7,615). What is the correct explanation given in the text?
+**Question:** In the worked tornado diagram example, the discount rate's "low" bound (1.5%) produces a *higher* incremental NMB (\$4,775) than its "high" bound (5%, \$4,224). What is the correct explanation given in the text?
 - A) A coding error in the discount formula that was never corrected
 - B) Lower discount rates increase future QALY gains' value disproportionately relative to up-front costs, since Cured-state QALYs accrue mostly in later cycles
 - C) The New regimen's cost structure is inversely related to the discount rate
@@ -110,7 +110,7 @@
 - C) New-regimen cure probability p(OnTx→Cured)
 - D) On-treatment utility, shared
 **Answer:** C
-**Explanation:** The chapter's OWSA table reports a swing of \$7,945 for cure probability, dwarfing the discount rate (\$1,076), drug cost (\$827), and utility (\$642) swings by a factor of three or more, so it occupies the top (widest) bar.
+**Explanation:** The chapter's OWSA table reports a swing of \$4,256 for cure probability, dwarfing the discount rate (\$551), drug cost (\$827), and utility (\$321) swings, and well above the next-largest p(Fail→Death) swing (\$1,158), so it occupies the top (widest) bar.
 
 ### Q372 [Easy] [MCQ]
 **Chapter(s):** 25 — Handling Uncertainty
@@ -136,11 +136,11 @@
 **Chapter(s):** 25 — Handling Uncertainty
 **Question:** What distinguishes the cost-effectiveness acceptability frontier (CEAF) from an ordinary CEAC when three or more strategies are compared?
 - A) The CEAF is simply the CEAC of the most expensive strategy
-- B) The CEAF traces, at each WTP threshold, the acceptability value of whichever strategy currently has the highest probability of being optimal — an upper envelope across all strategies' curves, which can switch strategy as the threshold moves
+- B) The CEAF traces, at each WTP threshold, the acceptability value of whichever strategy currently has the highest expected net benefit — a composite across all strategies' curves, which can switch strategy (and jump) as the threshold moves
 - C) The CEAF ignores willingness-to-pay thresholds entirely
 - D) The CEAF is only valid for exactly two strategies
 **Answer:** B
-**Explanation:** The difficult-terminology box explains that with 3+ strategies the decision shifts to "which strategy is most likely optimal," and the CEAF is the composite upper envelope of each strategy's own CEAC, computed by BCEA's `multi.ce()`.
+**Explanation:** The difficult-terminology box explains that with 3+ strategies the decision shifts to "which strategy is optimal," and the CEAF is the composite of the CEAC of the strategy with the highest expected NMB at each threshold (Fenwick, Claxton & Sculpher 2001; Barton, Briggs & Fenwick 2008). This is not always the strategy with the highest probability of being cost-effective; BCEA's `multi.ce()` computes the underlying quantities.
 
 ### Q375 [Medium] [MCQ]
 **Chapter(s):** 25 — Handling Uncertainty
@@ -164,7 +164,7 @@
 
 ### Q377 [Hard] [MCQ]
 **Chapter(s):** 25 — Handling Uncertainty
-**Question:** In the structural uncertainty worked example, collapsing the 4-state TB model into a 3-state model (removing the explicit Fail state) changed the incremental NMB from \$8,044.05 to \$5,357.89. What does the chapter say this demonstrates?
+**Question:** In the structural uncertainty worked example, collapsing the 4-state TB model into a 3-state model (removing the explicit Fail state) changed the incremental NMB from \$4,444.10 to \$3,017.30. What does the chapter say this demonstrates?
 - A) The 3-state structure is simply wrong and should never be reported
 - B) The direction of the conclusion (New preferred) is robust across both structures, but the magnitude is not — the simpler structure understates New's advantage because it removes the costly, low-utility Fail state that New's lower failure probability most benefits from avoiding
 - C) Structural uncertainty is identical to parameter uncertainty
@@ -196,11 +196,11 @@
 **Chapter(s):** 25 — Handling Uncertainty
 **Question:** In the §25.8 patient-level trial bootstrap, why must the resampling draw whole *rows* (patient cost-and-QALY pairs together) rather than resampling the cost column and QALY column independently?
 - A) Resampling rows is computationally faster in R
-- B) Independent column resampling breaks the within-patient correlation between cost and QALY, which the pitfall demonstrates inflated the bootstrap NMB standard deviation by roughly 17% and produced an artificially wider, wrong sampling distribution
+- B) Independent column resampling breaks the within-patient correlation between cost and QALY, which the pitfall demonstrates inflated the bootstrap NMB standard deviation by roughly 14% and produced an artificially wider, wrong sampling distribution
 - C) R's `sample()` function cannot resample two columns at once
 - D) Row-wise resampling is only needed when sample sizes exceed 1,000
 **Answer:** B
-**Explanation:** The pitfall explicitly quantifies the consequence: resampling columns independently rather than row-wise inflated the bootstrap NMB standard deviation from \$530.72 to \$619.18 (~17%) and widened the 95% interval, because it destroys genuine within-patient cost-QALY correlation.
+**Explanation:** The pitfall explicitly quantifies the consequence: resampling columns independently rather than row-wise inflated the bootstrap NMB standard deviation from \$542.05 to \$619.19 (~14%) and widened the 95% interval, because it destroys genuine within-patient cost-QALY correlation.
 
 ### Q381 [Medium] [MCQ]
 **Chapter(s):** 25 — Handling Uncertainty
@@ -260,7 +260,7 @@
 **Chapter(s):** 26 — Value of Information Analysis
 **Question:** In the worked six-draw illustrative EVPI example (§26.1), what was the computed EVPI per patient at WTP = \$50,000?
 - A) \$0 (no value to further information)
-- B) \$8,044.05 (equal to the base-case incremental NMB)
+- B) \\$4,444.10 (equal to the base-case incremental NMB)
 - C) \$858.33
 - D) \$299,325
 **Answer:** C
@@ -338,13 +338,13 @@
 
 ### Q394 [Medium] [Image]
 **Chapter(s):** 26 — Value of Information Analysis
-**Question:** IMAGE PLACEHOLDER: a GAM fit diagnostic scatter plot of raw PSA draws with the mgcv::gam() fitted smooth curve (red) overlaid against p_ontx_fail and incremental NMB, as in §26.3 / fig-ch26-gam-diagnostic. What EVPPI value for `p_ontx_fail` does the chapter report from running this fit on the actual PSA draws?
-- A) \$120.00
-- B) \$4.00
-- C) \$847.01
-- D) \$30,000,000
+**Question:** IMAGE PLACEHOLDER: a GAM fit diagnostic scatter plot of raw PSA draws with the mgcv::gam() fitted smooth curve (red) overlaid against p_ontx_fail and incremental NMB, as in §26.3 / fig-ch26-gam-diagnostic. What EVPPI value for `p_ontx_fail` does the chapter claim from this figure?
+- A) \\$847.01, from running the fit on the actual PSA draws
+- B) \\$900, the value used in the worked examples
+- C) None -- the figure only illustrates how to read the diagnostic; it is not an executed result from the Chapter 25 PSA array, so no EVPPI value is claimed from it
+- D) \\$858.33, equal to the full EVPI
 **Answer:** C
-**Explanation:** The figure caption states that running the GAM fit on the actual PSA draws gives an EVPPI for p_ontx_fail of \$847.01, close to and independently confirming the \$900 illustrative figure used in worked examples elsewhere in the chapter.
+**Explanation:** The figure caption states the plot illustrates how to read the diagnostic and is not an executed result from the Chapter 25 PSA array, so no EVPPI is claimed from it. Any EVPPI must in any case be below the EVPI of \\$858.33.
 
 ### Q395 [Medium] [MCQ]
 **Chapter(s):** 26 — Value of Information Analysis
@@ -394,7 +394,7 @@
 - C) ENBS = EVPPI / trial cost; the finding is that ENBS is always positive if EVPPI is positive
 - D) ENBS is identical to EVPI once trial costs are included
 **Answer:** B
-**Explanation:** The worked example gives ENBS of \$29,950,000 for the small (n=200, \$50,000 cost) trial versus −\$2,150,000 for the large (n=2,000, \$45M cost) trial — the large trial's EVSI gain (\$12.85M) doesn't cover its \$44.95M cost premium, a genuinely non-obvious VOI output.
+**Explanation:** The worked example gives ENBS of \\$23,200,000 for the small (n=200, \\$50,000 cost) trial versus −\\$11,650,000 for the large (n=2,000, \\$45M cost) trial — the large trial's EVSI gain (\\$10.1M) doesn't cover its \\$44.95M cost premium, a genuinely non-obvious VOI output.
 
 ### Q400 [Medium] [MCQ]
 **Chapter(s):** 26 — Value of Information Analysis
@@ -408,13 +408,13 @@
 
 ### Q401 [Hard] [MCQ]
 **Chapter(s):** 26 — Value of Information Analysis
-**Question:** In the §26.5 worked value-of-implementation example (5-year linear ramp to 80% terminal uptake, 10,000 eligible patients/year, \$8,044.05 incremental NMB/patient), what was the total value-of-implementation figure over the 5-year horizon?
-- A) \$16,088,100
-- B) \$67,570,020
-- C) \$209,145,300
-- D) \$8,044.05
+**Question:** In the §26.5 worked value-of-implementation example (5-year linear ramp to 80% terminal uptake, 10,000 eligible patients/year, \\$4,444.10 incremental NMB/patient), what was the total value-of-implementation figure over the 5-year horizon?
+- A) \\$8,888,200
+- B) \\$37,330,440
+- C) \\$115,546,600
+- D) \\$4,444.10
 **Answer:** C
-**Explanation:** Summing the value lost per year across years 1-5 (8,400/6,800/5,200/3,600/2,000 un-switched patients each multiplied by the \$8,044.05 per-patient NMB) gives a total of \$209,145,300, undiscounted, over the ramp-up horizon.
+**Explanation:** Summing the value lost per year across years 1-5 (8,400/6,800/5,200/3,600/2,000 un-switched patients each multiplied by the \\$4,444.10 per-patient NMB) gives a total of \\$115,546,600, undiscounted, over the ramp-up horizon.
 
 ### Q402 [Medium] [MCQ]
 **Chapter(s):** 26 — Value of Information Analysis
@@ -432,9 +432,9 @@
 - A) Discount rate (\$4/patient)
 - B) Cost of a failure event, `cost_fail` (\$120/patient)
 - C) On-treatment health-state utility (\$340/patient)
-- D) On-treatment failure probability, `p_ontx_fail` (\$900/patient)
+- D) On-treatment failure probability, `p_ontx_fail` (\\$700/patient)
 **Answer:** D
-**Explanation:** The illustrative ranking table shows p_ontx_fail with the highest EVPPI (\$900/patient), flagged "High — strong candidate for a dedicated trial," versus the discount rate's negligible \$4/patient despite being just as contested in seminars.
+**Explanation:** The illustrative ranking table shows p_ontx_fail with the highest EVPPI (\\$700/patient), flagged "High — strong candidate for a dedicated trial," versus the discount rate's negligible \\$4/patient despite being just as contested in seminars.
 
 ---
 
@@ -462,13 +462,13 @@
 
 ### Q406 [Medium] [MCQ]
 **Chapter(s):** 27 — Model Calibration, Validation and Quality Assurance
-**Question:** What numerical method does R's `optim()` with `method = "Nelder-Mead"` use to find the calibrated parameter value, and why is it suited to this TB model calibration?
+**Question:** What numerical method does R's `optim()` with `method = "Nelder-Mead"` use to find the calibrated parameter value, and why does the chapter show it for this TB model calibration?
 - A) Gradient descent using analytic derivatives of the Markov transition probabilities
-- B) A "simplex" of trial points that iteratively reflects, expands, or shrinks toward better-performing points, without needing calculus derivatives — suited here because the model output from discrete Markov cycles is not a smooth analytic function of p_hidden
+- B) A "simplex" of trial points that iteratively reflects, expands, or shrinks toward better-performing points, without needing calculus derivatives — shown here because the same call extends unchanged to several unknown parameters, although for a single parameter the chapter advises Brent or `optimize()`
 - C) Exhaustive grid search over all possible parameter combinations
 - D) Markov Chain Monte Carlo sampling from a posterior distribution
 **Answer:** B
-**Explanation:** The difficult-terminology box describes Nelder-Mead's "foggy valley" analogy — a simplex of trial points converging toward the minimum — and explains it is preferred here because it does not require the function to be differentiable, unlike gradient-based methods.
+**Explanation:** The difficult-terminology box describes Nelder-Mead's "foggy valley" analogy — a simplex of trial points converging toward the minimum — and notes it does not require derivatives. The chapter adds that the model output is in fact smooth in `p_hidden` and that, with a single free parameter, `optim()` warns Nelder-Mead is unreliable, so `method = "Brent"` or `optimize()` should be used; Nelder-Mead is shown because it extends unchanged to several parameters.
 
 ### Q407 [Easy] [Image]
 **Chapter(s):** 27 — Model Calibration, Validation and Quality Assurance
@@ -528,11 +528,11 @@
 - C) Perfect calibration is mathematically impossible, so this scenario cannot occur
 - D) Structural errors only manifest in microsimulation, not cohort models
 **Answer:** B
-**Explanation:** §27.2 opens by distinguishing calibration ("what parameter value fits the target?") from structural cross-validation ("is this the right model structure?"), noting calibration can force a fit and mask a genuinely wrong model shape.
+**Explanation:** §27.2 opens by distinguishing calibration ("what parameter value fits the target?") from out-of-sample (hold-out) validation of model structure ("is this the right model structure?"), noting calibration can force a fit and mask a genuinely wrong model shape.
 
 ### Q413 [Medium] [MCQ]
 **Chapter(s):** 27 — Model Calibration, Validation and Quality Assurance
-**Question:** In the §27.2 cross-validation worked example, the TB model (calibrated only to cohort 1's 5-year mortality of 32%) is checked against cohort 2's independent 3-year mortality of 21%. What does a close match between the predicted and held-out values provide evidence of?
+**Question:** In the §27.2 out-of-sample (hold-out) validation worked example, the TB model (calibrated only to cohort 1's 5-year mortality of 32%) is checked against cohort 2's independent 3-year mortality of 21%. What does a close match between the predicted and held-out values provide evidence of?
 - A) That the calibration target was chosen correctly by definition
 - B) That the model's structure — not just the single calibrated parameter — captures the underlying disease process reasonably well, because it generalizes to data it never saw during fitting
 - C) That no further validation is needed
@@ -542,7 +542,7 @@
 
 ### Q414 [Medium] [MCQ]
 **Chapter(s):** 27 — Model Calibration, Validation and Quality Assurance
-**Question:** Per the §27.2 pitfall, what condition must hold for a structural cross-validation "held-out" check to be genuinely informative?
+**Question:** Per the §27.2 pitfall, what condition must hold for an out-of-sample (hold-out) check of model structure to be genuinely informative?
 - A) The held-out data must come from exactly the same patients as the training data
 - B) The held-out data must be genuinely independent of whatever was used to build the model's structural assumptions in the first place — not overlapping patients or already-known information from the model's design phase
 - C) The held-out data must always be larger than the training data
@@ -572,7 +572,7 @@
 
 ### Q417 [Hard] [MCQ]
 **Chapter(s):** 27 — Model Calibration, Validation and Quality Assurance
-**Question:** Why does the extreme-value test in §27.3 set the "Well" state's mortality probability to exactly 1, and why is this described as a stronger test than setting a cost parameter to zero?
+**Question:** Why does the extreme-value test in §27.3 set the "OnTx" state's mortality probability to exactly 1, and why is this described as a stronger test than setting a cost parameter to zero?
 - A) Because p=1 mortality is clinically realistic for TB patients
 - B) The model's behaviour at p=1 is mathematically determinate (zero survivors after cycle 1), so any deviation reveals a bug; a zero-cost test is weaker because many cost structures trivially "pass" (total cost zero) without exercising meaningful logic
 - C) Setting mortality to 1 is required by `testthat` syntax
@@ -642,21 +642,21 @@
 
 ### Q424 [Medium] [MCQ]
 **Chapter(s):** 27 — Model Calibration, Validation and Quality Assurance
-**Question:** In the §27.6 illustrative external-validity worked example, the TB Markov model predicts 78% 10-year survival for the New regimen, while an illustrative real-world cohort observed 74%. What is the relative (percentage) difference between these figures, as computed in the text?
-- A) 4%
-- B) 5.41%
-- C) 78%
-- D) 0.54%
+**Question:** In the §27.6 illustrative external-validity worked example, the TB Markov model predicts 79.8% 10-year survival for the New regimen, while an illustrative real-world cohort observed 74%. What is the relative (percentage) difference between these figures, as computed in the text?
+- A) 5.8%
+- B) 7.84%
+- C) 79.8%
+- D) 0.78%
 **Answer:** B
-**Explanation:** The chapter computes (78−74)/74 × 100 ≈ 5.41%, alongside the absolute difference of 4 percentage points — demonstrating the exact calculation an external-validity exercise performs.
+**Explanation:** The chapter computes (79.8−74)/74 × 100 ≈ 7.84%, alongside the absolute difference of 5.8 percentage points — demonstrating the exact calculation an external-validity exercise performs.
 
 ### Q425 [Easy] [Image]
 **Chapter(s):** 27 — Model Calibration, Validation and Quality Assurance
-**Question:** IMAGE PLACEHOLDER: a bar or point comparison chart showing model-predicted (78%) vs illustrative observed (74%) 10-year survival for the New regimen, as in §27.6 / fig-ch27-external-validity. What caution does the chapter attach to this comparison, per the accompanying pitfall?
+**Question:** IMAGE PLACEHOLDER: a bar or point comparison chart showing model-predicted (79.8%) vs illustrative observed (74%) 10-year survival for the New regimen, as in §27.6 / fig-ch27-external-validity. What caution does the chapter attach to this comparison, per the accompanying pitfall?
 - A) The comparison proves the model is definitively correct
 - B) A single cohort's outcome is one noisy data point; close agreement could be coincidental and disagreement could reflect a differing real-world population rather than a flawed model — external validity checks are evidence to weigh, not a verdict to declare
 - C) External validity checks should replace all other forms of validation
-- D) The 4-percentage-point gap definitively proves the model is flawed
+- D) The 5.8-percentage-point gap definitively proves the model is flawed
 **Answer:** B
 **Explanation:** The pitfall explicitly warns not to treat a close match as proof of correctness or a gap as proof of flaw, since a single cohort comparison is one noisy data point — evidence to weigh, not a verdict to declare from one comparison.
 

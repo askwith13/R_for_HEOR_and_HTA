@@ -62,7 +62,7 @@ pooled estimate, not building one curve from one dataset.
   HR).
 - **§11.6**: bivariate random-effects model for jointly correlated
   sensitivity/specificity; `mada::reitsma()` and `madad()`; SROC curve
-  via `plot(fit, sroc.type = "ruttergates")`; `metafor::rma.mv()` noted
+  via `plot(fit)` (plot.reitsma has no `sroc.type`); `reitsma()` is a linear mixed model on logit sens/spec with known within-study variances (binomial GLMM via `lme4::glmer()` is an alternative); `metafor::rma.mv()` noted
   as an alternative hand-specified bivariate route. Forward-points to
   Chapter 12 for network meta-analysis of diagnostic accuracy when
   multiple rapid tests lack head-to-head trials.
@@ -96,7 +96,7 @@ package versions) were not an issue here, unlike Ch.8/Ch.10's
   with trim-and-fill overlay from §11.3, (3) an SROC curve from §11.6's
   `mada::reitsma()` worked example. No `// TODO-IMAGE` comments
   inserted in the `.typ` file — the code calls (`forest()`, `funnel()`,
-  `plot(fit, sroc.type=...)`) already carry the pedagogical point
+  `plot(fit)`) already carry the pedagogical point
   in-line, consistent with the logging-only treatment used for Ch.9
   §9.3 and Ch.10 §10.2/§10.12.
 
@@ -132,7 +132,8 @@ Re-scored: coverage 8.03, technical_correctness 7.55, code_validity
   (decision-analytic modelling) building comparator-arm survival from a
   reference-arm `flexsurv` fit (Ch.10) plus a meta-analytic HR (Ch.11)
   should reuse this exact mechanism rather than reinventing it.
-- CHEERS 2022 item 15 (synthesis-method reporting when a pooled
+- CHEERS 2022 item 22 (Study parameters: all analytic inputs incl.
+  uncertainty; item 15 is currency/price date/conversion) (synthesis-method reporting when a pooled
   estimate feeds a decision model) is now cited in both Ch.9 and
   Ch.11 — later chapters building Markov/partitioned-survival models
   fed by a pooled transition probability (Ch.19/20) should trace back

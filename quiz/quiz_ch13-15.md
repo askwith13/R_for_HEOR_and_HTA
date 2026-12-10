@@ -76,11 +76,11 @@
 **Chapter(s):** 13 (Population-Adjusted Indirect Comparisons)
 **Question:** Why does the chapter recommend robust (sandwich-type) standard errors, rather than the naive weighted-Cox standard errors, when reporting a MAIC-weighted Cox model?
 - A) Robust SEs are always smaller and make the result look more precise
-- B) The weights themselves are estimated quantities with their own uncertainty, and ordinary Cox variance formulas do not account for that extra uncertainty, which would make the reported CI artificially narrow
+- B) Case-weighted Cox variance formulas treat the weights as if they were replicate counts, so naive SEs misstate precision; robust SEs are preferred, although they still treat the estimated weights as fixed, which is why a bootstrap of the whole weighting-plus-outcome pipeline is the preferred option
 - C) Robust SEs are required whenever the outcome is binary rather than time-to-event
 - D) The `coxph()` function cannot compute naive standard errors when weights are supplied
 **Answer:** B
-**Explanation:** §13.2 explains that because the MAIC weights were themselves estimated in the matching step, naive Cox SEs ignore that added uncertainty, making the CI look falsely precise; `cluster()` or a full bootstrap over the weighting-plus-outcome pipeline are the standard fixes.
+**Explanation:** §13.2 says robust (sandwich-type) SEs are typically preferred because case-weighted Cox variance formulas treat weights as replicate counts; but the robust variance in `coxph()` (`robust = TRUE` or `cluster()`) still treats the weights as fixed and known, so it can understate the SE, and a bootstrap over the full weight-estimation-plus-outcome pipeline is preferred.
 
 ### Q189 [Easy] [MCQ]
 **Chapter(s):** 13 (Population-Adjusted Indirect Comparisons)
@@ -104,7 +104,7 @@
 
 ### Q191 [Medium] [Image]
 **Chapter(s):** 13 (Population-Adjusted Indirect Comparisons)
-**Question:** IMAGE PLACEHOLDER: a histogram of MAIC odds-weights for a 400-patient IPD trial matched on baseline ECOG status and prior-therapy count, as described in the §13.2 worked example, showing roughly 15 patients at the extreme ends of the covariate distribution receiving weights 8–12 times the mean weight while most patients are weighted near zero. What statistical consequence does this weight distribution most directly produce?
+**Question:** IMAGE PLACEHOLDER: a histogram of MAIC odds-weights for a 400-patient IPD trial matched on baseline ECOG status and prior-therapy count, as described in the §13.2 worked example, showing roughly 15 patients at the extreme ends of the covariate distribution receiving weights 8–12 times the mean weight while the remaining patients are down-weighted to roughly 0.8. What statistical consequence does this weight distribution most directly produce?
 - A) A reduction in bias with no effect on precision
 - B) An ESS substantially lower than the raw IPD sample size (illustratively ≈120 out of 400), because a small number of extreme weights dominate the weighted estimate
 - C) An automatic violation of the proportional hazards assumption
@@ -134,13 +134,13 @@
 
 ### Q194 [Medium] [MCQ]
 **Chapter(s):** 13 (Population-Adjusted Indirect Comparisons)
-**Question:** According to NICE DSU TSD 18, what is the stated rough method preference ordering among MAIC, STC, and ML-NMR, data permitting?
+**Question:** What does the chapter say about the rough method preference ordering among MAIC, STC, and ML-NMR, data permitting?
 - A) MAIC > STC > ML-NMR, because MAIC is simplest to implement
-- B) STC > MAIC > ML-NMR
-- C) ML-NMR > STC > MAIC, because ML-NMR preserves network internal consistency and uses the full covariate distribution, while MAIC discards information via reweighting
-- D) All three methods are considered equally preferable by TSD 18
+- B) NICE DSU TSD 18 explicitly ranks the three methods as ML-NMR > STC > MAIC
+- C) ML-NMR > STC > MAIC, reflecting later methodological literature and the book's judgement rather than a TSD 18 ordering (TSD 18 predates ML-NMR); ML-NMR preserves network consistency and uses the full covariate distribution, while MAIC discards information via reweighting
+- D) All three methods are considered equally preferable
 **Answer:** C
-**Explanation:** §13.5's agency-note states TSD 18's ordering is "roughly, ML-NMR > STC > MAIC," explicitly warning against choosing MAIC merely because it is simplest to implement.
+**Explanation:** §13.5 states that TSD 18 (December 2016) covers MAIC and STC and does not rank ML-NMR (2020); the ML-NMR over STC over MAIC preference reflects later literature and the book's judgement, and it warns against choosing MAIC merely because it is simplest to implement.
 
 ### Q195 [Hard] [Image]
 **Chapter(s):** 13 (Population-Adjusted Indirect Comparisons)
@@ -444,7 +444,7 @@
 - C) E-values of this size indicate the study must have been randomized
 - D) The E-value here proves no unmeasured confounder exists
 **Answer:** B
-**Explanation:** §15.9 states an E-value of 1.5 signals a fragile finding while an E-value of 8 signals robustness; the chapter's own worked table flags findings with CI-limit E-values around 2 as "reasonably robust," distinct from the more sensitive culture-conversion HR with CI-limit E-value 1.53.
+**Explanation:** §15.9 states an E-value of 1.5 signals a fragile finding while an E-value of 8 signals robustness; the chapter's own worked table flags findings with CI-limit E-values around 2 as reasonably robust, distinct from the more sensitive culture-conversion HR with CI-limit E-value 1.41.
 
 ### Q225 [Medium] [MCQ]
 **Chapter(s):** 15 (Real-World Evidence and Causal Inference)

@@ -25,7 +25,9 @@
 - `purrr::map()`/`map_dbl()`/`map2_dbl()`/`pmap_dbl()` — explicitly
   framed as the literal skeleton of a PSA loop; **directly
   foreshadows Chapter 25** (a `pmap_dbl(scenarios, calc_total_cost)`
-  pattern becomes `pmap(psa_params, run_model)` at scale).
+  pattern becomes `pmap(psa_params, run_model)` at scale; the `pmap_dbl()`
+  example uses an anonymous function with named arguments
+  `cost_visit, visits, n_patients`, output 185500 250000 396000).
 - Named parameter-list function design (vs long positional args),
   `stopifnot()`/`stop()`/`warning()` defensive programming — framed
   explicitly as HEOR submission-risk mitigation, not just style.
@@ -50,7 +52,8 @@ natural HEOR-agency touchpoints (no health-econ methods yet, that's
 Ch.4). The fix: rather than inventing new agency claims to force-fit,
 tied each agency-note back to references **already established in
 Chapter 2's own revision pass**:
-- CHEERS 2022 item 29 (reproducibility reporting) — tied to the
+- CHEERS 2022 items 16–17 (model rationale/description; analytics and
+  assumptions; CHEERS 2022 has 28 items) — tied to the
   within-script code-style-consistency point in §3.2.
 - NICE technology appraisal process + ERG re-run reliance (the exact
   Ch.2 precedent) — tied to defensive-programming-as-QA in §3.4.

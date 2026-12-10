@@ -82,7 +82,7 @@ citable document, repeating the exact generic-framing mistake first
 caught in Ch.2/Ch.3. Revision: §9.2's agency-note now explicitly names
 NICE's "NICE health technology evaluations: the manual" (PMG36,
 already established in Ch.8) and cites CHEERS 2022 (Husereau et al.,
-*Value in Health*, 2022) item 15 by its real authorship; §9.5's
+*Value in Health*, 2022) item 15 (currency, price date, conversion; time horizon is item 9, statistical methods item 17, effect of uncertainty item 24) by its real authorship; §9.5's
 agency-note now names Tan-Torres Edejer et al. (2003), *Making Choices
 in Health: WHO Guide to Cost-Effectiveness Analysis* — the real
 foundational WHO-CHOICE methodological reference — plus ISPOR's Good

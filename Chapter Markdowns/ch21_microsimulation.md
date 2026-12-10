@@ -67,7 +67,7 @@ matters. This chapter exists specifically to close that gap.
   **Agency-note added during revision**: Briggs et al. (2012),
   "Model Parameter Estimation and Uncertainty: A Report of the
   ISPOR-SMDM Modeling Good Research Practices Task Force-6" (*Value in
-  Health* 15(5):835-842) — confirmed real via live web search — is the
+  Health* 15(6):835-842) — confirmed real via live web search — is the
   actual published source of this exact stochastic(first-order)/
   parameter(second-order)/heterogeneity three-way distinction. This is
   a NEW named ISPOR-SMDM reference for the book (Task Force-6,
@@ -79,17 +79,16 @@ matters. This chapter exists specifically to close that gap.
   cancels in the incremental comparison, rather than adding
   uncorrelated noise to both arms independently. Base-R mechanism:
   `set.seed()` immediately before each arm, identical covariate/
-  progression-sampling call order across arms. States as a confirmed,
-  non-hedged architectural fact that `hesim` applies CRN by design —
-  `hesim_data()`/`expand()` tie a given patient and PSA sample to the
-  same row of simulated data across every strategy being compared,
-  rather than redrawing a fresh population per strategy.
+  progression-sampling call order across arms. States only that
+  `hesim_data()`/`expand()` give identical patient covariates under every
+  strategy; RNG seeding inside the simulation is a separate matter
+  (check how it is seeded), not assumed to implement CRN.
 - **§21.6**: Introduces real, CRAN-verified `hesim` individual-level
   CTSTM functions in sequence: `hesim_data(strategies=, patients=,
   states=)` (reused from Ch.19, now with per-patient covariates),
   `expand(hesim_dat, by=c("strategies","patients"))`,
-  `create_IndivCtstmTrans(params=, input_data=, trans_mat=, clock=,
-  start_age=)`, `create_StateVals(tbl=, n=, hesim_data=)`,
+  `create_IndivCtstmTrans(object=, input_data=, trans_mat=, clock=,
+  start_age=)`, `create_StateVals(object=, n=, hesim_data=)`,
   `IndivCtstm$new(trans_model=, utility_model=, cost_models=)` (R6
   class), then methods `$sim_disease()` -> `$sim_stateprobs(t=)` ->
   `$sim_qalys(dr=)` -> `$sim_costs(dr=)` in required order. All
@@ -106,8 +105,8 @@ matters. This chapter exists specifically to close that gap.
 - **§21.7**: Fully worked, self-contained synthetic TB *screening
   programme* microsimulation — deliberately a NEW worked example, not
   the Ch.19 treatment-pathway cohort model or the Ch.20 oncology PSM
-  (continuing the book's convention of varying worked examples). Five
-  states (Healthy/Undetected TB/Detected/Cured/Death), N=1,000
+  (continuing the book's convention of varying worked examples). Three
+  states (Healthy/Undetected TB/Detected; no costs/QALYs), N=1,000
   illustrative patients, comparing "no screening" (constant 15%
   self-presentation/cycle) vs "screening" (annual screening with
   detection sensitivity $0.1 + 0.08 times t$, capped at 0.8, rising
@@ -123,8 +122,8 @@ matters. This chapter exists specifically to close that gap.
   count) in a `report-table`, with explicit checkable arithmetic ($0.1 +
   0.08 times 3 = 0.34$ vs the flat $0.15$ self-presentation rate) and an
   internal-consistency statement that the screening arm's
-  self-presentation + screening-detection counts sum to the same total
-  as the no-screening arm's detections, by construction. Full
+  self-presentation + screening-detection counts sum to 513 total
+  detections vs 428 in the no-screening arm (+85). Full
   runnable base-R code given for the simulation loop.
 
 ## Package/function-name verification (continuing Ch.6-20's lesson)
@@ -220,10 +219,12 @@ needed.
   citable book-wide references — Chapter 25's PSA treatment should
   explicitly build on the first-order/second-order framing here rather
   than reintroducing it from scratch.
-- The TB screening-programme worked example (§21.7: 5 states, N=1,000,
+- The TB screening-programme worked example (§21.7: 3 states, N=1,000,
   20 annual cycles, self-presentation rate 0.15, screening sensitivity
-  $0.1+0.08t$ capped at 0.8, illustrative detection counts 268
-  self-presentation / 78 screening / 94 vs 172 detected-within-2-years)
+  $0.1+0.08t$ capped at 0.8, illustrative detection counts 560
+  ever undetected in both arms; self-presented 428 vs 256; screen-detected
+  0 vs 257; detected-within-2-years 169 vs 258; 132 vs 47 still
+  undetected at cycle 20)
   is a new book-wide reference numeric example if any later chapter
   revisits TB screening specifically — it is explicitly NOT costed
   (no ICER stated), so a later chapter adding real unit costs to this

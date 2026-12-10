@@ -71,8 +71,7 @@ across trials.
 - **§12.7 survival NMA**: extends Ch.11 §11.5's established mechanism
   (pooled log(HR) as multiplier on a Ch.10 flexsurv reference-arm hazard)
   to a full network, first under proportional hazards, then via
-  fractional-polynomial models (Jansen 2011, NICE DSU TSD 18/companion
-  guidance) for time-varying hazard ratios. Explicitly and honestly flags
+  fractional-polynomial models (Jansen 2011, Ouwens, Philips & Jansen 2010; TSD 14/21 for survival extrapolation. TSD 18 is Phillippo et al., population-adjusted comparisons) for time-varying hazard ratios. Explicitly and honestly flags
   that NO mainstream CRAN package implements the full Jansen
   fractional-polynomial network survival model end to end — distinguishes
   the real, verified `flexsurv::flexsurvspline()` single-arm fitting step
@@ -82,7 +81,7 @@ across trials.
 - **§12.8 ranking**: SUCRA (Salanti et al. 2011) from `gemtc::
   rank.probability()`/`sucra()`; P-scores (Rücker & Schwarzer 2015) as
   the frequentist analogue via `netmeta::netrank()` (already introduced
-  in §12.3) and `rankogram()`. Pitfall established: a top SUCRA/P-score
+  in §12.3) and `rankogram()`. SUCRA column in the example table is "not computed" (no gemtc/JAGS run); P-scores A 0.92, B 0.67, D 0.32, C 0.08. Pitfall established: a top SUCRA/P-score
   can coexist with wide, overlapping intervals vs. the next-best
   treatment — never report a ranking without the underlying effect
   estimates and their uncertainty alongside it.

@@ -41,7 +41,9 @@ cost/QALY models built in every prior Part IV chapter.
   scenario comparison, realistic population/uptake/market-share
   estimates, transparent reporting) used as the chapter's organizing
   skeleton across §23.2-23.5.
-- **§23.2**: Three population-level ingredients built: (a) eligible
+- **§23.2**: Skeleton formula Cost_t = sum over treatments j of
+  eligible population_t x share(j,t) x cost per patient_j (the uptake curve
+  is the new drug's share). Three population-level ingredients built: (a) eligible
   population via a top-down epidemiological cascade (covered lives ->
   prevalence -> diagnosed -> meets label criteria -> eligible), R code
   using `dplyr::cumprod()`; (b) market share split TWICE (reference
@@ -78,7 +80,14 @@ cost/QALY models built in every prior Part IV chapter.
   though netting is fine inside the R code itself. `ggplot2` combination
   bar+line chart code for annual vs cumulative budget impact, with a
   `TODO-IMAGE` marker (no fabricated figure) per the book's Track-2
-  convention.
+  convention. The chapter's figure caption cross-refs
+  `@tab-ch23-bia-result`. Sensitivity claim (R-verified): faster uptake
+  adds $5.4M (23.4M vs 18.0M cumulative), MEA removes $7.5M (10.5M);
+  uptake and net price are both major drivers and a one-way sensitivity
+  table on each input is called for before naming a dominant one (the
+  earlier "unambiguously the uptake curve" claim was removed). The §23.3
+  pitfall on ignoring discontinuation says it overstates both new-drug
+  spend and the realised offset.
 
 ## Independent verification performed during assembly
 All stated numeric claims across both sub-agent drafts were

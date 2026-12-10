@@ -147,11 +147,11 @@
 **Chapter(s):** 16 (Regression Models for HEOR Data)
 **Question:** IMAGE PLACEHOLDER: a histogram showing the distribution of per-patient estimated treatment effects (tau_hat) from `grf::causal_forest()`, bimodal with one cluster near zero and another around 0.25-0.3, with a solid red vertical line marking the single average effect, as described in §16.5's figure. What does the bimodal spread in this figure demonstrate?
 - A) The causal forest model has failed to converge and should be refit
-- B) Evidence of real heterogeneity of treatment effect — a single average effect (the red line) would mask that some patients benefit far more than others
+- B) Suggestive evidence of heterogeneity of treatment effect (to be confirmed with a formal check such as `grf::test_calibration()`) — a single average effect (the red line) would mask that some patients benefit far more than others
 - C) That the treatment has no effect on any patient
 - D) That the sample size was too small to estimate tau_hat reliably
 **Answer:** B
-**Explanation:** The figure caption states the bimodal spread — one cluster near zero, another around 0.25-0.3 — is itself evidence of real heterogeneity, since a single average effect line would mask that some patients benefit far more than others.
+**Explanation:** The figure caption states the bimodal spread — one cluster near zero, another around 0.25-0.3 — suggests heterogeneity, to be confirmed with a formal check such as `grf::test_calibration()`, because a wide tau_hat spread can also be estimation noise; a single average effect line would mask that some patients benefit far more than others.
 
 ## Chapter 17: Principles of Decision Modelling
 
@@ -163,7 +163,7 @@
 - C) It is used only for Markov models, not decision trees
 - D) It is a statistical test for model fit
 **Answer:** B
-**Explanation:** The chapter describes PICOTS as extending PICO for economic evaluation, splitting "comparators" into intervention vs. comparator and adding outcomes, timing, and setting as explicit fields to the same four ideas from §4.6.
+**Explanation:** The chapter describes PICOTS as extending PICO for economic evaluation, splitting "comparators" into intervention vs. comparator and adding outcomes, timing, and setting as explicit fields to the same four ideas from Chapter 4 (§4.1–4.2 and §4.6).
 
 ### Q242 [Medium] [MCQ]
 **Chapter(s):** 17 (Principles of Decision Modelling)

@@ -31,9 +31,15 @@ going in, not just caught coming out.
   for multi-database RIS import; `find_duplicates()` exact pass then
   fuzzy (`string_osa`, threshold) pass; `extract_unique_references()`.
   Two-stage screening (title/abstract → full-text) logged per-record;
-  `irr::kappa2()` for inter-rater agreement — kappa below ~0.6 flagged
+  `irr::kappa2()` for inter-rater agreement (worked example: kappa 0.91,
+  raw agreement 96.4%, 115 conflicts) — kappa below ~0.6 flagged
   as a signal to tighten inclusion criteria, not paper over with a
   third reviewer.
+- **§6.3 PRISMA counts (corrected)**: 3,418 identified, 220 duplicates,
+  3,198 screened, 3,156 excluded at title/abstract (3,198 − 42), 42
+  full-text, 19 excluded, 23 included; exclusion reasons = Item 16b,
+  flow diagram = Item 16a; RoB methods = Item 11, per-study RoB = Item 18;
+  Okafor2022 Overall = "Some concerns".
 - **§6.3 PRISMA flow diagram**: `PRISMA2020::PRISMA_data()` +
   `PRISMA_flowdiagram()` building the diagram directly from counts
   computed in code (never hand-typed), with an itemized

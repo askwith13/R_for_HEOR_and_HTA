@@ -25,8 +25,8 @@ modeller makes BEFORE writing simulation code, deferring all actual
 model-engine mechanics to Chapters 18-22.
 
 ## Key claims and notation established (binding for later chapters)
-- **§17.1**: Reuses Chapter 4 §4.6's population/comparators/perspective/
-  time-horizon vocabulary verbatim — explicitly not re-derived. Introduces
+- **§17.1**: Reuses Chapter 4's population/comparators (§4.1-4.2) and perspective/
+  time-horizon (§4.6) vocabulary verbatim — explicitly not re-derived. Introduces
   PICOTS (Population, Intervention, Comparator, Outcomes, Timing, Setting)
   as a finer-grained checklist layered on top of those same four terms.
   Running example for the whole chapter established: a TB programme
@@ -61,7 +61,7 @@ model-engine mechanics to Chapters 18-22.
   explicitly cross-referenced to Chapters 8, 9, 11-12 rather than
   re-derived. Distribution conventions established for PSA (deferred to
   Ch.25): Beta/Dirichlet for probabilities, Gamma/lognormal for costs,
-  Beta/Dirichlet for utilities, normal-on-log-scale for relative effects.
+  Beta for utilities (independent weights, not Dirichlet; UK EQ-5D-3L tariff min -0.594), normal-on-log-scale for relative effects.
   **Worked method-of-moments Beta-fit arithmetic independently verified**:
   mean=0.85, 95% CI (0.80, 0.90) → SE=0.02551, variance=0.0006508 →
   alpha≈165.68, beta≈29.24; round-trip check confirms the fitted Beta
@@ -72,8 +72,7 @@ model-engine mechanics to Chapters 18-22.
   "Model Transparency and Validation" (part of the same 2012 seven-paper
   series as Siebert et al. in §17.2) — real, verified citation. Introduces
   the 5-part Technical Model Documentation (TMD) report structure (Inputs,
-  Structure, Assumptions, Validation, Outputs) as a conventional HTA
-  artifact distinct from the executable model itself. Cross-references
+  Structure, Assumptions, Validation, Outputs) as a suggested template (not an Eddy et al. checklist; NICE expects an executable model, R not mandated), distinct from the executable model itself. Cross-references
   Chapter 2's `renv` reproducibility machinery; forward-points to Chapter
   25 (PSA execution) and Chapter 28 (Reproducible Reporting) rather than
   duplicating either.
@@ -111,7 +110,7 @@ real signatures will be introduced and verified at that point, not here.
 Three specific named documents/series used: Siebert et al. (2012) ISPOR-
 SMDM Task Force-3 (state-transition model selection, §17.2); Eddy et al.
 (2012) ISPOR-SMDM Task Force paper on model transparency/validation
-(§17.5); Caro et al. (2012) ISPOR-SMDM Task Force overview paper plus the
+(§17.5); Caro et al. (2012; co-chairs Caro & Briggs for ISPOR, Kuntz & Siebert for SMDM) ISPOR-SMDM Task Force overview paper plus the
 NICE reference case's specific methodological requirements (§17.7). The
 §17.3 agency-note deliberately uses generic-but-accurate language ("NICE's
 Decision Support Unit technical support document series") rather than

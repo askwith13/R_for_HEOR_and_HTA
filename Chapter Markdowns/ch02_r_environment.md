@@ -50,7 +50,7 @@
   - Decision trees (rdecision, heemod) → Ch. 18
   - Markov/cohort (heemod, hesim) → Ch. 19
   - Uncertainty/VOI (BCEA, dampack, voi) → Ch. 25–26
-  - Missing data (mice, Amelia, missForest) → Ch. 25
+  - Missing data (mice, Amelia, missForest) → Ch. 7
   - Reporting (Quarto, gt, gtsummary, flextable) → Ch. 28
   - Interactive apps (shiny, golem, rhino) → Ch. 29
 

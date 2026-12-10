@@ -27,7 +27,7 @@ cases rather than treating this as disconnected new material.
   (binomial/logit, Poisson-or-negbin/log, gamma/log) mapped to HEOR
   outcome types. Explicitly does NOT re-derive Chapter 9's gamma-cost
   GLM mechanics — cross-referenced by section number (§9.4) instead.
-  Worked `glm()` logistic example on a toy TB regimen/success dataset
+  Worked `glm()` logistic example on a toy 16-row TB regimen/success dataset (extended to avoid complete separation, which the text now explains)
   with `broom::tidy(exponentiate = TRUE, conf.int = TRUE)` and
   `predict(type = "response")` — both argument choices called out
   explicitly as commonly-forgotten reporting steps.
@@ -38,7 +38,7 @@ cases rather than treating this as disconnected new material.
   distinguished, with explicit caution that random slopes cost
   estimability, especially with few clusters (relevant to a TB
   multi-site programme). `lme4::glmer()` worked example with a toy
-  9-patient/3-clinic dataset; `lme4::lmer()` named as the Gaussian
+  9-patient/3-clinic dataset (singular fit, clinic variance 0, now explained; `isSingular()`); `lme4::lmer()` named as the Gaussian
   counterpart for repeated HRQoL measures; `nlme::lme()` named as an
   older alternative for flexible correlation structures.
 - **§16.3**: Overdispersion (`MASS::glm.nb()`) distinguished from excess
@@ -68,8 +68,8 @@ cases rather than treating this as disconnected new material.
   settings, framed as a screening step feeding into §16.6's
   domain-driven subgroup analysis, not a replacement for it.
 - **§16.6**: Pre-specified vs exploratory subgroup analysis distinguished
-  with ICH E9(R1) (already established in Chapter 7) cited for
-  pre-specification requirements. Interaction-term test
+  with ICH E9 (the parent guideline of the E9(R1) estimand addendum from Chapter 7)
+  cited for pre-specification requirements. Interaction-term test
   (`treatment * subgroup` in `glm()`) established as the formal test of
   effect modification — explicitly NOT a pair of separate within-subgroup
   analyses. Forest-plot display explicitly reuses Chapter 11's
@@ -92,9 +92,9 @@ continuing the Ch.13/15 tooling-honesty pattern of not naming
 unreliable/non-CRAN packages as equivalent to a CRAN-stable alternative.
 
 ## Agency grounding (proactive, per the Ch.4/5 lesson)
-Three specific named documents used, none generic: CHEERS 2022 items 20
-and 26 (§16.1, statistical model/family/link reporting), NICE DSU TSD 3
-(§16.2, random-effects models under plausible heterogeneity — extending
+Three specific named documents used, none generic: CHEERS 2022 items 18
+and 22 (§16.1, heterogeneity / study parameter reporting), NICE DSU TSD 2
+(§16.2, fixed vs random effects; TSD 3 covers heterogeneity, subgroups and meta-regression — extending
 the already-established TSD 1/2/3/14/16/18/21/33 family of named NICE
 DSU references), and EMA/CHMP/539146/2013 "Guideline on the
 investigation of subgroups in confirmatory clinical trials" (§16.6, a
@@ -162,7 +162,7 @@ chapters' markdowns) since this chapter does not retroactively fix them.
   about it" — model conceptualisation, type choice, structural
   assumptions/diagrams, parameter taxonomy, documentation, workflow, and
   ISPOR-SMDM/NICE good-practice guidelines.
-- NICE DSU TSD 3 and EMA/CHMP/539146/2013 are now newly-named book-wide
+- NICE DSU TSD 2/3 (as scoped in §16.2) and EMA/CHMP/539146/2013 are now newly-named book-wide
   agency references, alongside the already-established TSD 1/2/14/16/18/21/33
   family and CHEERS 2022's item-level citations.
 - `grf::causal_forest()`'s per-patient `tau_hat` output and

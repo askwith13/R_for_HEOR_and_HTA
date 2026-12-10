@@ -16,5 +16,5 @@ var_post <- (a_post * b_post) /
   ((a_post + b_post)^2 * (a_post + b_post + 1))
 
 frac_reduced <- 1 - var_post / var_prior
-evppi_full   <- 900     # illustrative, from the §26.3 GAM regression
+evppi_full   <- 700     # illustrative, from the §26.3 GAM regression
 evsi_n200    <- evppi_full * frac_reduced

@@ -37,6 +37,11 @@ sub-agents (5.1-5.3, 5.4-5.5, 5.6-5.7), assembled into one Typst file.
   derived model parameter (funnel plots, Egger's test, trial-registry
   cross-checks as detection tools) — explicitly foreshadows Chapter 6
   (SLR) and Chapter 11 (meta-analysis) without duplicating their content.
+- **Post-review fixes**: `haven::write_sav()` (not `labelled::`); `look_for()`
+  takes a data frame; `qaly` column = 1-year QALYs (bound valid for that
+  horizon); `targets` is in Ch. 30 (not Ch. 3); readr guesses types from a
+  sample (guess_max = min(1000, n_max)); Egger's test regresses the
+  standardised effect on precision and tests the intercept.
 - **§5.4 import toolkit**: `readr::read_csv()` with explicit `col_types`
   (never trust the 1000-row type guess), `readxl::read_excel()` with
   `range=`, `haven::read_sas/read_dta/read_sav()` with the

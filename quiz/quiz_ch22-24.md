@@ -50,7 +50,7 @@
 - C) The queue length over the duration of a simulation run
 - D) The function that draws inter-arrival times
 **Answer:** B
-**Explanation:** The chapter describes a trajectory as the template path an entity follows, built once as an R object with `trajectory()` and then sent to every arriving patient as a copy — the DES analogue of Chapter 20's state-transition diagram, but tied to resources and durations.
+**Explanation:** The chapter describes a trajectory as the template path an entity follows, built once as an R object with `trajectory()` and then sent to every arriving patient as a copy — the DES analogue of Chapter 19's state-transition diagram, but tied to resources and durations.
 
 ### Q321 [Hard] [MCQ]
 **Chapter(s):** 22 — Discrete Event Simulation and Dynamic Models
@@ -296,13 +296,13 @@
 
 ### Q345 [Easy] [MCQ]
 **Chapter(s):** 23 — Budget Impact Analysis
-**Question:** In the chapter's base-case example, which input is identified as the one the five-year budget impact result is most sensitive to?
-- A) The discount rate
-- B) The uptake/diffusion curve
+**Question:** In the chapter's scenario comparison against the base-case cumulative impact of $18,000,000, what does the chapter conclude about which input drives the result?
+- A) The discount rate, because it is applied to every year's cost
+- B) Uptake and net price are both major drivers (faster uptake adds $5,400,000; the MEA removes $7,500,000), so a one-way sensitivity table on each input is needed before naming the dominant one
 - C) The time horizon length alone
 - D) The choice of R package used to build the model
 **Answer:** B
-**Explanation:** The chapter states unambiguously that the uptake curve is the result's most sensitive input — moving from the base case's 55% year-5 share to the faster-uptake scenario's 65% materially increases spend, while a price concession (MEA) on the same uptake path claws back \$7,500,000.
+**Explanation:** The chapter reports that moving to the faster-uptake path (65% by year 5) adds $5,400,000 ($23,400,000 vs $18,000,000) while the MEA price cut on the same uptake path removes $7,500,000 ($10,500,000). It concludes uptake and net price are both major drivers and a payer-facing report should show a one-way sensitivity table on each input (uptake, price, offset) before naming the dominant one.
 
 ## Chapter 24: Cost-Benefit, Distributional and Extended Cost-Effectiveness Analysis
 

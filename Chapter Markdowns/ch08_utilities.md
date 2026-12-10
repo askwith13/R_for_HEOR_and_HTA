@@ -35,9 +35,11 @@ valued, and modelled in the first place.
   an unconfirmed signature. Value set/tariff = country-specific
   population preference weights from TTO/DCE studies (foreshadows
   §8.6). Wrong-country value set flagged as a REAL, known submission
-  error. HTAIn/India: no established national EQ-5D value set yet,
-  crosswalk/transfer approaches used pragmatically as a stated
-  limitation.
+  error. HTAIn/India: India now has a national EQ-5D-5L value set (Jyani et al.,
+  DEVINE, Value in Health 2022;25(7):1218-26; bundled in `eq5d` 0.17.0:
+  `eq5d(c(11223,21223),"5L","VT","India")` = 0.841, 0.791), but it is
+  young; crosswalk/transfer approaches remain a stated fallback. eq5d
+  authors: Fraser Morton and Jagtar Singh Nijjar.
 - **§8.3 mapping/cross-walking**: direct/response mapping
   (`MASS::polr()` proportional-odds ordinal regression per dimension,
   composed through the value set) vs. indirect/utility-value mapping
@@ -67,7 +69,7 @@ valued, and modelled in the first place.
   grounded in von Neumann-Morgenstern expected utility theory), DCE
   (repeated pairwise choices, conditional/multinomial logit estimation,
   needs a TTO/SG anchor to reach dead=0/full-health=1 scale — relevant
-  to HTAIn given India's lack of an established TTO value set). Real R
+  to HTAIn, where the India value set is hybrid c-TTO/DCE). Real R
   packages: `mlogit`, `survival::clogit()`.
 
 ## Agency grounding — proactive, all real named documents

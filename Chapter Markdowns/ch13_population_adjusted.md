@@ -35,7 +35,9 @@ anchored indirect comparison.
   (30% retained) as a credibility red flag, not a footnote. Time-to-event
   handling via `survival::coxph(weights=)`/`survfit(weights=)` reusing
   the odds-weights as case weights, with a note that robust/sandwich SEs
-  are preferred since the weights are themselves estimated. Tooling
+  are preferred over naive weighted-Cox SEs, but `coxph()`'s robust
+  variance still treats the weights as fixed (can understate the SE); a
+  bootstrap over the whole weighting-plus-outcome pipeline is preferred. Tooling
   honesty: no dominant CRAN package for MAIC exists; it is typically
   hand-coded via `optim()`; the GitHub `maic` package is explicitly
   flagged as NOT on CRAN and unreviewed — continuing the Ch.6/12 standing
@@ -53,8 +55,8 @@ anchored indirect comparison.
 - **§13.4 ML-NMR**: framed as STC generalized from two trials to a full
   IPD+AgD network via numerical integration over each AgD trial's
   reported covariate distribution (not just its mean). Reuses the
-  `multinma` package already introduced in Ch.12 §12.4 (`set_ipd()`,
-  `set_agd_arm()`, `nma()`) — explicitly NOT a new tool — with
+  `multinma` package already introduced in Ch.12 §12.4 (`set_agd_arm()`,
+  `nma()`; `set_ipd()` is its sibling, used here for the first time) — explicitly NOT a new tool — with
   `add_integration()` as the one new function, its exact
   distribution-argument syntax explicitly hedged as version-dependent
   rather than asserted as fact (continuing the Ch.8/Ch.12
@@ -65,8 +67,10 @@ anchored indirect comparison.
   justify the need for adjustment, prespecify effect modifiers *before*
   seeing results (pitfall: post-hoc selection is explicitly criticised by
   DSU/ERGs), report covariate balance before/after weighting, report ESS
-  and interpret its loss, and TSD 18's stated method preference ordering
-  ML-NMR > STC > MAIC. Two further named limitations: (1) a
+  and interpret its loss, and note that TSD 18 (Dec 2016) covers MAIC and
+  STC, predates ML-NMR (2020) and does NOT rank the methods; the
+  ML-NMR > STC > MAIC preference is the book's judgement from later
+  literature. Two further named limitations: (1) a
   population-adjusted estimate is valid only for the one target (AgD)
   population it was adjusted to — unlike standard NMA's transportability
   assumption; (2) unanchored comparisons carry materially higher risk of
@@ -75,8 +79,8 @@ anchored indirect comparison.
 
 ## Package/function-name verification (continuing Ch.6-12's lesson)
 `stats::optim()`, `survival::coxph(weights=)`, `survfit(weights=)`,
-`glm()`, `predict()` — all standard, verified. `multinma::set_ipd()`,
-`set_agd_arm()`, `nma()` reused from Ch.12 (already verified there).
+`glm()`, `predict()` — all standard, verified. `multinma::set_agd_arm()`, `nma()` reused from Ch.12 (already verified
+there); `set_ipd()` is a sibling first used in this chapter.
 `multinma::add_integration()` confirmed as a real documented function
 (one live web search performed during assembly), but its exact
 covariate-distribution argument syntax is explicitly hedged in the
@@ -136,10 +140,10 @@ chapter-by-chapter patching.
   §13.4 deliberately deferred full convergence-diagnostic detail to
   Ch.12 §12.4's existing `gelman.diag()` treatment rather than
   duplicating it a third time.
-- TSD 18's method preference ordering (ML-NMR > STC > MAIC) is now an
-  established, specifically-named book-wide convention; any later
-  chapter discussing population-adjustment methodology should cite it
-  by number, not generically.
+- The ML-NMR > STC > MAIC preference is a book-wide convention resting
+  on later methodological literature, NOT on a TSD 18 ordering (TSD 18
+  predates ML-NMR); later chapters should not attribute the ranking to
+  TSD 18.
 - **Unresolved open flag (readability), not addressed here**: Chapter 13
   joins Chapter 10 as the second chapter in the book with an open,
   unresolved readability flag after the two-revision stop rule. Worth a

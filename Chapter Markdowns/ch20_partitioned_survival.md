@@ -21,8 +21,8 @@ Opens by explicitly contrasting the Chapter 19 Markov cohort model
 (transition matrix, cohort trace) against the Partitioned Survival
 Model's (PSM) structurally different approach: state occupancy read
 directly off two independently-fitted survival curves. Reuses Chapter
-17 §17.2's model-type-choice framework (Siebert et al. 2012
-ISPOR-SMDM Task Force-3) to justify when a PSM is the right choice —
+17 §17.2's model-type-choice framework (NICE DSU TSD 19,
+Woods et al. 2017, now cited for the PSM approach) to justify when a PSM is the right choice —
 exactly the forward-pointer Chapter 19's own closing transition
 flagged as binding for this chapter. Deliberately uses a NEW synthetic
 oncology (new drug vs standard of care) worked example rather than the
@@ -67,8 +67,9 @@ structure.
   functions from Ch.10/19 (`flexsurvreg()`, `summary()`) plus a
   pointer to the live vignette. Custom from-scratch alternative given
   in full: a `psm_occupancy()` function using `summary(fit, t=,
-  type="survival")` with an explicit `pmax(0, ...)` floor as the
-  first line of defence against the §20.1 curve-crossing pitfall.
+  type="survival")` with NO `pmax(0, ...)` floor: it uses the raw
+  S_OS - S_PFS and a `stopifnot(min(p_progressed) >= -1e-12)` crossing
+  check, because flooring would hide the §20.1 curve-crossing pitfall.
 - **§20.5**: Four PSM limitations vs Chapter 19's Markov model: (a)
   curve crossing (pitfall callout, same mechanism as §20.1), (b) fixed
   3-state structure with no tunnel-state equivalent (cross-refs Ch.19
@@ -165,7 +166,7 @@ a third revision. Flagged to Dr Aswath in the cron report.
   10, 13, 14, and 15 — joining Chapter 13's still-genuinely-open case
   rather than the resolved Ch.10/15 cases. Possible contributing factor
   worth testing later: this chapter has unusually many short, dense
-  technical asides (hedged package-API caveats, pmax() floor
+  technical asides (hedged package-API caveats, pmax() (no-floor)
   explanations, curve-crossing mechanics restated three times across
   §20.1/20.4/20.5) that may read as repetitive/dense even at the
   sentence-length level the revision targeted — a structural edit

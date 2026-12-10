@@ -18,6 +18,8 @@
   clinic example; verified by hand against the closed-form M/M/1 queueing
   benchmark (W_q = rho/(mu-lambda) = 32 min, L_q = 3.2, L = 4 for
   lambda=1/10, mu=1/8). Pitfall on `rexp()`'s rate-not-mean parameterisation.
+  Run with set.seed(2024): mean wait 20.8 min; time-weighted utilisation
+  0.75 (a plain mean of logged server values gives 0.87 and overstates it).
 - **22.3 Competing events and time-to-event sampling** — operationalises
   Chapter 10's competing-risks framing as literal DES mechanics: multiple
   candidate next-events race, smallest time wins. Flags honestly that
@@ -62,7 +64,7 @@ Ran the chapter's own `deSolve::ode()` code (not just read it) via
   attack rate 79.7% — all matched the draft's stated numbers exactly.
 - TB SEIR worked example (§22.6): cumulative infections 4,979 (no
   intervention) vs 873 (intervention), 4,106 cases averted (82.5%
-  reduction), peak infectious prevalence 1,417 vs 153, treatment cost
+  reduction), infectious prevalence at year 10 (still rising; max at t=10 in both arms) 1,417 vs 153, treatment cost
   $7.47M vs $1.31M, QALYs lost 747 vs 131, net budget impact -$5.60M —
   all matched the draft's stated numbers exactly. No arithmetic
   corrections needed this chapter (continuing the standing lesson from
@@ -87,17 +89,20 @@ Ran the chapter's own `deSolve::ode()` code (not just read it) via
 
 ## Agency grounding (three named ISPOR-SMDM Task Force reports now anchor this chapter)
 - Karnon et al. (2012) ISPOR-SMDM Task Force-4, "Modeling Using Discrete
-  Event Simulation" (Value in Health 15(5):821-827) — added as an
+  Event Simulation" (Value in Health 15(6):821-827) — added as an
   agency-note in §22.1, naming its 5-stage best-practice framework
   (structural development, parameter estimation, model implementation,
   model analysis, representation/reporting).
 - Pitman et al. (2012) ISPOR-SMDM Task Force-5, "Dynamic Transmission
-  Modeling" (Value in Health 15(5):828-834) — used in §22.4's pitfall on
+  Modeling" (Value in Health 15(6):828-834) — used in §22.4's pitfall on
   static models missing herd/indirect protection.
 - Siebert et al. (2012) ISPOR-SMDM Task Force-3 (already established in
   Ch.17/Ch.21) — explicitly tied to the §22.5 decision framework via a new
   agency-note, cross-referencing the Task Force-4/5 citations above so
-  every row of the model-choice table traces to a named source.
+  every row of the model-choice table traces to a named source. The
+  cross-family choice cites Caro et al. (2012) Task Force-1 Overview
+  (Value in Health 15(6):796-803); Siebert's TF-3 is the state-transition
+  report (15(6):812-820).
 
 ## Image tracking (per skill's mandatory step 11b)
 - **Track 1**: logged new candidate C18 (§22.1/22.4 DES mechanics +
@@ -158,7 +163,7 @@ revision needed.
 - The toy SIR numbers (R0=2, N=10,000: peak day 45, 15.3% peak
   infectious, 79.7% final attack rate) and the TB SEIR worked-example
   numbers (§22.6: 4,979 vs 873 cumulative infections per 100,000 at
-  10 years, 4,106 averted, 82.5% reduction, peak 1,417 vs 153, net
+  10 years, 4,106 averted, 82.5% reduction, year-10 infectious prevalence 1,417 vs 153 (still rising), net
   budget impact -$5.60M) are now book-wide reference numbers if any
   later chapter revisits this exact compartmental structure — they were
   independently re-verified by running the code, not just asserted.

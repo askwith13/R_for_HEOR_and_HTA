@@ -45,8 +45,8 @@ IV/RD, DiD/ITS are all introduced frequentist-first.
   `ggdag::dagify()`; `dagitty::adjustmentSets()` used to derive the
   minimal sufficient adjustment set programmatically — the toy TB DAG
   correctly excludes `nutrition` (a mediator) from the returned set
-  `{hiv}`. STROBE statement (22-item checklist, TREND/RECORD
-  extensions) introduced as a drafting template, not a post-hoc audit.
+  `{hiv, site_capacity}`. STROBE statement (22-item checklist, RECORD
+  extension for routinely collected data; TREND is a separate guideline) introduced as a drafting template, not a post-hoc audit.
   Explicit statement that this chapter's methods are conventionally
   frequentist, Bayesian causal inference is the deliberate exception.
 - **§15.4**: Propensity score $e(x) = P(T=1|X=x)$ formally defined
@@ -190,10 +190,10 @@ score meaningfully based on four data points now pointing the same way.
 - NICE DSU TSD 16 (treatment switching) is now a newly-named
   book-wide agency reference alongside TSD 2, TSD 4, TSD 14/21, TSD 18,
   and TSD 33.
-- The FDA's RWE Framework (21st Century Cures Act §3022), the 2023
-  RWD/EHR-claims guidance, the 2023 externally-controlled-trials draft
-  guidance, EMA's DARWIN EU, NICE's 2022 real-world evidence
-  framework, and the STROBE/TREND/RECORD reporting checklists are all
+- The FDA's RWE Framework (21st Century Cures Act §3022), the RWD/EHR-claims
+  guidance (draft 2021, final July 2024), the Feb 2023 externally-controlled-trials draft
+  guidance, the Aug 2023 RWD/RWE final guidance, EMA's DARWIN EU, NICE's 2022 real-world evidence
+  framework, and the STROBE/RECORD reporting checklists (and TREND for non-randomised evaluations) are all
   now established, specifically-named book-wide references for any
   later RWE-adjacent discussion (e.g. Chapter 31's agency comparison
   chapter should cross-reference these by name rather than re-deriving).

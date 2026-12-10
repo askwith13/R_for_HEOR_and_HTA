@@ -80,10 +80,9 @@ full survival-extrapolation machinery around them.
 - **§10.11 IPD reconstruction**: real Guyot et al. (2012, *BMC Medical
   Research Methodology*) algorithm described in full (digitize → read risk
   table → back-solve interval-by-interval → output reconstructed IPD);
-  `IPDfromKM::getpoints()`/`getIPD()` named as the real exported functions
-  implementing it, with exact argument signatures DELIBERATELY left
-  unasserted pending `?getpoints`/`?getIPD` verification — same cautious
-  pattern established in Ch.8 for `eq5d::eq5d()`.
+  `IPDfromKM::preprocess(dat, trisk, nrisk, totalpts, maxy)` then `getIPD()`
+  (verified against the CRAN manual; `getpoints()` is only the image
+  digitiser).
 - **§10.12 agency grounding (the chapter's dedicated agency section)**:
   NICE DSU TSD 14 (Latimer, 2011/2013) and NICE DSU TSD 21 (Rutherford,
   Lambert et al.) both named and described at real specificity — TSD 14
@@ -100,9 +99,9 @@ All functions cross-checked as real before acceptance: `survival::Surv()`,
 `survminer::ggsurvplot()`; `flexsurv::flexsurvreg()` (dist= argument values
 confirmed), `flexsurvspline()` (k=, scale= confirmed), `anc=` argument;
 `flexsurvcure::flexsurvcure()` (mixture= argument confirmed);
-`mstate::transMat()`, `msprep()`, `msfit()`; `IPDfromKM::getpoints()`,
-`getIPD()` (real exported functions implementing Guyot et al. 2012, exact
-argument names left unasserted per the eq5d-style caution). No invented
+`mstate::transMat()`, `msprep()`, `msfit()`; `IPDfromKM::preprocess()`,
+`getIPD()` (real exported functions implementing Guyot et al. 2012;
+`getpoints()` is the digitiser). No invented
 functions found this chapter.
 
 ## Image tracking (per skill's mandatory step 11b)
@@ -169,10 +168,10 @@ attempted a third time inside this tick.
   package reference for multi-state pathway modelling; Ch.19/21 building
   multi-state decision models should extend this chapter's TB-pathway
   example rather than inventing a disconnected one.
-- `IPDfromKM::getpoints()`/`getIPD()` exact argument names still need
-  live verification against the installed package version before a later
-  chapter uses them in an exercise or worked example with real code —
-  this chapter deliberately left them unasserted.
+- `IPDfromKM::preprocess()`/`getIPD()` signatures verified against the CRAN
+  manual (`preprocess(dat, trisk, nrisk, totalpts, maxy)`); `getpoints()` is
+  only the digitiser. `mstate::msfit()` gives cumulative hazards;
+  `probtrans()` converts them to transition probabilities.
 - **Open flag for Dr Aswath**: readability failed twice in a row on this
   chapter specifically (5.95, then 5.86 after one targeted revision). No
   further automatic revision was attempted per the skill's stop rule.

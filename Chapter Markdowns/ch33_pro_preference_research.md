@@ -1,6 +1,6 @@
 # Chapter 33: Patient-Reported Outcomes and Preference Research
 
-**Part VII: HTA in Practice** (third and final chapter of this Part — no new Part divider needed, Part VII was opened by Chapter 31).
+**Part VII: HTA in Practice** (third chapter of this Part; Chapter 34 is the last of Part VII — no new Part divider needed, Part VII was opened by Chapter 31).
 
 ## Status
 Drafted via interactive session (2026-10-21), delegating 33.1-33.2 and 33.3-33.4 to two parallel sub-agents, assembled into one Typst file. ONE revision pass was needed (agency_grounding scored 5.88 on first draft, below threshold) — all six Jev rubric dimensions now pass.
@@ -36,7 +36,7 @@ Independently installed `lavaan` and `mirt` (not previously installed on this ma
 - **Difficult terminology**: 9 boxes inserted (Cronbach's alpha, confirmatory factor analysis (CFA), Item Response Theory (IRT), Minimal Clinically Important Difference (MCID), anchor-based method, distribution-based method, mixed logit model, best-worst scaling) — one originally-drafted 10th box ("random utility theory") was found to duplicate an existing Chapter 8 box and was replaced with a cross-reference sentence instead.
 
 ## Compile result
-Compiled cleanly on the first pass (and again after both the agency-grounding revision and the duplicate-terminology fix), zero warnings. `book.pdf` grew from 590 to **603 pages**. No new Part divider needed (third and final chapter of Part VII, opened by Chapter 31).
+Compiled cleanly on the first pass (and again after both the agency-grounding revision and the duplicate-terminology fix), zero warnings. `book.pdf` grew from 590 to **603 pages**. No new Part divider needed (third chapter of Part VII, opened by Chapter 31).
 
 ## Continuity notes for Chapter 34
 Chapter 34 (Emerging Methods and the Future of HEOR in R) is the next chapter, continuing Part VII: HTA in Practice (confirmed against the TOC — Part VIII: Case Studies does not start until Chapter 35, so no new Part divider needed for Chapter 34 either). It should pick up directly on §33.4's closing transition: machine learning, large language models, digital twins, and the future of HEOR in R. No outstanding open items carried forward from Chapter 33.

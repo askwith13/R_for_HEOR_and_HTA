@@ -99,7 +99,7 @@ was out of scope.
   matrix (vs independent per-cell Betas, which break the sum-to-1
   constraint); `dampack::rdirichlet()` identified as the real exported
   function for this. Cholesky decomposition (`chol()` in base R;
-  `heemod`'s real `Suggests`-listed `mvnfast` dependency) introduced,
+  `heemod`'s real `Imports`-listed `mvnfast` dependency) introduced,
   kept conceptual, for correlated continuous PSA parameters — explicitly
   flagged as a *different* tool for a *different* problem (whole-row
   constraint vs cross-parameter correlation), not interchangeable.
@@ -120,12 +120,13 @@ was out of scope.
   skill's convention of varying worked examples within a chapter where
   useful. 3x3 transition matrices per arm, each row independently
   verified to sum to 1.00. Half-cycle-corrected, 3%-annual-discounted
-  base-R run over 20 cycles. All arithmetic independently recomputed:
-  SoC discounted cost \$29,317.05 / QALYs 5.5522; DMT discounted cost
-  \$56,917.97 / QALYs 6.6704; incremental cost \$27,600.92; incremental
-  QALYs 1.1181; ICER \$24,685/QALY (recomputed as
-  27,600.92 / 1.1181 = 24,685.08, confirmed below the conventional
-  \$30,000-\$50,000 WTP threshold). `report-table` inserted with the full
+  base-R run over 20 cycles (per-cycle rate 1.03^0.5-1 = 0.01489; annual
+  utilities multiplied by the 0.5-year cycle length). All arithmetic independently recomputed:
+  SoC discounted cost \$33,174.42 / QALYs 3.0347; DMT discounted cost
+  \$64,668.98 / QALYs 3.6953; incremental cost \$31,494.56; incremental
+  QALYs 0.6606; ICER \$47,678/QALY (unrounded; 47,676 from rounded
+  figures; above \$30,000 but below \$50,000, so cost-effective only at
+  the higher conventional threshold). `report-table` inserted with the full
   CEA result. Closes the chapter with a transition to Chapter 20
   (Partitioned Survival Models), explicitly citing Ch.17 §17.2's
   model-type framework for when a PSM (survival-curve-driven) is the
@@ -143,7 +144,7 @@ via `hesim`'s own CRAN vignette (`markov-cohort.html`), used only in a
 clearly-labelled sketch rather than a complete worked example, since
 full hesim PSA mechanics are Ch.25's job. `dampack::calculate_icers()`
 and `dampack::rdirichlet()` confirmed real via `dampack`'s own CRAN
-reference manual. `mvnfast` confirmed as a real `heemod` `Suggests`
+reference manual. `mvnfast` confirmed as a real `heemod` `Imports`
 dependency (not invented) from `heemod`'s own CRAN `DESCRIPTION`.
 
 ## Agency grounding (proactive, per the Ch.4/16/17/18 lesson)
